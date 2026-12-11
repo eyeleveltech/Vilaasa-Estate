@@ -278,8 +278,8 @@ const About = () => {
         <section id="A6" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40">
           <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto">
             <div className="rounded-2xl bg-[#0C1A14] border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Portrait Pedestal Column */}
-              <div className="lg:col-span-4 flex flex-col items-center">
+              {/* Portrait Pedestal Column (top on mobile, right side on desktop per Slide 2) */}
+              <div className="lg:col-span-4 lg:order-2 flex flex-col items-center">
                 <div className="w-full max-w-[300px] rounded-2xl overflow-hidden border border-[#DFAC2A]/40 bg-[#070D0A] shadow-2xl">
                   <div className="aspect-[8/9] overflow-hidden bg-[#070D0A]">
                     <img
@@ -316,7 +316,7 @@ const About = () => {
               </div>
 
               {/* Bio & Career Highlights Column */}
-              <div className="lg:col-span-8 space-y-5">
+              <div className="lg:col-span-8 lg:order-1 space-y-5">
                 <div>
                   <span className="text-[#DFAC2A] uppercase tracking-[0.22em] text-xs font-bold block mb-1.5">
                     Founder &amp; CEO
