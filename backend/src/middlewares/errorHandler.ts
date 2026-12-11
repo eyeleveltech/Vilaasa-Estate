@@ -64,13 +64,34 @@ export const errorHandler: ErrorRequestHandler = (
           errors: ["Referenced record does not exist"],
         });
       default:
+        // SEC-09 Fix: Log full Prisma error server-side and return a generic message to clients
+        console.error("❌ Unhandled Prisma Known Request Error:", {
+          code: err.code,
+          meta: err.meta,
+          message: err.message,
+        });
         return res.status(400).json({
           success: false,
           statusCode: 400,
-          message: `Database Error: ${err.message}`,
-          errors: [err.message],
+          message: "A database error occurred.",
+          errors: ["Database operation could not be completed."],
         });
     }
+  }
+
+  // 3b. Other Prisma Client Errors (Validation, Unknown Request, Initialization)
+  if (
+    err instanceof Prisma.PrismaClientValidationError ||
+    err instanceof Prisma.PrismaClientUnknownRequestError ||
+    err instanceof Prisma.PrismaClientInitializationError
+  ) {
+    console.error(`❌ Unhandled ${err.name}:`, err);
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "A database error occurred.",
+      errors: ["Database operation could not be completed."],
+    });
   }
 
   // 4. JWT Errors
@@ -95,11 +116,12 @@ export const errorHandler: ErrorRequestHandler = (
   // 5. Default Unhandled 500 Internal Server Error
   console.error("❌ Unhandled Error:", err);
 
+  const isProd = process.env.NODE_ENV === "production";
   return res.status(500).json({
     success: false,
     statusCode: 500,
-    message: process.env.NODE_ENV === "production" ? "Internal Server Error" : err.message,
-    errors: [err.message || "An unexpected error occurred"],
+    message: isProd ? "Internal Server Error" : err.message,
+    errors: [isProd ? "An unexpected error occurred" : err.message || "An unexpected error occurred"],
     stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
   });
 };
