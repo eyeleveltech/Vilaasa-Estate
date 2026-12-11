@@ -8,7 +8,6 @@ export interface AllianceCard {
   title: string;
   description: string;
   image: string;
-  imageFit?: "cover" | "contain";
 }
 
 export interface IconStripItem {
@@ -94,8 +93,7 @@ export const globalAllianceCards: AllianceCard[] = [
     title: "S for Sports",
     description:
       "Sports management company managing clubs including Bengaluru Jawans in the World Pickleball League.",
-    image: "/about/alliance-bjxwpl.jpg",
-    imageFit: "contain",
+    image: "/about/alliance-pickleball-sports.jpg",
   },
 ];
 

@@ -223,20 +223,12 @@ const About = () => {
                   key={card.title}
                   className="rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 overflow-hidden transition-all hover:-translate-y-1 group flex flex-col"
                 >
-                  <div
-                    className={`aspect-[16/10] overflow-hidden ${
-                      card.imageFit === "contain"
-                        ? "bg-black flex items-center justify-center p-4"
-                        : ""
-                    }`}
-                  >
+                  <div className="aspect-[16/10] overflow-hidden">
                     <img
                       src={card.image}
                       alt={card.title}
                       loading="lazy"
-                      className={`w-full h-full ${
-                        card.imageFit === "contain" ? "object-contain" : "object-cover"
-                      } group-hover:scale-105 transition-transform duration-500`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
                   <div className="p-6">
