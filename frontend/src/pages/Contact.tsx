@@ -14,6 +14,7 @@ const interestOptions = [
   { id: "india", icon: "temple_hindu", label: "India Estate" },
   { id: "dubai", icon: "mosque", label: "Dubai Estate" },
   { id: "franchise", icon: "storefront", label: "Franchise" },
+  { id: "hotel-management", icon: "hotel", label: "Hotel Management" },
 ];
 
 const budgetOptions = [
@@ -393,7 +394,7 @@ const Contact = () => {
                 <label className="text-foreground text-sm font-medium">
                   I am interested in
                 </label>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {interestOptions.map((option) => (
                     <button
                       key={option.id}

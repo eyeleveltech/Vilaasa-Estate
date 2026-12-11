@@ -34,6 +34,8 @@ const Calendar = lazy(() => import("./pages/Calendar"));
 const WealthProjector = lazy(() => import("./pages/WealthProjector"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const PropertyManagement = lazy(() => import("./pages/PropertyManagement"));
+const HotelManagement = lazy(() => import("./pages/HotelManagement"));
+const About = lazy(() => import("./pages/About"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const SplashGateway = lazy(() =>
   import("./components/SplashGateway").then((m) => ({
@@ -178,6 +180,8 @@ const router = createBrowserRouter(
       <Route path="/wealth-projector" element={<WealthProjector />} />
       <Route path="/asset-management" element={<AssetManagement />} />
       <Route path="/property-management" element={<PropertyManagement />} />
+      <Route path="/hotel-management" element={<HotelManagement />} />
+      <Route path="/about" element={<About />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/disclaimer" element={<Disclaimer />} />
