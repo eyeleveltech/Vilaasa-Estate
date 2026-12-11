@@ -398,11 +398,30 @@ export const scheduleFollowUp = asyncHandler(
 /**
  * @desc    Get full CRM timeline for an inquiry
  * @route   GET /api/v1/inquiries/:id/timeline
- * @access  Protected (Admin only)
+ * @access  Protected (Admin and assigned Channel Partner)
  */
 export const getInquiryTimeline = asyncHandler(
   async (req: Request, res: Response) => {
     const { id } = req.params;
+
+    const inquiry = await prisma.inquiry.findUnique({
+      where: { id },
+      select: { id: true, assignedAgentId: true },
+    });
+
+    if (!inquiry) {
+      throw ApiError.notFound(`Inquiry with id '${id}' not found`);
+    }
+
+    // SEC-03 Fix: Restrict Channel Partners to timelines of their assigned leads only
+    if (
+      req.user?.role === Role.CHANNEL_PARTNER &&
+      inquiry.assignedAgentId !== req.user.id
+    ) {
+      throw ApiError.forbidden(
+        "Access denied. You can only view timelines for leads assigned to your partner account.",
+      );
+    }
 
     const timeline = await prisma.inquiryTimeline.findMany({
       where: { inquiryId: id },
@@ -492,11 +511,18 @@ export const trackPropertyView = asyncHandler(
     });
 
     if (property) {
-      // Increment total property views counter
-      void prisma.property.update({
-        where: { id: property.id },
-        data: { views: { increment: 1 } },
-      });
+      // Increment total property views counter (SEC-08: catch & log floating promise failures)
+      void prisma.property
+        .update({
+          where: { id: property.id },
+          data: { views: { increment: 1 } },
+        })
+        .catch((err) => {
+          console.error(
+            `[TrackPropertyView] Failed to increment views for property '${property.id}':`,
+            err,
+          );
+        });
     }
 
     // 2. If verified lead email exists, link activity to lead history
@@ -507,14 +533,21 @@ export const trackPropertyView = asyncHandler(
       });
 
       if (existingInquiry) {
-        // Append to lead timeline
-        void prisma.inquiryTimeline.create({
-          data: {
-            inquiryId: existingInquiry.id,
-            toStatus: existingInquiry.status,
-            note: `VIP Client viewed portfolio asset: "${property.name}" during active 2-hour session`,
-          },
-        });
+        // Append to lead timeline (SEC-08: catch & log floating promise failures)
+        void prisma.inquiryTimeline
+          .create({
+            data: {
+              inquiryId: existingInquiry.id,
+              toStatus: existingInquiry.status,
+              note: `VIP Client viewed portfolio asset: "${property.name}" during active 2-hour session`,
+            },
+          })
+          .catch((err) => {
+            console.error(
+              `[TrackPropertyView] Failed to append timeline for inquiry '${existingInquiry.id}':`,
+              err,
+            );
+          });
       }
     }
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, Mail, Eye, EyeOff, Building, ArrowRight, UserPlus } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff, ArrowRight, UserPlus } from "lucide-react";
 import { useAdminAuth } from "../../admin/hooks/useAdminAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label";
 import vilaasaLogo from "@/assets/vilaasa-logo.svg";
 
 export const PartnerLogin: React.FC = () => {
-  const [email, setEmail] = useState<string>("partner@luxuryestates.com");
-  const [password, setPassword] = useState<string>("Partner@Vilaasa2026");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const { login, loading } = useAdminAuth();
 
@@ -56,20 +56,6 @@ export const PartnerLogin: React.FC = () => {
           </div>
         </div>
 
-        {/* Demo Credentials Box */}
-        <div className="rounded-lg border border-border bg-secondary/40 p-4 text-xs text-muted-foreground space-y-1.5">
-          <div className="flex items-center space-x-1.5 font-bold uppercase tracking-wider text-primary text-[11px]">
-            <Building className="h-3.5 w-3.5" />
-            <span>Sample Verified Channel Partner</span>
-          </div>
-          <p>
-            Email: <span className="text-foreground font-mono font-medium">partner@luxuryestates.com</span>
-          </p>
-          <p>
-            Password: <span className="text-foreground font-mono font-medium">Partner@Vilaasa2026</span>
-          </p>
-        </div>
-
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
@@ -85,7 +71,7 @@ export const PartnerLogin: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="partner@luxuryestates.com"
+                placeholder="partner@agency.com"
                 className="bg-background/80 pl-9 border-input text-xs sm:text-sm h-10"
               />
             </div>

@@ -98,7 +98,6 @@ const capabilities = [
     id: "06",
     icon: "design_services",
     title: "Development & Redevelopment Advisory",
-    subtitle: "Architectural & Interior Repositioning",
     points: [
       "Turnkey designer refurbishment for luxury appeal",
       "Amenity enhancements (infinity pools, smart home automation)",
@@ -424,12 +423,18 @@ const AssetManagement = () => {
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-foreground mb-1 group-hover:text-primary transition-colors">
+                    <h3
+                      className={`text-lg font-bold text-foreground group-hover:text-primary transition-colors ${
+                        cap.subtitle ? "mb-1" : "mb-4"
+                      }`}
+                    >
                       {cap.title}
                     </h3>
-                    <p className="text-[11px] text-muted-foreground font-medium mb-4">
-                      {cap.subtitle}
-                    </p>
+                    {cap.subtitle && (
+                      <p className="text-[11px] text-muted-foreground font-medium mb-4">
+                        {cap.subtitle}
+                      </p>
+                    )}
 
                     <ul className="space-y-2.5 border-t border-border/40 pt-4">
                       {cap.points.map((pt, pIdx) => (

@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   XCircle,
   ExternalLink,
-  Lock,
   Coins,
   TrendingUp,
 } from "lucide-react";
@@ -26,7 +25,6 @@ import { Button } from "@/components/ui/button";
 import {
   SiteVisit,
   ChannelPartner,
-  VaultAdminOverview,
   ApiResponse,
 } from "../types/admin.types";
 
@@ -47,9 +45,6 @@ export const AdminDashboard: React.FC = () => {
   const [siteVisitsWeekCount, setSiteVisitsWeekCount] = useState<number>(0);
   const [pendingPartnersCount, setPendingPartnersCount] = useState<number>(0);
   const [conversionRate, setConversionRate] = useState<number>(0);
-  const [vaultOverview, setVaultOverview] = useState<VaultAdminOverview | null>(
-    null,
-  );
 
   // Phase 4 Tables Data
   const [recentSiteVisits, setRecentSiteVisits] = useState<SiteVisit[]>([]);
@@ -67,14 +62,14 @@ export const AdminDashboard: React.FC = () => {
         setConversionRate(inquiryStatsRes.data.data.conversionRate || 0);
       }
 
-      // 2. Fetch Super Admin Specifics (Pending Partners & Vault Overview)
+      // 2. Fetch Super Admin Specifics (Pending Partners)
       if (isSuperAdmin) {
-        const [pendingPartnersRes, vaultRes] = await Promise.all([
-          api.get<ApiResponse<ChannelPartner[]>>("/channel-partners", {
+        const pendingPartnersRes = await api.get<ApiResponse<ChannelPartner[]>>(
+          "/channel-partners",
+          {
             params: { status: "PENDING", limit: 4 },
-          }),
-          api.get<ApiResponse<VaultAdminOverview>>("/vault/admin/overview"),
-        ]);
+          },
+        );
 
         if (pendingPartnersRes.data.success) {
           setPendingPartners(pendingPartnersRes.data.data);
@@ -82,10 +77,6 @@ export const AdminDashboard: React.FC = () => {
             pendingPartnersRes.data.meta?.total ||
               pendingPartnersRes.data.data.length,
           );
-        }
-
-        if (vaultRes.data.success) {
-          setVaultOverview(vaultRes.data.data);
         }
       }
 
@@ -115,14 +106,6 @@ export const AdminDashboard: React.FC = () => {
     fetchProperties({ limit: 5, sortBy: "newest" });
     fetchDashboardData();
   }, [fetchStats, fetchProperties, fetchDashboardData]);
-
-  const formatCrores = (val?: number) => {
-    if (!val || isNaN(val)) return "₹0.00 Cr";
-    const cr = val / 10000000;
-    if (cr >= 1) return `₹${cr.toFixed(2)} Cr`;
-    const lakhs = val / 100000;
-    return `₹${lakhs.toFixed(2)} L`;
-  };
 
   // Quick Action: Approve / Reject Partner
   const handlePartnerAction = async (
@@ -212,9 +195,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Primary KPI Stats Grid */}
       <div
-        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
-          isSuperAdmin ? "lg:grid-cols-3 xl:grid-cols-6" : "lg:grid-cols-4"
-        }`}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <StatsCard
           title="Total Properties"
@@ -223,24 +204,6 @@ export const AdminDashboard: React.FC = () => {
           subtitle="Portfolio assets listed"
           loading={statsLoading}
         />
-        {isSuperAdmin && (
-          <>
-            <StatsCard
-              title="The Vault AUM"
-              value={formatCrores(vaultOverview?.totalAum)}
-              icon={Lock}
-              subtitle="Private client custody AUM"
-              loading={loadingDashboard}
-            />
-            <StatsCard
-              title="Active Investors"
-              value={vaultOverview?.totalInvestors || 0}
-              icon={Users}
-              subtitle="Registered Vault accounts"
-              loading={loadingDashboard}
-            />
-          </>
-        )}
         <StatsCard
           title="Site Visits This Week"
           value={siteVisitsWeekCount}

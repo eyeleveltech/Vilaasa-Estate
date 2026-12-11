@@ -27,17 +27,12 @@ api.interceptors.request.use(
     let token: string | null = null;
 
     if (
-      url.startsWith("/vault/admin") ||
       pathname.startsWith("/admin") ||
       url.includes("/stats") ||
       url.includes("/timeline") ||
       url.includes("/status")
     ) {
       token = localStorage.getItem("vilaasa-admin-token");
-    } else if (url.startsWith("/vault") || pathname.startsWith("/vault")) {
-      token =
-        localStorage.getItem("vilaasa-vault-token") ||
-        localStorage.getItem("vilaasa-admin-token");
     } else if (pathname.startsWith("/partner")) {
       token =
         localStorage.getItem("vilaasa-partner-token") ||
@@ -46,8 +41,7 @@ api.interceptors.request.use(
       // General fallback precedence
       token =
         localStorage.getItem("vilaasa-admin-token") ||
-        localStorage.getItem("vilaasa-partner-token") ||
-        localStorage.getItem("vilaasa-vault-token");
+        localStorage.getItem("vilaasa-partner-token");
     }
 
     if (token && config.headers) {
@@ -68,13 +62,7 @@ api.interceptors.response.use(
       const pathname =
         typeof window !== "undefined" ? window.location.pathname : "";
 
-      if (pathname.startsWith("/vault")) {
-        localStorage.removeItem("vilaasa-vault-token");
-        localStorage.removeItem("vilaasa-vault-user");
-        if (pathname !== "/vault/login") {
-          window.location.href = "/vault/login";
-        }
-      } else if (pathname.startsWith("/partner")) {
+      if (pathname.startsWith("/partner")) {
         localStorage.removeItem("vilaasa-partner-token");
         localStorage.removeItem("vilaasa-partner-user");
         if (pathname !== "/partner/login") {

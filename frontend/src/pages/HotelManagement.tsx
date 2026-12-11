@@ -40,6 +40,7 @@ const HotelManagement = () => {
   const h7CarouselRef = useRef<HTMLDivElement | null>(null);
 
   const [countryFilter, setCountryFilter] = useState<CountryFilter>("all");
+  const [tappedDualCards, setTappedDualCards] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedHotel, setSubmittedHotel] = useState<string | null>(null);
 
@@ -95,11 +96,39 @@ const HotelManagement = () => {
       return;
     }
 
+    if (formData.name.trim().length < 2) {
+      toast({
+        title: "Invalid Name",
+        description: "Please enter at least 2 characters for your name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email.trim())) {
       toast({
         title: "Invalid Email Address",
         description: "Please enter a valid business email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+    if (phoneDigits.length < 6) {
+      toast({
+        title: "Invalid Phone Number",
+        description: "Please enter a valid phone number with at least 6 digits.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.rooms && Number(formData.rooms) < 1) {
+      toast({
+        title: "Invalid Room Count",
+        description: "Number of rooms must be at least 1.",
         variant: "destructive",
       });
       return;
@@ -149,10 +178,15 @@ const HotelManagement = () => {
         currentlyManagedBy: "",
         message: "",
       });
-    } catch {
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string; errors?: string[] } } };
+      const detail =
+        apiErr?.response?.data?.errors?.[0] ||
+        apiErr?.response?.data?.message ||
+        "Please try again or write to info@vilaasaestates.com.";
       toast({
         title: "Unable to submit assessment request",
-        description: "Please try again or write to info@vilaasaestates.com.",
+        description: detail,
         variant: "destructive",
       });
     } finally {
@@ -405,70 +439,97 @@ const HotelManagement = () => {
         {/* ================================================================ */}
         {/* H5 · FINANCIAL CONTROLS & BUDGETS (S7)                           */}
         {/* ================================================================ */}
-        <section id="H5" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40">
-          <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-              <div className="lg:col-span-5 space-y-6">
-                <div>
-                  <span className="text-[#DFAC2A] uppercase tracking-[0.2em] text-xs font-bold block mb-2">
-                    Disciplined Financial Management
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-light text-foreground">
-                    Financial Controls{" "}
-                    <span className="font-serif italic text-primary">and Budgets</span>
-                  </h2>
-                  <p className="text-sm text-[#81988C] mt-4 leading-relaxed">
-                    Robust financial stewardship ensures transparency, accountability, and
-                    long-term value for the owner across every operating cycle.
-                  </p>
-                </div>
+        <section id="H5" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40 relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-24 right-1/4 w-[480px] h-[260px] bg-[#DFAC2A]/5 blur-[130px] rounded-full" />
 
-                <div className="border-l-2 border-[#DFAC2A] bg-[#DFAC2A]/5 rounded-r-xl px-5 py-4">
-                  <p className="font-serif italic text-xl text-[#DFAC2A] leading-snug">
+          <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto relative z-10">
+            {/* Editorial Top Header + Gold Quote Panel */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2.5 text-[#DFAC2A] text-xs font-bold uppercase tracking-[0.2em] mb-2.5">
+                  <span className="h-px w-5 bg-current" />
+                  <span>Disciplined Financial Management</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-foreground leading-tight">
+                  Financial Controls{" "}
+                  <span className="font-serif italic text-primary">and Budgets</span>
+                </h2>
+                <p className="text-sm sm:text-base text-[#81988C] mt-4 max-w-2xl leading-relaxed">
+                  Robust financial stewardship ensures transparency, accountability, and
+                  long-term value for the owner across every operating cycle.
+                </p>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="relative rounded-xl bg-gradient-to-br from-[#0F1E17] via-[#0C1A14] to-[#09130E] border border-[#DFAC2A]/30 px-6 py-5 overflow-hidden">
+                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#DFAC2A] via-[#DFAC2A]/60 to-transparent" />
+                  <p className="font-serif italic text-xl sm:text-2xl text-[#DFAC2A] leading-snug">
                     Transparency. Accountability. Performance.
                   </p>
-                  <p className="text-xs text-[#81988C] mt-1.5">
+                  <p className="text-xs text-[#81988C] mt-2 tracking-wide">
                     Always aligned with owner interests.
                   </p>
                 </div>
-
-                <div className="rounded-xl overflow-hidden border border-[#DFAC2A]/30 aspect-video relative">
-                  <img
-                    src={HOTEL_MGMT_IMAGES.financialTower}
-                    alt="Illuminated luxury hotel tower at twilight"
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070D0A]/70 via-transparent to-transparent" />
-                </div>
-              </div>
-
-              <div className="lg:col-span-7 space-y-4">
-                {financialControlCards.map((card) => (
-                  <article
-                    key={card.title}
-                    className="p-6 rounded-xl bg-[#0C1A14] border border-[#DFAC2A]/35 hover:border-[#DFAC2A] transition-all flex items-start gap-4"
-                  >
-                    <div className="h-11 w-11 rounded-lg bg-[#DFAC2A]/10 border border-[#DFAC2A]/30 flex items-center justify-center text-[#DFAC2A] shrink-0">
-                      <span className="material-symbols-outlined text-2xl">{card.icon}</span>
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold text-foreground mb-1.5">{card.title}</h3>
-                      <p className="text-xs sm:text-sm text-[#81988C] leading-relaxed">
-                        {card.description}
-                      </p>
-                    </div>
-                  </article>
-                ))}
               </div>
             </div>
 
-            <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Balanced 3-Column Equal-Height Financial Pillar Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {financialControlCards.map((card, idx) => (
+                <motion.article
+                  key={card.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0E1E17] to-[#0B1611] border border-white/10 hover:border-[#DFAC2A]/50 p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between"
+                >
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#DFAC2A]/75 via-[#DFAC2A]/25 to-transparent" />
+
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-6">
+                      <div className="h-12 w-12 rounded-xl bg-[#DFAC2A]/10 border border-[#DFAC2A]/25 flex items-center justify-center text-[#DFAC2A] group-hover:bg-[#DFAC2A] group-hover:text-[#070D0A] transition-colors">
+                        <span className="material-symbols-outlined text-2xl">{card.icon}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="px-2.5 py-1 rounded-full bg-[#DFAC2A]/10 border border-[#DFAC2A]/25 text-[#DFAC2A] text-[10px] font-bold uppercase tracking-wider">
+                          {card.badge}
+                        </span>
+                        <span className="text-xs font-mono font-bold text-[#81988C]/60">
+                          {card.step}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-foreground mb-3 group-hover:text-[#DFAC2A] transition-colors">
+                      {card.title}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-[#81988C] leading-relaxed">
+                      {card.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center gap-2 text-[11px] font-medium text-[#B4C8BD]">
+                    <span className="material-symbols-outlined text-primary text-sm shrink-0">
+                      verified
+                    </span>
+                    <span>{card.takeaway}</span>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+
+            {/* Structured 4-Card Governance Benefits Strip */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {financialBenefits.map((benefit) => (
-                <div key={benefit.title} className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-[#DFAC2A] text-xl mt-0.5 shrink-0">
-                    {benefit.icon}
-                  </span>
+                <div
+                  key={benefit.title}
+                  className="rounded-xl bg-[#0C1A14]/85 border border-white/10 hover:border-[#DFAC2A]/35 p-5 transition-colors flex items-start gap-3.5"
+                >
+                  <div className="h-9 w-9 rounded-lg bg-[#DFAC2A]/10 border border-[#DFAC2A]/20 flex items-center justify-center text-[#DFAC2A] shrink-0">
+                    <span className="material-symbols-outlined text-lg">{benefit.icon}</span>
+                  </div>
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-foreground mb-1">
                       {benefit.title}
@@ -640,65 +701,195 @@ const HotelManagement = () => {
               ref={h7CarouselRef}
               className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2"
             >
-              {filteredHotels.map((hotel) => (
-                <article
-                  key={hotel.name}
-                  className="shrink-0 w-[88%] sm:w-[48%] lg:w-[calc((100%-40px)/3)] snap-start rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all overflow-hidden flex flex-col"
-                >
-                  {hotel.image ? (
-                    <div className="relative aspect-[16/10] overflow-hidden border-b border-white/10">
-                      <img
-                        src={hotel.image}
-                        alt={hotel.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#070D0A]/85 border border-primary/35 text-primary text-[10px] font-bold uppercase tracking-widest">
-                        {hotel.country}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="relative aspect-[16/10] bg-gradient-to-br from-[#0E2017] to-[#07100C] border-b border-white/10 p-4 flex flex-col justify-between">
-                      <span className="self-start px-2.5 py-1 rounded-full bg-[#070D0A]/85 border border-primary/35 text-primary text-[10px] font-bold uppercase tracking-widest">
-                        {hotel.country}
-                      </span>
-                      <div className="text-center py-2">
-                        <span className="material-symbols-outlined text-3xl text-[#DFAC2A]/60 block mb-1">
-                          {hotel.icon || "domain"}
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#DFAC2A]/85">
-                          Hotel Photo Ready to Swap
-                        </span>
-                      </div>
-                    </div>
-                  )}
+              {filteredHotels.map((hotel) => {
+                const hasHoverImage = Boolean(hotel.hoverImage);
+                const isTapped = Boolean(tappedDualCards[hotel.name]);
 
-                  <div className="p-5 flex-1 flex flex-col gap-3">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#DFAC2A]">
-                        {hotel.city}
-                      </p>
-                      <h4 className="text-base font-bold text-foreground mt-1 leading-snug">
-                        {hotel.name}
-                      </h4>
-                    </div>
-
-                    <ul className="space-y-2.5 pt-3 border-t border-white/10">
-                      {hotel.bullets.map((bullet, bIdx) => (
-                        <li
-                          key={bIdx}
-                          className="flex items-start gap-2 text-xs text-[#81988C] leading-relaxed"
+                return (
+                  <article
+                    key={hotel.name}
+                    className="group shrink-0 w-[88%] sm:w-[48%] lg:w-[calc((100%-40px)/3)] snap-start rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all overflow-hidden flex flex-col"
+                  >
+                    {hotel.image ? (
+                      <div
+                        onClick={
+                          hasHoverImage
+                            ? () =>
+                                setTappedDualCards((prev) => ({
+                                  ...prev,
+                                  [hotel.name]: !prev[hotel.name],
+                                }))
+                            : undefined
+                        }
+                        className={`relative aspect-[4/3] overflow-hidden border-b border-white/10 bg-[#070D0A] ${
+                          hasHoverImage ? "cursor-pointer" : ""
+                        }`}
+                      >
+                        {/* Primary Image Layer */}
+                        <div
+                          className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                            hasHoverImage
+                              ? isTapped
+                                ? "opacity-0 group-hover:opacity-0"
+                                : "opacity-100 group-hover:opacity-0"
+                              : "opacity-100"
+                          }`}
                         >
-                          <span className="material-symbols-outlined text-primary text-sm shrink-0 mt-0.5">
-                            check_circle
+                          {hotel.imageFit === "contain-ambient" ? (
+                            <>
+                              <img
+                                src={hotel.image}
+                                alt=""
+                                aria-hidden="true"
+                                decoding="async"
+                                className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-[0.34] saturate-125"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070D0A]/25 via-transparent to-[#070D0A]/70" />
+                              <img
+                                src={hotel.image}
+                                alt={hotel.name}
+                                decoding="async"
+                                className="relative z-[1] w-full h-full object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                              />
+                            </>
+                          ) : (
+                            <img
+                              src={hotel.image}
+                              alt={hotel.name}
+                              decoding="async"
+                              style={{ objectPosition: hotel.imagePosition || "50% 50%" }}
+                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            />
+                          )}
+                        </div>
+
+                        {/* Secondary Hover/Tap Image Layer */}
+                        {hotel.hoverImage && (
+                          <div
+                            className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                              isTapped
+                                ? "opacity-100"
+                                : "opacity-0 group-hover:opacity-100"
+                            }`}
+                          >
+                            {hotel.hoverImageFit === "contain-ambient" ? (
+                              <>
+                                <img
+                                  src={hotel.hoverImage}
+                                  alt=""
+                                  aria-hidden="true"
+                                  decoding="async"
+                                  className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-[0.34] saturate-125"
+                                />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070D0A]/25 via-transparent to-[#070D0A]/70" />
+                                <img
+                                  src={hotel.hoverImage}
+                                  alt={`${hotel.name} — alternate view`}
+                                  decoding="async"
+                                  className="relative z-[1] w-full h-full object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                                />
+                              </>
+                            ) : (
+                              <img
+                                src={hotel.hoverImage}
+                                alt={`${hotel.name} — alternate view`}
+                                decoding="async"
+                                style={{
+                                  objectPosition: hotel.hoverImagePosition || "50% 50%",
+                                }}
+                                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                              />
+                            )}
+                          </div>
+                        )}
+
+                        <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-[#070D0A]/55 via-transparent to-transparent" />
+                        <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#070D0A]/85 backdrop-blur-sm border border-primary/35 text-primary text-[10px] font-bold uppercase tracking-widest">
+                          {hotel.country}
+                        </span>
+                        {hasHoverImage && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#070D0A]/75 backdrop-blur-sm border border-white/15"
+                          >
+                            <span
+                              className={`h-1.5 rounded-full transition-all duration-500 ${
+                                isTapped
+                                  ? "w-1.5 bg-white/40"
+                                  : "w-3 bg-primary group-hover:w-1.5 group-hover:bg-white/40"
+                              }`}
+                            />
+                            <span
+                              className={`h-1.5 rounded-full transition-all duration-500 ${
+                                isTapped
+                                  ? "w-3 bg-primary"
+                                  : "w-1.5 bg-white/40 group-hover:w-3 group-hover:bg-primary"
+                              }`}
+                            />
                           </span>
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
+                        )}
+                      </div>
+                    ) : (
+                      <div className="relative aspect-[4/3] bg-gradient-to-br from-[#0E2017] to-[#07100C] border-b border-white/10 p-4 flex flex-col justify-between">
+                        <span className="self-start px-2.5 py-1 rounded-full bg-[#070D0A]/85 border border-primary/35 text-primary text-[10px] font-bold uppercase tracking-widest">
+                          {hotel.country}
+                        </span>
+                        <div className="text-center py-2">
+                          <span className="material-symbols-outlined text-3xl text-[#DFAC2A]/60 block mb-1">
+                            {hotel.icon || "domain"}
+                          </span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#DFAC2A]/85">
+                            Hotel Photo Ready to Swap
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="p-5 flex-1 flex flex-col gap-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#DFAC2A]">
+                          {hotel.city}
+                        </p>
+                        <h4 className="text-base font-bold text-foreground mt-1 leading-snug">
+                          {hotel.name}
+                        </h4>
+                      </div>
+
+                      <ul className="space-y-2.5 pt-3 border-t border-white/10">
+                        {hotel.bullets.map((bullet, bIdx) => (
+                          <li
+                            key={bIdx}
+                            className="flex items-start gap-2 text-xs text-[#81988C] leading-relaxed"
+                          >
+                            <span className="material-symbols-outlined text-primary text-sm shrink-0 mt-0.5">
+                              check_circle
+                            </span>
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {hotel.responsibilities && hotel.responsibilities.length > 0 && (
+                        <div className="mt-auto pt-3 border-t border-white/10">
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#81988C] mb-2">
+                            Key Responsibilities
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {hotel.responsibilities.map((item) => (
+                              <span
+                                key={item}
+                                className="px-2.5 py-1 rounded-full bg-[#070D0A]/80 border border-primary/25 text-[#B4C8BD] text-[10.5px] font-medium leading-none"
+                              >
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -768,57 +959,98 @@ const HotelManagement = () => {
         {/* ================================================================ */}
         {/* H9 · FEE STRUCTURE (Public Figures Confirmed · S10)              */}
         {/* ================================================================ */}
-        <section id="H9" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40">
-          <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto">
+        <section id="H9" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40 relative overflow-hidden">
+          <div className="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 w-[560px] h-[220px] bg-[#DFAC2A]/5 blur-[130px] rounded-full" />
+
+          <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto relative z-10">
             <div className="text-center max-w-2xl mx-auto mb-14">
-              <span className="text-[#DFAC2A] uppercase tracking-[0.2em] text-xs font-bold block mb-2">
-                Aligned Commercial Terms
-              </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-foreground">
+              <div className="inline-flex items-center gap-2.5 text-[#DFAC2A] text-xs font-bold uppercase tracking-[0.2em] mb-2.5">
+                <span className="h-px w-5 bg-current" />
+                <span>Aligned Commercial Terms</span>
+                <span className="h-px w-5 bg-current" />
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-foreground leading-tight">
                 Professional Hotel Management{" "}
                 <span className="font-serif italic text-primary">for Higher Returns</span>
               </h2>
-              <p className="text-xs sm:text-sm text-[#81988C] mt-3 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#81988C] mt-3.5 leading-relaxed">
                 A transparent, performance-aligned fee framework designed to reward sustained gross
                 operating profit growth and long-term asset value.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {feeStructureCards.map((fee) => (
-                <article
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+              {feeStructureCards.map((fee, idx) => (
+                <motion.article
                   key={fee.eyebrow}
-                  className="relative overflow-hidden rounded-xl bg-[#0C1A14] border border-[#DFAC2A]/35 hover:border-[#DFAC2A] p-7 transition-all hover:-translate-y-1 flex flex-col justify-between"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: idx * 0.07 }}
+                  className={`group relative overflow-hidden rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between ${
+                    fee.featured
+                      ? "bg-gradient-to-b from-[#11241B] via-[#0D1C15] to-[#0A1510] border border-[#DFAC2A]/45 shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
+                      : "bg-gradient-to-b from-[#0E1E17] to-[#0B1611] border border-white/10 hover:border-[#DFAC2A]/50"
+                  }`}
                 >
-                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#DFAC2A] to-[#DFAC2A]/15" />
+                  <div
+                    className={`absolute top-0 left-0 right-0 h-[2px] ${
+                      fee.featured
+                        ? "bg-gradient-to-r from-primary via-[#DFAC2A] to-[#DFAC2A]/40"
+                        : "bg-gradient-to-r from-[#DFAC2A]/70 via-[#DFAC2A]/20 to-transparent"
+                    }`}
+                  />
+
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#DFAC2A] mb-3.5">
+                    {/* Top Row: Gold Icon + Fee Category Tag */}
+                    <div className="flex items-center justify-between gap-2 mb-6">
+                      <div className="h-10 w-10 rounded-lg bg-[#DFAC2A]/10 border border-[#DFAC2A]/25 flex items-center justify-center text-[#DFAC2A] group-hover:bg-[#DFAC2A] group-hover:text-[#070D0A] transition-colors">
+                        <span className="material-symbols-outlined text-xl">{fee.icon}</span>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                          fee.featured
+                            ? "bg-primary/10 border-primary/35 text-primary"
+                            : "bg-white/[0.03] border-white/10 text-[#81988C]"
+                        }`}
+                      >
+                        {fee.tag}
+                      </span>
+                    </div>
+
+                    {/* Fee Name */}
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/85 mb-3">
                       {fee.eyebrow}
                     </p>
-                    <p
-                      className={`font-luxia font-light text-[#DFAC2A] leading-tight mb-3 ${
-                        fee.metricSmall ? "text-2xl pt-1" : "text-4xl"
-                      }`}
-                    >
-                      {fee.metric}
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#81988C] leading-relaxed">
+
+                    {/* Uniform Baseline-Aligned Metric Block */}
+                    <div className="min-h-[86px] flex flex-col justify-center pb-4 border-b border-white/10">
+                      <p className="font-luxia text-4xl font-light text-[#DFAC2A] leading-none tracking-tight">
+                        {fee.metric}
+                      </p>
+                      <p className="text-xs font-medium text-[#B4C8BD] mt-2 leading-snug">
+                        {fee.metricSublabel}
+                      </p>
+                    </div>
+
+                    {/* Concise Description */}
+                    <p className="text-xs sm:text-sm text-[#81988C] leading-relaxed pt-4">
                       {fee.description}
                     </p>
                   </div>
-                </article>
+                </motion.article>
               ))}
             </div>
 
-            <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
               {feeBenefits.map((benefit) => (
                 <div
                   key={benefit.label}
-                  className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white/[0.025] border border-white/10"
+                  className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-[#0C1A14]/85 border border-white/10 hover:border-primary/35 transition-colors"
                 >
-                  <span className="material-symbols-outlined text-primary text-xl">
-                    {benefit.icon}
-                  </span>
+                  <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                    <span className="material-symbols-outlined text-lg">{benefit.icon}</span>
+                  </div>
                   <span className="text-xs font-semibold text-foreground">{benefit.label}</span>
                 </div>
               ))}

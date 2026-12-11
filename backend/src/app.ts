@@ -21,7 +21,6 @@ import mediaRoutes from "./modules/media/media.routes";
 import inquiryRoutes from "./modules/inquiry/inquiry.routes";
 import channelPartnerRoutes from "./modules/channelPartner/channelPartner.routes";
 import siteVisitRoutes from "./modules/siteVisit/siteVisit.routes";
-import vaultRoutes from "./modules/vault/vault.routes";
 import heroHighlightRoutes from "./modules/heroHighlight/heroHighlight.routes";
 import franchiseRoutes from "./modules/franchise/franchise.routes";
 
@@ -133,7 +132,6 @@ const inquiryLimiter = rateLimit({
 app.use("/api/", apiLimiter);
 app.use("/api/v1/auth/login", authLimiter);
 app.use("/api/v1/auth/register", authLimiter);
-app.use("/api/v1/vault/login", authLimiter);
 app.use("/api/v1/auth/otp", otpLimiter);
 app.use("/api/v1/inquiries", inquiryLimiter);
 app.use("/api/v1/site-visits", inquiryLimiter);
@@ -171,7 +169,6 @@ app.use("/api/v1/inquiries", inquiryRoutes);
 app.use("/api/v1/channel-partners", channelPartnerRoutes);
 app.use("/api/v1/partners", channelPartnerRoutes);
 app.use("/api/v1/site-visits", siteVisitRoutes);
-app.use("/api/v1/vault", vaultRoutes);
 app.use("/api/v1/hero-highlights", heroHighlightRoutes);
 app.use("/api/v1/franchise", franchiseRoutes);
 
