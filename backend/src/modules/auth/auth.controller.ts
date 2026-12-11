@@ -195,53 +195,44 @@ export const sendOtp = asyncHandler(async (req: Request, res: Response) => {
   const { normalizePhoneNumber, sendOtpSms } = await import(
     "../../services/sms.service"
   );
-
   const { sendOtpEmail } = await import("../../services/email.service");
 
   // Generate 6-digit numeric OTP using cryptographically secure PRNG
   const otp = randomInt(100000, 1000000).toString();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes expiry
 
-  let normalizedPhone: string | null = null;
-  if (phone) {
+  // SEC-01 Fix: Bind each OTP strictly to the single identifier the code is delivered to.
+  // Never store an unverified email on an SMS OTP record (or vice versa).
+  if (channel === "SMS") {
+    if (!phone) {
+      throw ApiError.badRequest("Valid phone number is required for SMS OTP dispatch");
+    }
+
     const rawPhone = phone.trim().startsWith("+")
       ? phone.trim()
       : `${phoneCode} ${phone.trim()}`;
-    normalizedPhone = normalizePhoneNumber(rawPhone, phoneCode);
-  }
+    const normalizedPhone = normalizePhoneNumber(rawPhone, phoneCode);
 
-  const normalizedEmail = email ? email.toLowerCase().trim() : null;
-
-  // Invalidate any previous unverified OTPs for this phone or email
-  const deleteConditions: Array<{ email?: string; phone?: string }> = [];
-  if (normalizedEmail) deleteConditions.push({ email: normalizedEmail });
-  if (normalizedPhone) deleteConditions.push({ phone: normalizedPhone });
-
-  if (deleteConditions.length > 0) {
     await prisma.otpRecord.deleteMany({
       where: {
         verified: false,
-        OR: deleteConditions,
+        channel: "SMS",
+        phone: normalizedPhone,
       },
     });
-  }
 
-  // Create new OTP record
-  await prisma.otpRecord.create({
-    data: {
-      email: normalizedEmail,
-      phone: normalizedPhone,
-      channel,
-      otp,
-      expiresAt,
-    },
-  });
+    await prisma.otpRecord.create({
+      data: {
+        email: null,
+        phone: normalizedPhone,
+        channel: "SMS",
+        otp,
+        expiresAt,
+      },
+    });
 
-  // Dispatch via preferred channel
-  if (channel === "SMS" && normalizedPhone) {
     const smsResult = await sendOtpSms(normalizedPhone, otp, propertyName);
     return res.status(200).json(
-
       ApiResponse.ok(
         {
           channel: "SMS",
@@ -254,8 +245,30 @@ export const sendOtp = asyncHandler(async (req: Request, res: Response) => {
     );
   }
 
-  // Default / Fallback: Dispatch luxury email
-  if (normalizedEmail) {
+  if (channel === "EMAIL") {
+    const normalizedEmail = email ? email.toLowerCase().trim() : null;
+    if (!normalizedEmail) {
+      throw ApiError.badRequest("Valid email address is required for Email OTP dispatch");
+    }
+
+    await prisma.otpRecord.deleteMany({
+      where: {
+        verified: false,
+        channel: "EMAIL",
+        email: normalizedEmail,
+      },
+    });
+
+    await prisma.otpRecord.create({
+      data: {
+        email: normalizedEmail,
+        phone: null,
+        channel: "EMAIL",
+        otp,
+        expiresAt,
+      },
+    });
+
     await sendOtpEmail(normalizedEmail, otp);
     return res.status(200).json(
       ApiResponse.ok(
@@ -269,7 +282,7 @@ export const sendOtp = asyncHandler(async (req: Request, res: Response) => {
     );
   }
 
-  throw ApiError.badRequest("Valid phone number or email address required for OTP dispatch");
+  throw ApiError.badRequest("Unsupported OTP channel. Must be SMS or EMAIL.");
 });
 
 /**
@@ -283,35 +296,43 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
     "../../services/sms.service"
   );
 
+  // SEC-01 Fix: Look up and authenticate strictly by the verified delivery channel.
+  // Any non-channel identifier supplied in the request body is ignored.
   let normalizedPhone: string | null = null;
-  if (phone) {
+  let normalizedEmail: string | null = null;
+  let lookupWhere:
+    | { verified: false; channel: "SMS"; phone: string }
+    | { verified: false; channel: "EMAIL"; email: string };
+
+  if (channel === "SMS") {
+    if (!phone) {
+      throw ApiError.badRequest("Phone is required to verify SMS OTP.");
+    }
     const rawPhone = phone.trim().startsWith("+")
       ? phone.trim()
       : `${phoneCode} ${phone.trim()}`;
     normalizedPhone = normalizePhoneNumber(rawPhone, phoneCode);
-  }
-  const normalizedEmail = email ? email.toLowerCase().trim() : null;
-
-  // Build lookup condition based on channel and provided credentials
-  const searchConditions: Array<{ email?: string; phone?: string }> = [];
-  if (channel === "SMS" && normalizedPhone) {
-    searchConditions.push({ phone: normalizedPhone });
-  } else if (channel === "EMAIL" && normalizedEmail) {
-    searchConditions.push({ email: normalizedEmail });
+    lookupWhere = {
+      verified: false,
+      channel: "SMS",
+      phone: normalizedPhone,
+    };
+  } else if (channel === "EMAIL") {
+    normalizedEmail = email ? email.toLowerCase().trim() : null;
+    if (!normalizedEmail) {
+      throw ApiError.badRequest("Email is required to verify Email OTP.");
+    }
+    lookupWhere = {
+      verified: false,
+      channel: "EMAIL",
+      email: normalizedEmail,
+    };
   } else {
-    if (normalizedPhone) searchConditions.push({ phone: normalizedPhone });
-    if (normalizedEmail) searchConditions.push({ email: normalizedEmail });
-  }
-
-  if (searchConditions.length === 0) {
-    throw ApiError.badRequest("Email or phone is required to verify OTP.");
+    throw ApiError.badRequest("Unsupported OTP channel. Must be SMS or EMAIL.");
   }
 
   const record = await prisma.otpRecord.findFirst({
-    where: {
-      verified: false,
-      OR: searchConditions,
-    },
+    where: lookupWhere,
     orderBy: { createdAt: "desc" },
   });
 
@@ -333,7 +354,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
     );
   }
 
-  // Verify OTP: Check local database code or Twilio Verify service
+  // Verify OTP: Check local database code or Twilio Verify service (SMS only)
   let isVerified = false;
   if (record.otp === otp) {
     isVerified = true;
@@ -352,19 +373,19 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
     throw ApiError.badRequest("Invalid OTP code. Please check and try again.");
   }
 
-
   // Mark OTP as verified
   await prisma.otpRecord.update({
     where: { id: record.id },
     data: { verified: true },
   });
 
-
-  // Target email for user record
+  // SEC-01 Fix: Resolve user identity strictly from the verified channel's identifier.
+  // An SMS OTP must NEVER resolve or sign into a user chosen by req.body.email.
+  const verifiedPhone = channel === "SMS" ? (record.phone || normalizedPhone) : null;
   const targetEmail =
-    normalizedEmail ||
-    record.email ||
-    `vip-${(normalizedPhone || record.phone || "user").replace(/\D/g, "")}@vilaasa.internal`;
+    channel === "EMAIL"
+      ? (record.email || normalizedEmail)!
+      : `vip-${(verifiedPhone || "user").replace(/\D/g, "")}@vilaasa.internal`;
 
   // Check if existing user or auto-provision client user record
   let user = await prisma.user.findUnique({
@@ -391,7 +412,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
     user = await prisma.user.create({
       data: {
         email: targetEmail,
-        phone: normalizedPhone || record.phone,
+        phone: verifiedPhone,
         passwordHash: dummyPasswordHash,
         name: defaultName,
         role: Role.VAULT_CLIENT,
@@ -406,7 +427,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
       {
         verified: true,
         email: targetEmail,
-        phone: normalizedPhone || record.phone,
+        phone: verifiedPhone,
         channel: record.channel,
         token,
         user: {
