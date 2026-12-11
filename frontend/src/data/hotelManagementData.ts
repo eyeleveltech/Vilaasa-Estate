@@ -34,8 +34,12 @@ export interface TrackRecordHotel {
   city: string;
   country: "UAE" | "Qatar" | "Oman" | "India";
   image?: string;
+  imagePosition?: string;
+  hoverImage?: string;
+  hoverImagePosition?: string;
   icon?: string;
   bullets: string[];
+  responsibilities?: string[];
 }
 
 export interface HotelBrandPartner {
@@ -283,82 +287,168 @@ export const trackRecordHotels: TrackRecordHotel[] = [
     name: "H Dubai",
     city: "Dubai, UAE",
     country: "UAE",
+    image: "/hotel-management/track-record/h-dubai-pool.jpg",
+    imagePosition: "50% 60%",
+    hoverImage: "/hotel-management/track-record/h-dubai-exterior.jpg",
+    hoverImagePosition: "50% 28%",
     bullets: [
-      "Twin towers: 40-floor office tower & 34-floor luxury 5-star hotel with 236 rooms, 10 restaurants, spa, pool, recreation centre, meeting rooms, and ballroom.",
-      'The world-renowned Mandara Spa won "World\'s Best Urban Escape Spa" during his tenure.',
+      "Twin towers: 40-floor office tower & 34-floor luxury 5-star hotel (236 rooms, 10 restaurants, ballroom) — led Operations, Guest Relations, Recreation, Safety & Security, and Employee Engagement.",
+      'Managed the award-winning Mandara Spa ("World\'s Best Urban Escape Spa"), headed Revenue Room projects, and oversaw Budgeting & P&L Analysis.',
+    ],
+    responsibilities: [
+      "Operations & Guest Relations",
+      "Mandara Spa & Recreation",
+      "Revenue Room Projects",
+      "Safety & Security",
+      "Employee Engagement",
+      "Budgeting & P&L Analysis",
     ],
   },
   {
     name: "Bab Al Qasr",
     city: "Abu Dhabi, UAE",
     country: "UAE",
+    image: "/hotel-management/track-record/bab-al-qasr.jpg",
+    imagePosition: "50% 58%",
     bullets: [
-      "Palatial 677 guestrooms (412) and apartments (265) with panoramic views over the Presidential Palace, Corniche, and Arabian Gulf.",
-      "17 meeting rooms, grand ballroom, 4 levels of basement parking, 8 restaurants, and curated retail.",
+      "Palatial 677 guestrooms (412) and residences (265) overlooking the Arabian Gulf — led Guest Services across Front Office, Housekeeping, F&B, Sales, Spa, Recreation, and Beach Operations.",
+      "Conducted service audits, implemented luxury brand SOPs and Front Office/Housekeeping standards, and created a new Virtual Reality (VR) Studio.",
+    ],
+    responsibilities: [
+      "Guest Services & Standards",
+      "Service Audits & SOPs",
+      "Front Office & Housekeeping",
+      "Spa, Recreation & Beach",
+      "VR Studio Creation",
     ],
   },
   {
     name: "Oryx Rotana (now Hyatt Oryx) and Qatar Airways, Doha: two pre-opening properties",
     city: "Doha, Qatar",
     country: "Qatar",
+    image: "/hotel-management/track-record/oryx-rotana.jpg",
+    imagePosition: "50% 50%",
     bullets: [
-      "Held senior Director role in the pre-opening and operations of Oryx Rotana and the First-Class Lounge at New Doha International Airport.",
-      "Delivered full operational launch readiness and commercial performance across both flagship properties.",
+      "Held a senior leadership role across pre-opening, operations, and capital projects for Oryx Rotana, delivering full launch readiness and commercial performance.",
+      "Directed Guest Relations, Spa & Recreation, Safety & Security, and Quality Management to uphold five-star brand standards.",
+    ],
+    responsibilities: [
+      "Pre-Opening",
+      "Operations & Projects",
+      "Guest Relations",
+      "Spa & Recreation",
+      "Safety & Security",
+      "Quality Management",
     ],
   },
   {
     name: "Crowne Plaza Muscat",
     city: "Qurum, Sultanate of Oman",
     country: "Oman",
+    image: "/hotel-management/track-record/crowne-plaza-muscat.jpg",
+    imagePosition: "50% 35%",
     bullets: [
       "Managed hotel operations, driving strong financial performance and guest satisfaction.",
       "Oversaw pre-opening, positioning, and establishing the hotel as a preferred city business destination.",
+    ],
+    responsibilities: [
+      "Pre-Opening & Positioning",
+      "Hotel Operations",
+      "Financial Performance",
+      "Guest Satisfaction",
     ],
   },
   {
     name: "Grand Millennium Muscat",
     city: "Muscat, Sultanate of Oman",
     country: "Oman",
+    image: "/hotel-management/track-record/grand-millennium-muscat.jpg",
+    imagePosition: "50% 50%",
     bullets: [
-      "Led operations and performance strategy to maximise revenue and profitability.",
-      "Implemented best-in-class service standards and operational efficiencies.",
+      "Led Quality Assurance audits, Brand Standards compliance, Marketing, and Guest Satisfaction initiatives alongside Employee Engagement and Welfare programmes.",
+      "Directed Spa & Recreation Management, Budgeting, Forecasting, P&L Analysis, capital projects, and cost control to maximise profitability.",
+    ],
+    responsibilities: [
+      "QA Audits & Brand Compliance",
+      "Marketing & Guest Satisfaction",
+      "Employee Engagement & Welfare",
+      "Spa & Recreation",
+      "Budgeting, Forecasting & P&L",
+      "Projects & Cost Control",
     ],
   },
   {
     name: "Le Royal Méridien",
     city: "Chennai, India",
     country: "India",
+    image: "/hotel-management/track-record/le-royal-meridien-chennai.jpg",
+    imagePosition: "50% 56%",
     bullets: [
-      "Managed overall hotel operations with a focus on revenue growth and cost efficiencies.",
-      "Strengthened market positioning and enhanced guest experience.",
+      "Directed Club Management and overall hotel operations, driving revenue growth, cost efficiencies, and disciplined budgeting and financial performance.",
+      "Led marketing and business strategy, event management, and hiring while elevating guest experience and customer satisfaction.",
+    ],
+    responsibilities: [
+      "Club Management",
+      "Guest & Customer Satisfaction",
+      "Marketing & Business Strategy",
+      "Event Management",
+      "Budgeting & Financial Performance",
+      "Hiring",
     ],
   },
   {
     name: "Sterling Resorts, Kodaikanal Lake View",
     city: "Kodaikanal, India",
     country: "India",
+    image: "/hotel-management/track-record/sterling-kodaikanal.jpg",
+    imagePosition: "50% 50%",
     bullets: [
       "Oversaw resort operations in scenic hillside surroundings.",
       "Drove occupancy, profitability, and guest satisfaction through effective asset management.",
+    ],
+    responsibilities: [
+      "Resort Operations",
+      "Occupancy & Profitability",
+      "Guest Satisfaction",
+      "Asset Management",
     ],
   },
   {
     name: "Sterling Resorts, Ooty Elk Hill",
     city: "Ooty, India",
     country: "India",
+    image: "/hotel-management/track-record/sterling-ooty.jpg",
+    imagePosition: "50% 42%",
     bullets: [
       "Enhanced operational efficiency and elevated service standards.",
       "Maximised asset performance in a key leisure destination.",
     ],
+    responsibilities: [
+      "Operational Efficiency",
+      "Service Standards",
+      "Leisure Asset Performance",
+    ],
   },
   {
-    name: "Qatar Airways First Class Lounge",
-    city: "New Doha International Airport, Qatar",
+    name: "Qatar Airways First-Class Lounge Spa & Airport Hotel",
+    city: "Hamad International Airport, Doha, Qatar",
     country: "Qatar",
+    image: "/hotel-management/track-record/qatar-airport-exterior.jpg",
+    imagePosition: "50% 55%",
+    hoverImage: "/hotel-management/track-record/qatar-airport-interior.jpg",
+    hoverImagePosition: "50% 50%",
     icon: "flight_class",
     bullets: [
-      "Held senior Director role in the pre-opening and operations of the flagship First-Class Lounge.",
-      "Delivering world-class service and passenger experience excellence.",
+      "Led the flagship Qatar Airways owning-company project encompassing the First-Class Lounge Spa and Airport Hotel within Hamad International Airport, Doha.",
+      "Oversaw design coordination, equipment procurement, OS&E, snagging lists, pre-opening readiness, and end-to-end employee recruitment and training.",
+    ],
+    responsibilities: [
+      "Design & Procurement",
+      "OS&E & Snagging",
+      "Pre-Opening",
+      "Recruitment & Training",
+      "First-Class Lounge Spa",
+      "Airport Hotel",
     ],
   },
 ];
