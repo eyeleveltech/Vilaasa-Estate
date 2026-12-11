@@ -150,16 +150,6 @@ export const HotelBrandMarqueeSection = () => {
           ))}
         </div>
       </Link>
-
-      <div className="text-center mt-6">
-        <Link
-          to="/hotel-management#H8"
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-primary hover:opacity-80 transition-opacity"
-        >
-          <span>View Full 20-Brand Partner Wall</span>
-          <span className="material-symbols-outlined text-base">arrow_forward</span>
-        </Link>
-      </div>
     </section>
   );
 };

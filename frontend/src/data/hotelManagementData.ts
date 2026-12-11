@@ -17,10 +17,13 @@ export interface DepartmentTile {
 }
 
 export interface FinancialCard {
+  step: string;
+  badge: string;
   icon: string;
   title: string;
   highlight?: string;
   description: string;
+  takeaway: string;
 }
 
 export interface CapabilityItem {
@@ -29,14 +32,18 @@ export interface CapabilityItem {
   description: string;
 }
 
+export type TrackRecordFit = "cover" | "contain-ambient";
+
 export interface TrackRecordHotel {
   name: string;
   city: string;
   country: "UAE" | "Qatar" | "Oman" | "India";
   image?: string;
   imagePosition?: string;
+  imageFit?: TrackRecordFit;
   hoverImage?: string;
   hoverImagePosition?: string;
+  hoverImageFit?: TrackRecordFit;
   icon?: string;
   bullets: string[];
   responsibilities?: string[];
@@ -52,9 +59,12 @@ export interface HotelBrandPartner {
 }
 
 export interface FeeTier {
+  icon: string;
+  tag: string;
   eyebrow: string;
   metric: string;
-  metricSmall?: boolean;
+  metricSublabel: string;
+  featured?: boolean;
   description: string;
 }
 
@@ -187,23 +197,32 @@ export const departmentTiles: DepartmentTile[] = [
 // H5 — Financial Controls & Budgets (Slide 7)
 export const financialControlCards: FinancialCard[] = [
   {
+    step: "01",
+    badge: "100% Owner Trust",
     icon: "account_balance",
     title: "Working Capital & Operating Accounts",
     description:
       "The owner funds all working capital, while the operator manages dedicated bank accounts in trust for the owner with complete auditability.",
+    takeaway: "Ring-fenced trust accounting & monthly reconciliation",
   },
   {
+    step: "02",
+    badge: "Owner-Approved CapEx",
     icon: "assignment",
     title: "Annual Business Plans & Budgets",
     description:
       "The operator drafts comprehensive operating and capital budgets each year, requiring explicit owner approval for major spending thresholds.",
+    takeaway: "Zero unapproved capital expenditure above threshold",
   },
   {
+    step: "03",
+    badge: "3% – 5% Gross Revenue",
     icon: "chair",
     title: "FF&E Reserve Fund",
     highlight: "3% to 5% of gross revenue",
     description:
       "A set percentage (3% to 5% of gross revenue) is set aside into a dedicated furniture, fixtures & equipment (FF&E) reserve account for periodic property renovations and refurbishments funded by the owner.",
+    takeaway: "Preserves five-star asset condition & long-term value",
   },
 ];
 
@@ -289,8 +308,10 @@ export const trackRecordHotels: TrackRecordHotel[] = [
     country: "UAE",
     image: "/hotel-management/track-record/h-dubai-pool.jpg",
     imagePosition: "50% 60%",
+    imageFit: "cover",
     hoverImage: "/hotel-management/track-record/h-dubai-exterior.jpg",
-    hoverImagePosition: "50% 28%",
+    hoverImagePosition: "50% 35%",
+    hoverImageFit: "contain-ambient",
     bullets: [
       "Twin towers: 40-floor office tower & 34-floor luxury 5-star hotel (236 rooms, 10 restaurants, ballroom) — led Operations, Guest Relations, Recreation, Safety & Security, and Employee Engagement.",
       'Managed the award-winning Mandara Spa ("World\'s Best Urban Escape Spa"), headed Revenue Room projects, and oversaw Budgeting & P&L Analysis.',
@@ -309,7 +330,8 @@ export const trackRecordHotels: TrackRecordHotel[] = [
     city: "Abu Dhabi, UAE",
     country: "UAE",
     image: "/hotel-management/track-record/bab-al-qasr.jpg",
-    imagePosition: "50% 58%",
+    imagePosition: "50% 50%",
+    imageFit: "contain-ambient",
     bullets: [
       "Palatial 677 guestrooms (412) and residences (265) overlooking the Arabian Gulf — led Guest Services across Front Office, Housekeeping, F&B, Sales, Spa, Recreation, and Beach Operations.",
       "Conducted service audits, implemented luxury brand SOPs and Front Office/Housekeeping standards, and created a new Virtual Reality (VR) Studio.",
@@ -346,7 +368,8 @@ export const trackRecordHotels: TrackRecordHotel[] = [
     city: "Qurum, Sultanate of Oman",
     country: "Oman",
     image: "/hotel-management/track-record/crowne-plaza-muscat.jpg",
-    imagePosition: "50% 35%",
+    imagePosition: "50% 30%",
+    imageFit: "cover",
     bullets: [
       "Managed hotel operations, driving strong financial performance and guest satisfaction.",
       "Oversaw pre-opening, positioning, and establishing the hotel as a preferred city business destination.",
@@ -382,7 +405,8 @@ export const trackRecordHotels: TrackRecordHotel[] = [
     city: "Chennai, India",
     country: "India",
     image: "/hotel-management/track-record/le-royal-meridien-chennai.jpg",
-    imagePosition: "50% 56%",
+    imagePosition: "50% 52%",
+    imageFit: "cover",
     bullets: [
       "Directed Club Management and overall hotel operations, driving revenue growth, cost efficiencies, and disciplined budgeting and financial performance.",
       "Led marketing and business strategy, event management, and hiring while elevating guest experience and customer satisfaction.",
@@ -480,29 +504,41 @@ export const hotelBrandPartners: HotelBrandPartner[] = [
 // H9 — Fee Structure (Slide 10 — Public Figures Confirmed)
 export const feeStructureCards: FeeTier[] = [
   {
+    icon: "percent",
+    tag: "Recurring",
     eyebrow: "Base Management Fee",
     metric: "5%",
+    metricSublabel: "of gross revenues",
     description:
-      "Of the hotel's gross revenues, paid to the operator regardless of profitability to cover central overhead and brand management.",
+      "Paid to the operator regardless of profitability to cover central overhead, oversight, and brand management.",
   },
   {
+    icon: "trending_up",
+    tag: "Performance-Linked",
     eyebrow: "Incentive Management Fee",
     metric: "10%",
+    metricSublabel: "of adjusted gross operating profit (GOP)",
+    featured: true,
     description:
-      "Of adjusted gross operating profit (GOP), directly rewarding the operator for strong bottom-line financial performance.",
+      "Directly rewards the operator for driving sustained bottom-line financial performance and margin expansion.",
   },
   {
+    icon: "hub",
+    tag: "System Pass-Through",
     eyebrow: "Chain / System Services Fees",
-    metric: "System Pass-Through",
-    metricSmall: true,
+    metric: "At Cost",
+    metricSublabel: "CRS · Global Marketing · Loyalty · IT",
     description:
-      "Additional charges for centralised reservation systems (CRS), global marketing, loyalty programmes, and IT infrastructure.",
+      "Additional pass-through charges covering centralised reservation systems (CRS), global marketing, loyalty programmes, and IT infrastructure.",
   },
   {
+    icon: "assignment_turned_in",
+    tag: "Initial Diagnostic",
     eyebrow: "One-Time Assessment Fee",
     metric: "₹2,00,000",
+    metricSublabel: "+ travel expenses for 3 people",
     description:
-      "Initial on-site property assessment plus travel-related expense reimbursement for 3 people.",
+      "Comprehensive initial on-site property assessment, operational audit, and turnaround roadmap.",
   },
 ];
 
