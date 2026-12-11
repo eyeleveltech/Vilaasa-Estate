@@ -149,12 +149,12 @@ const About = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-white/15 aspect-[16/10] shadow-2xl">
+            <div className="rounded-2xl overflow-hidden border border-primary/25 bg-black aspect-[16/10] shadow-2xl flex items-center justify-center p-4 sm:p-6">
               <img
                 src={ABOUT_IMAGES.parentBoardroom}
-                alt="NJ Macson & Associates private family office boardroom"
+                alt="NJ Macson & Associates and Vilaasa Estates brand emblem"
                 loading="lazy"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
           </div>
@@ -276,54 +276,80 @@ const About = () => {
         {/* A6 · FOUNDER & CEO (Muhammad Jameel · S2)                        */}
         {/* ================================================================ */}
         <section id="A6" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40">
-          <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-7 space-y-5">
-              <span className="text-[#DFAC2A] uppercase tracking-[0.22em] text-xs font-bold block">
-                Founder &amp; CEO
-              </span>
-              <h2 className="font-luxia text-4xl sm:text-5xl font-light text-foreground leading-tight">
-                Muhammad Jameel
-              </h2>
-
-              <p className="text-sm sm:text-base text-[#81988C] leading-relaxed">
-                Founder of NJ Macson and Vilaasa Estates with expertise in investment banking,
-                wealth management, and alternative investments. With a strong understanding of the
-                unique requirements of High-Net-Worth and Ultra High-Net-Worth Individuals, he has
-                built NJ Macson around a highly personalised and relationship-driven approach.
-              </p>
-
-              <div className="space-y-3.5 pt-3">
-                {founderCareerHighlights.map((item) => (
-                  <div
-                    key={item.title}
-                    className="p-5 rounded-xl bg-[#0C1A14] border border-white/10 flex items-start gap-4"
-                  >
-                    <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-xl">{item.icon}</span>
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-foreground mb-1">{item.title}</h3>
-                      <p className="text-xs sm:text-sm text-[#81988C] leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
+          <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto">
+            <div className="rounded-2xl bg-[#0C1A14] border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Portrait Pedestal Column */}
+              <div className="lg:col-span-4 flex flex-col items-center">
+                <div className="w-full max-w-[300px] rounded-2xl overflow-hidden border border-[#DFAC2A]/40 bg-[#070D0A] shadow-2xl">
+                  <div className="aspect-[8/9] overflow-hidden bg-[#070D0A]">
+                    <img
+                      src={ABOUT_IMAGES.founderPortrait}
+                      alt="Muhammad Jameel — Founder & CEO of NJ Macson and Vilaasa Estates"
+                      className="w-full h-full object-cover object-top scale-[1.04]"
+                    />
                   </div>
-                ))}
-              </div>
-            </div>
+                  <div className="px-5 py-4 border-t border-white/10 bg-[#0B130F] text-center">
+                    <p className="font-luxia text-xl text-foreground">Muhammad Jameel</p>
+                    <p className="text-[11px] text-[#DFAC2A] uppercase tracking-[0.16em] font-semibold mt-0.5">
+                      Founder &amp; CEO
+                    </p>
+                    <p className="text-[11px] text-[#81988C] mt-1">
+                      NJ Macson &amp; Vilaasa Estates
+                    </p>
+                  </div>
+                </div>
 
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[320px] rounded-2xl overflow-hidden border border-[#DFAC2A]/40 bg-[#0C1A14] shadow-2xl">
-                <img
-                  src={ABOUT_IMAGES.founderPortrait}
-                  alt="Muhammad Jameel — Founder & CEO of NJ Macson and Vilaasa Estates"
-                  className="w-full aspect-[8/9] object-cover object-top"
-                />
-                <div className="px-6 py-4 border-t border-white/10 bg-[#0B130F]">
-                  <p className="font-luxia text-xl text-foreground">Muhammad Jameel</p>
-                  <p className="text-xs text-[#DFAC2A] uppercase tracking-[0.16em] font-semibold mt-0.5">
-                    Founder &amp; CEO · NJ Macson &amp; Vilaasa Estates
-                  </p>
+                <div className="w-full max-w-[300px] grid grid-cols-2 gap-3 mt-4">
+                  <div className="rounded-xl bg-[#070D0A]/80 border border-white/10 p-3.5 text-center">
+                    <p className="text-xs font-bold text-[#DFAC2A]">NJ Macson</p>
+                    <p className="text-[11px] text-[#81988C] mt-0.5 leading-snug">
+                      Family Office Platform
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-[#070D0A]/80 border border-white/10 p-3.5 text-center">
+                    <p className="text-xs font-bold text-primary">HNI &amp; UHNI</p>
+                    <p className="text-[11px] text-[#81988C] mt-0.5 leading-snug">
+                      Bespoke Advisory
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bio & Career Highlights Column */}
+              <div className="lg:col-span-8 space-y-5">
+                <div>
+                  <span className="text-[#DFAC2A] uppercase tracking-[0.22em] text-xs font-bold block mb-1.5">
+                    Founder &amp; CEO
+                  </span>
+                  <h2 className="font-luxia text-3xl sm:text-4xl lg:text-5xl font-light text-foreground leading-tight">
+                    Muhammad Jameel
+                  </h2>
+                </div>
+
+                <p className="text-sm sm:text-base text-[#81988C] leading-relaxed">
+                  Founder of NJ Macson and Vilaasa Estates with expertise in investment banking,
+                  wealth management, and alternative investments. With a strong understanding of the
+                  unique requirements of High-Net-Worth and Ultra High-Net-Worth Individuals, he has
+                  built NJ Macson around a highly personalised and relationship-driven approach.
+                </p>
+
+                <div className="space-y-3.5 pt-2">
+                  {founderCareerHighlights.map((item) => (
+                    <div
+                      key={item.title}
+                      className="p-5 rounded-xl bg-[#070D0A]/75 border border-white/10 hover:border-primary/35 transition-colors flex items-start gap-4"
+                    >
+                      <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                        <span className="material-symbols-outlined text-xl">{item.icon}</span>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-foreground mb-1">{item.title}</h3>
+                        <p className="text-xs sm:text-sm text-[#81988C] leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
