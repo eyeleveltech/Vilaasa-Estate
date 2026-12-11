@@ -7,6 +7,11 @@ import { FilterSection } from "@/components/FilterSection";
 import { QuoteSection } from "@/components/QuoteSection";
 import { DualPortfolioSection } from "@/components/DualPortfolioSection";
 import { AssetManagementSection } from "@/components/AssetManagementSection";
+import {
+  HotelManagementTeaserSection,
+  HotelBrandMarqueeSection,
+  BackedByNjMacsonSection,
+} from "@/components/HotelHomeBands";
 import { ChannelPartnerSection } from "@/components/ChannelPartnerSection";
 import { CTASection } from "@/components/CTASection";
 import { Footer } from "@/components/Footer";
@@ -28,6 +33,9 @@ const Index = () => {
         <QuoteSection />
         <DualPortfolioSection />
         <AssetManagementSection />
+        <HotelManagementTeaserSection />
+        <HotelBrandMarqueeSection />
+        <BackedByNjMacsonSection />
         <ChannelPartnerSection />
         <CTASection />
       </main>

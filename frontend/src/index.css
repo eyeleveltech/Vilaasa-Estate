@@ -183,4 +183,20 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none; /* Chrome / Safari / Opera */
   }
+
+  .vilaasa-marquee-track {
+    animation: vilaasa-marquee 38s linear infinite;
+  }
+  .vilaasa-marquee-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes vilaasa-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }

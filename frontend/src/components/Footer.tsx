@@ -132,6 +132,18 @@ export const Footer = () => {
                 Property Management
               </Link>
               <Link
+                to="/hotel-management"
+                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+              >
+                Hotel Management
+              </Link>
+              <Link
+                to="/about"
+                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+              >
+                About Us
+              </Link>
+              <Link
                 to="/calendar"
                 className="text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
