@@ -398,11 +398,30 @@ export const scheduleFollowUp = asyncHandler(
 /**
  * @desc    Get full CRM timeline for an inquiry
  * @route   GET /api/v1/inquiries/:id/timeline
- * @access  Protected (Admin only)
+ * @access  Protected (Admin and assigned Channel Partner)
  */
 export const getInquiryTimeline = asyncHandler(
   async (req: Request, res: Response) => {
     const { id } = req.params;
+
+    const inquiry = await prisma.inquiry.findUnique({
+      where: { id },
+      select: { id: true, assignedAgentId: true },
+    });
+
+    if (!inquiry) {
+      throw ApiError.notFound(`Inquiry with id '${id}' not found`);
+    }
+
+    // SEC-03 Fix: Restrict Channel Partners to timelines of their assigned leads only
+    if (
+      req.user?.role === Role.CHANNEL_PARTNER &&
+      inquiry.assignedAgentId !== req.user.id
+    ) {
+      throw ApiError.forbidden(
+        "Access denied. You can only view timelines for leads assigned to your partner account.",
+      );
+    }
 
     const timeline = await prisma.inquiryTimeline.findMany({
       where: { inquiryId: id },
