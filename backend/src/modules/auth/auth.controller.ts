@@ -226,19 +226,34 @@ export const sendOtp = asyncHandler(async (req: Request, res: Response) => {
     });
   }
 
-  // Create new OTP record
+  // The channel the code is actually delivered on. SMS needs a phone; otherwise
+  // the code goes to the email address.
+  const deliveryChannel: "SMS" | "EMAIL" | null =
+    channel === "SMS" && normalizedPhone
+      ? "SMS"
+      : normalizedEmail
+        ? "EMAIL"
+        : null;
+
+  if (!deliveryChannel) {
+    throw ApiError.badRequest("Valid phone number or email address required for OTP dispatch");
+  }
+
+  // Store only the identifier that receives the code. Storing the other one
+  // (e.g. an email typed next to the phone) would let verifyOtp sign the caller
+  // in as an address that never proved ownership.
   await prisma.otpRecord.create({
     data: {
-      email: normalizedEmail,
-      phone: normalizedPhone,
-      channel,
+      email: deliveryChannel === "EMAIL" ? normalizedEmail : null,
+      phone: deliveryChannel === "SMS" ? normalizedPhone : null,
+      channel: deliveryChannel,
       otp,
       expiresAt,
     },
   });
 
   // Dispatch via preferred channel
-  if (channel === "SMS" && normalizedPhone) {
+  if (deliveryChannel === "SMS" && normalizedPhone) {
     const smsResult = await sendOtpSms(normalizedPhone, otp, propertyName);
     return res.status(200).json(
 
@@ -292,25 +307,31 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
   }
   const normalizedEmail = email ? email.toLowerCase().trim() : null;
 
-  // Build lookup condition based on channel and provided credentials
-  const searchConditions: Array<{ email?: string; phone?: string }> = [];
-  if (channel === "SMS" && normalizedPhone) {
-    searchConditions.push({ phone: normalizedPhone });
-  } else if (channel === "EMAIL" && normalizedEmail) {
-    searchConditions.push({ email: normalizedEmail });
-  } else {
-    if (normalizedPhone) searchConditions.push({ phone: normalizedPhone });
-    if (normalizedEmail) searchConditions.push({ email: normalizedEmail });
-  }
+  // Same rule as sendOtp: SMS needs a phone, otherwise the code went to email.
+  const deliveryChannel: "SMS" | "EMAIL" | null =
+    channel === "SMS" && normalizedPhone
+      ? "SMS"
+      : normalizedEmail
+        ? "EMAIL"
+        : null;
 
-  if (searchConditions.length === 0) {
+  if (!deliveryChannel) {
     throw ApiError.badRequest("Email or phone is required to verify OTP.");
   }
+
+  // The identity being proven is only the phone or email that received the
+  // code. Anything else in the request body is unverified and must not be used
+  // to pick the account (SEC-01: OTP account takeover).
+  const verifiedPhone = deliveryChannel === "SMS" ? normalizedPhone : null;
+  const verifiedEmail = deliveryChannel === "EMAIL" ? normalizedEmail : null;
 
   const record = await prisma.otpRecord.findFirst({
     where: {
       verified: false,
-      OR: searchConditions,
+      channel: deliveryChannel,
+      ...(deliveryChannel === "SMS"
+        ? { phone: verifiedPhone }
+        : { email: verifiedEmail }),
     },
     orderBy: { createdAt: "desc" },
   });
@@ -337,8 +358,8 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
   let isVerified = false;
   if (record.otp === otp) {
     isVerified = true;
-  } else if (channel === "SMS" && normalizedPhone) {
-    const twilioVerifyResult = await checkOtpWithTwilioVerify(normalizedPhone, otp);
+  } else if (deliveryChannel === "SMS" && verifiedPhone) {
+    const twilioVerifyResult = await checkOtpWithTwilioVerify(verifiedPhone, otp);
     if (twilioVerifyResult === true) {
       isVerified = true;
     }
@@ -360,11 +381,11 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
   });
 
 
-  // Target email for user record
-  const targetEmail =
-    normalizedEmail ||
-    record.email ||
-    `vip-${(normalizedPhone || record.phone || "user").replace(/\D/g, "")}@vilaasa.internal`;
+  // Account is chosen from the verified identifier only. An SMS login maps to a
+  // phone-keyed client account; it never reaches an account by a typed email.
+  const targetEmail = verifiedEmail
+    ? verifiedEmail
+    : `vip-${(verifiedPhone || "").replace(/\D/g, "")}@vilaasa.internal`;
 
   // Check if existing user or auto-provision client user record
   let user = await prisma.user.findUnique({
@@ -391,7 +412,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
     user = await prisma.user.create({
       data: {
         email: targetEmail,
-        phone: normalizedPhone || record.phone,
+        phone: verifiedPhone,
         passwordHash: dummyPasswordHash,
         name: defaultName,
         role: Role.VAULT_CLIENT,
@@ -406,7 +427,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
       {
         verified: true,
         email: targetEmail,
-        phone: normalizedPhone || record.phone,
+        phone: verifiedPhone,
         channel: record.channel,
         token,
         user: {
