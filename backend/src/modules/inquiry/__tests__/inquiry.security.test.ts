@@ -180,3 +180,97 @@ describe("SEC-03 Inquiry timeline ownership check (DEV-004)", async () => {
     assert.equal((result.error as { statusCode?: number }).statusCode, 404);
   });
 });
+
+describe("SEC-08 Floating counter & timeline promise handling (DEV-006)", async () => {
+  const { prisma } = await import("../../../config/db");
+  const { trackPropertyView } = await import("../inquiry.controller");
+  const { getPropertyBySlug } = await import("../../property/property.controller");
+
+  it("catches and logs rejected background writes in trackPropertyView without unhandled rejection", async () => {
+    const propertyDelegate = prisma.property as unknown as Record<string, unknown>;
+    const inquiryDelegate = prisma.inquiry as unknown as Record<string, unknown>;
+    const timelineDelegate = prisma.inquiryTimeline as unknown as Record<string, unknown>;
+
+    propertyDelegate.findFirst = async () => ({
+      id: "prop_1",
+      name: "The Aurum",
+    });
+    propertyDelegate.update = async () => {
+      throw new Error("Simulated transient DB failure on property views");
+    };
+    inquiryDelegate.findFirst = async () => ({
+      id: "inq_1",
+      status: "NEW",
+    });
+    timelineDelegate.create = async () => {
+      throw new Error("Simulated transient DB failure on inquiry timeline");
+    };
+
+    const unhandled: unknown[] = [];
+    const logged: unknown[][] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    const originalError = console.error;
+
+    process.on("unhandledRejection", onUnhandled);
+    console.error = (...args: unknown[]) => {
+      logged.push(args);
+    };
+
+    try {
+      const result = await invokeHandler(trackPropertyView, {
+        body: { propertyId: "prop_1", email: "vip@example.com" },
+      });
+
+      // Allow microtasks / promise catch callbacks to flush
+      await new Promise((r) => setTimeout(r, 20));
+
+      assert.equal(result.error, null);
+      assert.equal(result.res.statusCode, 200);
+      assert.equal(unhandled.length, 0, "No unhandled promise rejections allowed");
+      assert.equal(logged.length, 2, "Both background failures should be logged");
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+      console.error = originalError;
+    }
+  });
+
+  it("catches and logs rejected view increment in getPropertyBySlug without unhandled rejection", async () => {
+    const propertyDelegate = prisma.property as unknown as Record<string, unknown>;
+
+    propertyDelegate.findFirst = async () => ({
+      id: "prop_2",
+      slug: "the-aurum",
+      name: "The Aurum",
+      isDeleted: false,
+    });
+    propertyDelegate.update = async () => {
+      throw new Error("Simulated DB timeout on view increment");
+    };
+
+    const unhandled: unknown[] = [];
+    const logged: unknown[][] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    const originalError = console.error;
+
+    process.on("unhandledRejection", onUnhandled);
+    console.error = (...args: unknown[]) => {
+      logged.push(args);
+    };
+
+    try {
+      const result = await invokeHandler(getPropertyBySlug, {
+        params: { slug: "the-aurum" },
+      });
+
+      await new Promise((r) => setTimeout(r, 20));
+
+      assert.equal(result.error, null);
+      assert.equal(result.res.statusCode, 200);
+      assert.equal(unhandled.length, 0, "No unhandled promise rejections allowed");
+      assert.equal(logged.length, 1, "View increment failure should be logged");
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+      console.error = originalError;
+    }
+  });
+});

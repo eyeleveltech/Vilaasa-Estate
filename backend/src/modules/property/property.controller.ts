@@ -268,11 +268,18 @@ export const getPropertyBySlug = asyncHandler(
       throw ApiError.notFound(`Property with slug or ID '${slug}' was not found`);
     }
 
-    // Increment view count asynchronously
-    void prisma.property.update({
-      where: { id: property.id },
-      data: { views: { increment: 1 } },
-    });
+    // Increment view count asynchronously (SEC-08: catch & log floating promise failures)
+    void prisma.property
+      .update({
+        where: { id: property.id },
+        data: { views: { increment: 1 } },
+      })
+      .catch((err) => {
+        console.error(
+          `[PropertyViewCounter] Failed to increment views for property '${property.id}':`,
+          err,
+        );
+      });
 
     return res.status(200).json(
       ApiResponse.ok(property, "Property details retrieved successfully"),
