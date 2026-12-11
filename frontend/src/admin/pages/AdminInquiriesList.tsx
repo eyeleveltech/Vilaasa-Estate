@@ -110,14 +110,16 @@ export const AdminInquiriesList: React.FC = () => {
             inq.source === "CHANNEL_PARTNER_FORM" ||
             inq.source === "VAULT_CONCIERGE" ||
             inq.investmentType.toLowerCase() === "franchise" ||
-            inq.investmentType.toLowerCase() === "asset-management",
+            inq.investmentType.toLowerCase() === "asset-management" ||
+            inq.investmentType.toLowerCase().replace(/\s+/g, "-") === "hotel-management",
         );
 
         if (investmentTypeFilter) {
+          const normalizedFilter = investmentTypeFilter.toLowerCase().replace(/\s+/g, "-");
           filtered = filtered.filter(
             (inq) =>
-              inq.investmentType.toLowerCase() ===
-              investmentTypeFilter.toLowerCase(),
+              inq.investmentType.toLowerCase().replace(/\s+/g, "-") ===
+              normalizedFilter,
           );
         }
         if (dateFrom) {
@@ -488,6 +490,7 @@ export const AdminInquiriesList: React.FC = () => {
               <option value="real-estate">Real Estate</option>
               <option value="franchise">Franchise</option>
               <option value="asset-management">Asset Management</option>
+              <option value="hotel-management">Hotel Management</option>
             </select>
             <ChevronDown className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
           </div>

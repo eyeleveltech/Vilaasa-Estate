@@ -96,11 +96,39 @@ const HotelManagement = () => {
       return;
     }
 
+    if (formData.name.trim().length < 2) {
+      toast({
+        title: "Invalid Name",
+        description: "Please enter at least 2 characters for your name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email.trim())) {
       toast({
         title: "Invalid Email Address",
         description: "Please enter a valid business email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+    if (phoneDigits.length < 6) {
+      toast({
+        title: "Invalid Phone Number",
+        description: "Please enter a valid phone number with at least 6 digits.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.rooms && Number(formData.rooms) < 1) {
+      toast({
+        title: "Invalid Room Count",
+        description: "Number of rooms must be at least 1.",
         variant: "destructive",
       });
       return;
@@ -150,10 +178,15 @@ const HotelManagement = () => {
         currentlyManagedBy: "",
         message: "",
       });
-    } catch {
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string; errors?: string[] } } };
+      const detail =
+        apiErr?.response?.data?.errors?.[0] ||
+        apiErr?.response?.data?.message ||
+        "Please try again or write to info@vilaasaestates.com.";
       toast({
         title: "Unable to submit assessment request",
-        description: "Please try again or write to info@vilaasaestates.com.",
+        description: detail,
         variant: "destructive",
       });
     } finally {
