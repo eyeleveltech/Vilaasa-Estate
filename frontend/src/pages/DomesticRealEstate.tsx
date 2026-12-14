@@ -68,7 +68,7 @@ const DomesticRealEstate = () => {
     <div className="overflow-x-hidden">
       <SEO
         title="India Real Estate | Curated Luxury Estates & Villas"
-        description="Explore ultra-luxury residences, luxury estates, and penthouses across India with absolute title certainty."
+        description="Explore ultra-luxury residences, heritage estates, and penthouses across India with absolute title certainty."
         canonical="https://www.vilaasaestates.com/domestic/real-estate"
       />
       <Navbar />
@@ -109,7 +109,7 @@ const DomesticRealEstate = () => {
             </h1>
 
             <p className="max-w-xl px-2 text-base font-light leading-relaxed text-foreground/80 md:px-0 md:text-xl">
-              Luxury residences &amp; tier-1 assets across India
+              Heritage homes & tier-1 assets across India
             </p>
           </motion.div>
         </div>
