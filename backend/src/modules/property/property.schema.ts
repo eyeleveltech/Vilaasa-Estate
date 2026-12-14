@@ -211,7 +211,7 @@ export const UpdatePropertySchema = CreatePropertySchema.partial();
 export const PropertyFilterSchema = z.object({
   status: z.nativeEnum(PropertyStatus).optional(),
   type: z.nativeEnum(PropertyType).optional(),
-  franchiseModel: z.enum(["FOCO", "FOFO", "FICO"]).optional(),
+  franchiseModel: z.string().max(50).optional(),
   country: z.string().optional(),
   city: z.string().optional(),
   minPrice: z.coerce.number().optional(),

@@ -172,6 +172,7 @@ const router = createBrowserRouter(
         element={<DomesticRealEstate />}
       />
       <Route path="/domestic/franchise" element={<DomesticFranchise />} />
+      <Route path="/franchise" element={<DomesticFranchise />} />
       <Route path="/international" element={<International />} />
       <Route path="/property/:id" element={<PropertyDetail />} />
       <Route path="/franchise/:id" element={<FranchiseDetail />} />

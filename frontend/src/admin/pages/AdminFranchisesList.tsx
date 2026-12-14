@@ -429,7 +429,7 @@ export const AdminFranchisesList: React.FC = () => {
                       <td className="px-4 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-1 text-emerald-400 font-semibold">
                           <TrendingUp className="h-3.5 w-3.5" />
-                          <span>{roi ? `${roi}% p.a.` : "24% p.a."}</span>
+                          <span>{roi ? `${roi}% p.a.` : "On Request"}</span>
                         </div>
                       </td>
 
@@ -438,20 +438,27 @@ export const AdminFranchisesList: React.FC = () => {
                         <div className="flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5" />
                           <span>
-                            {formatPeriodYears(item.paybackPeriodYears)}
+                            {item.franchisePage?.cardRoiLabel ||
+                              formatPeriodYears(item.paybackPeriodYears)}
                           </span>
                         </div>
                       </td>
 
                       {/* Status */}
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-wide uppercase ${getStatusBadge(
-                            item.status,
-                          )}`}
-                        >
-                          {item.status.replace(/_/g, " ")}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-medium tracking-wide uppercase ${
+                              item.franchisePage?.isComingSoon
+                                ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                                : getStatusBadge(item.status)
+                            }`}
+                          >
+                            {item.franchisePage?.isComingSoon
+                              ? "COMING SOON"
+                              : item.status.replace(/_/g, " ")}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Actions */}

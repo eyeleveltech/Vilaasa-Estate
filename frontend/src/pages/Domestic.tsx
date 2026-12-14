@@ -125,13 +125,13 @@ const Domestic = () => {
                       Signature Real Estate
                     </span>
                     <h3 className="mb-2 text-2xl font-light leading-[1.1] text-foreground sm:mb-3 sm:text-3xl md:text-4xl">
-                      Heritage Homes &{" "}
+                      Luxury Residences &{" "}
                       <span className="font-serif italic text-primary">
                         Tier-1 Assets
                       </span>
                     </h3>
                     <p className="mb-3 max-w-md text-sm leading-relaxed text-foreground/75 sm:mb-4 sm:text-base">
-                      From ancestral villas to skyline apartments across India.
+                      From luxury villas to skyline apartments across India.
                       Homes that serve as a legacy.
                     </p>
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-primary transition-all group-hover:gap-4">

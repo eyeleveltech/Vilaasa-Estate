@@ -190,7 +190,7 @@ export interface Property {
   verdictQuote?: string | null;
   verdictAuthor?: string | null;
   verdictTitle?: string | null;
-  franchiseModel?: "FOCO" | "FOFO" | "FICO" | null;
+  franchiseModel?: string | null;
   minTicketSize?: number | null;
   totalProjectCost?: number | null;
   paybackPeriodYears?: number | null;

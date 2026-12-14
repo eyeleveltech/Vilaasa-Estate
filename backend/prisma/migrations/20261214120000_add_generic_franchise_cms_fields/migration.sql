@@ -1,0 +1,22 @@
+-- AlterTable: Additive, non-destructive generic multi-franchise CMS fields
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "brandGroup" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "brandGroupLogo" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "brandGroupIntro" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "verticalLabel" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "isComingSoon" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "lockCurrencyInr" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "cardLocations" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "cardInvestmentLabel" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "cardReturnSummary" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "cardRoiLabel" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "cardBullets" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "attractionHooks" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "operatingModels" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "investmentModule" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "aboutSection" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "productsServices" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "faqs" JSONB;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "contactEmail" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "contactWhatsapp" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "contactPhone" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "contactCtaLabel" TEXT;

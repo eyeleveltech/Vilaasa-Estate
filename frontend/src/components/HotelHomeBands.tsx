@@ -114,7 +114,7 @@ export const HotelBrandMarqueeSection = () => {
   return (
     <section className="py-14 md:py-16 bg-[#070D0A] border-b border-border/60 overflow-hidden">
       <p className="text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#81988C] mb-7 px-4">
-        We Can Arrange Partnerships With Reputed Hotel Brands
+        <strong className="text-primary">We Can Arrange Partnerships</strong> With Reputed Hotel Brands
       </p>
 
       <Link

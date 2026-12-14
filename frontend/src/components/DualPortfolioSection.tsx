@@ -59,7 +59,7 @@ export const DualPortfolioSection = () => {
                 The Franchise
               </h4>
               <p className="text-sm text-muted-foreground">
-                High-performance commercial assets delivering quarterly yields.
+                High-performance franchise assets delivering structured monthly payouts.
               </p>
               <span className="inline-flex items-center gap-1 text-primary text-xs font-bold mt-3 group-hover:gap-2 transition-all">
                 Explore <span className="material-symbols-outlined text-sm">arrow_forward</span>

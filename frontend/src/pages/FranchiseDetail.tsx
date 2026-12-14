@@ -1,993 +1,997 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  Calculator,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  MapPin,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { ShareButtons } from "@/components/ShareButtons";
-import { useToast } from "@/hooks/use-toast";
-import { useCurrency } from "@/contexts/CurrencyContext";
+import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
 import { useFranchise } from "@/hooks/useNewFranchise";
-import { InquiryFormDialog } from "@/components/InquiryFormDialog";
-import { trackSilentPropertyView, isOtpVerified } from "@/lib/otpAccess";
-import api from "@/api/axios";
-import { FranchisePageData, GalleryItem } from "@/admin/types/admin.types";
-import { normalizeFranchisePageData } from "@/admin/lib/franchisePageHelpers";
-import { Maximize2, Eye, X, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
+import {
+  DEFAULT_ESTIMATOR_CONFIG,
+  DEFAULT_FRANCHISE_SECTION_VISIBILITY,
+  formatInrCompact,
+  type ReturnsEstimatorConfig,
+} from "@/admin/lib/franchisePageHelpers";
+
+const ReturnsEstimatorWidget = ({
+  config,
+}: {
+  config: ReturnsEstimatorConfig;
+}) => {
+  const minL = Math.max(10, config.minLakhs || 75);
+  const maxL = Math.max(minL + 25, config.maxLakhs || 300);
+  const stepL = Math.max(5, config.stepLakhs || 25);
+  const [amountLakhs, setAmountLakhs] = useState<number>(
+    Math.min(maxL, Math.max(minL, config.defaultLakhs || 100)),
+  );
+
+  const presets = useMemo(() => {
+    const candidates = [75, 100, 150, 200, 250, 300].filter(
+      (v) => v >= minL && v <= maxL,
+    );
+    return candidates.length > 0 ? candidates : [minL, maxL];
+  }, [minL, maxL]);
+
+  const capitalInr = amountLakhs * 100000;
+  const monthlyPayout = Math.round(
+    capitalInr * ((config.monthlyRatePercent || 2) / 100),
+  );
+  const annualPayout = Math.round(
+    capitalInr * ((config.annualRatePercent || 24) / 100),
+  );
+
+  return (
+    <div className="mt-6 rounded-2xl border border-gold/25 bg-[#09150f] p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Calculator className="h-4 w-4 text-gold" />
+          <h4 className="text-sm font-semibold text-foreground">
+            Quick Returns Estimator
+          </h4>
+        </div>
+        <span className="text-[11px] text-muted-foreground">
+          Illustrative minimum protection ({config.monthlyRatePercent}% monthly /{" "}
+          {config.annualRatePercent}% annually)
+        </span>
+      </div>
+
+      {/* Preset Investment Chips */}
+      <div className="flex flex-wrap gap-2">
+        {presets.map((val) => (
+          <button
+            key={val}
+            type="button"
+            onClick={() => setAmountLakhs(val)}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              amountLakhs === val
+                ? "bg-gold text-gold-foreground"
+                : "border border-border/80 bg-background/60 text-muted-foreground hover:border-gold/50 hover:text-foreground"
+            }`}
+          >
+            {formatInrCompact(val * 100000)}
+          </button>
+        ))}
+      </div>
+
+      <input
+        type="range"
+        min={minL}
+        max={maxL}
+        step={stepL}
+        value={amountLakhs}
+        onChange={(e) => setAmountLakhs(Number(e.target.value))}
+        aria-label="Investment amount in INR Lakhs"
+        className="w-full accent-primary cursor-pointer"
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="rounded-xl border border-border/60 bg-background/50 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Selected Investment
+          </span>
+          <p className="mt-1 font-luxia text-2xl font-medium text-gold">
+            {formatInrCompact(capitalInr)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Est. Monthly Payout ({config.monthlyRatePercent}%)
+          </span>
+          <p className="mt-1 font-luxia text-2xl font-medium text-primary">
+            ₹{monthlyPayout.toLocaleString("en-IN")}
+            <span className="text-xs font-sans text-muted-foreground"> / mo</span>
+          </p>
+        </div>
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Est. Annual Payout ({config.annualRatePercent}%)
+          </span>
+          <p className="mt-1 font-luxia text-2xl font-medium text-primary">
+            ₹{annualPayout.toLocaleString("en-IN")}
+            <span className="text-xs font-sans text-muted-foreground"> / yr</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const FranchiseDetail = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
   const { id } = useParams<{ id: string }>();
   const { data: franchise, isLoading, isError } = useFranchise(id);
-  const { formatAmount, formatDynamicValue } = useCurrency();
-  const [selectedTier, setSelectedTier] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => isOtpVerified());
-  const [inquiryDialogOpen, setInquiryDialogOpen] = useState<boolean>(() => !isOtpVerified());
-  const [pageContent, setPageContent] = useState<FranchisePageData | null>(null);
-  const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!franchise?.id) return;
-    api
-      .get(`/franchise/${franchise.id}/page`)
-      .then((res) => {
-        if (res.data?.success && res.data?.data) {
-          const normalized = normalizeFranchisePageData(res.data.data);
-          if (
-            (!res.data.data.sectionVisibility || Object.keys(res.data.data.sectionVisibility).length === 0) &&
-            franchise.sectionVisibility
-          ) {
-            normalized.sectionVisibility = franchise.sectionVisibility;
-          }
-          setPageContent(normalized);
-        }
-      })
-      .catch(() => {});
-  }, [franchise?.id, franchise?.sectionVisibility]);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  useEffect(() => {
-    if (isUnlocked && franchise?.id) {
-      trackSilentPropertyView(franchise.id, franchise.name);
+  const page = franchise?.franchisePage || null;
+  const visibility = useMemo(
+    () => ({
+      ...DEFAULT_FRANCHISE_SECTION_VISIBILITY,
+      ...(page?.sectionVisibility || {}),
+    }),
+    [page?.sectionVisibility],
+  );
+
+  // Build slideshow list (Admin images checked `inSlideshow`, falling back to hero/first 3)
+  const slideshowPhotos = useMemo(() => {
+    const gallery = page?.galleryImages || [];
+    const selected = gallery
+      .filter((g) => g.url && g.inSlideshow)
+      .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+    if (selected.length > 0) return selected;
+
+    if (gallery.length > 0) return gallery.slice(0, 3);
+    if (franchise?.heroImage) {
+      return [
+        {
+          id: "hero-fallback",
+          url: franchise.heroImage,
+          caption: franchise.name,
+          orderIndex: 0,
+        },
+      ];
     }
-  }, [isUnlocked, franchise?.id, franchise?.name]);
+    return [];
+  }, [page?.galleryImages, franchise?.heroImage, franchise?.name]);
 
-  const visibility = pageContent?.sectionVisibility || franchise?.sectionVisibility;
-  const isSecVisible = (secId: string) => visibility?.[secId] !== false;
+  // Full gallery list
+  const galleryPhotos = useMemo(() => {
+    const gallery = (page?.galleryImages || []).filter((g) => g.url);
+    if (gallery.length > 0) {
+      return [...gallery].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+    }
+    return (franchise?.galleryImages || []).map((g, i) => ({
+      id: `media-${i}`,
+      url: g.image,
+      caption: g.name || "",
+      orderIndex: i,
+    }));
+  }, [page?.galleryImages, franchise?.galleryImages]);
 
-  const galleryImages: GalleryItem[] = pageContent?.galleryImages || [];
-
-  const handlePrevImage = useCallback(() => {
-    if (activeLightboxIndex === null || galleryImages.length === 0) return;
-    setActiveLightboxIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : galleryImages.length - 1));
-  }, [activeLightboxIndex, galleryImages.length]);
-
-  const handleNextImage = useCallback(() => {
-    if (activeLightboxIndex === null || galleryImages.length === 0) return;
-    setActiveLightboxIndex((prev) => (prev !== null && prev < galleryImages.length - 1 ? prev + 1 : 0));
-  }, [activeLightboxIndex, galleryImages.length]);
-
+  // Auto-fade slideshow timer
   useEffect(() => {
-    if (activeLightboxIndex === null) return;
+    if (slideshowPhotos.length <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % slideshowPhotos.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slideshowPhotos.length, isPaused]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveLightboxIndex(null);
-      } else if (e.key === "ArrowLeft") {
-        handlePrevImage();
-      } else if (e.key === "ArrowRight") {
-        handleNextImage();
+  // Lightbox keyboard navigation
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "ArrowRight") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev + 1) % galleryPhotos.length,
+        );
+      }
+      if (e.key === "ArrowLeft") {
+        setLightboxIdx((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + galleryPhotos.length) % galleryPhotos.length,
+        );
       }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeLightboxIndex, handlePrevImage, handleNextImage]);
-
-  useEffect(() => {
-    if (activeLightboxIndex !== null) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [activeLightboxIndex]);
-
-  console.log("Franchise Data:", franchise);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, galleryPhotos.length]);
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          <p className="text-muted-foreground">Loading franchise details...</p>
+        <div className="text-sm uppercase tracking-[0.2em] text-muted-foreground animate-pulse">
+          Loading Franchise Details...
         </div>
       </div>
     );
   }
 
-  if (!franchise || isError) {
+  if (isError || !franchise) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <SEO title="Franchise Not Found" description="The requested franchise opportunity could not be located." noindex />
-        <div className="text-center">
-          <h1 className="text-4xl font-light text-foreground mb-4">
-            Franchise Not Found
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex flex-col items-center justify-center px-4 text-center space-y-4">
+          <h1 className="font-luxia text-3xl text-foreground">
+            Franchise Opportunity Not Found
           </h1>
-          <Link to="/" className="text-primary hover:underline">
-            Return Home
+          <Link
+            to="/domestic/franchise"
+            className="inline-flex items-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Franchise Opportunities
           </Link>
         </div>
+        <Footer />
       </div>
     );
   }
 
-  const handleRequestAccess = async () => {
-    if (!selectedTier) {
-      toast({
-        title: "Please select investment capacity",
-        variant: "destructive",
-      });
-      return;
-    }
-    setIsSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    toast({
-      title: "Access Requested",
-      description:
-        "Our team will send the Investment Memorandum within 24 hours.",
-    });
-    setIsSubmitting(false);
+  const title = page?.mainHeadline || franchise.name;
+  const subtitle = page?.subheading || franchise.tagline || "";
+  const verticalBadge = page?.verticalLabel || franchise.category;
+  const locationLine = page?.cardLocations || franchise.location;
+  const attractionHooks = page?.attractionHooks || [];
+  const opModels = page?.operatingModels;
+  const invModule = page?.investmentModule;
+  const aboutSec = page?.aboutSection;
+  const psSec = page?.productsServices;
+  const faqs = page?.faqs || [];
+  const governanceCards = page?.ecosystemCards || [];
+
+  const showHero = visibility["sec-hero"] !== false;
+  const showModels =
+    visibility["sec-operating-models"] !== false &&
+    Boolean(opModels?.cards && opModels.cards.length > 0);
+  const showInvestmentTable =
+    visibility["sec-investment-module"] !== false &&
+    Boolean(invModule && invModule.columns.length > 0 && invModule.rows.length > 0);
+  const hasAboutContent = Boolean(
+    aboutSec?.legalEntity ||
+      aboutSec?.intro ||
+      (aboutSec?.bullets && aboutSec.bullets.length > 0) ||
+      (franchise.description && franchise.description.length > 0),
+  );
+  const hasPsContent = Boolean(psSec?.groups && psSec.groups.length > 0);
+  const showAboutPs =
+    visibility["sec-about-ps"] !== false && (hasAboutContent || hasPsContent);
+  const showContact = visibility["sec-contact"] !== false;
+  const showGallery =
+    visibility["sec-gallery"] !== false && galleryPhotos.length > 0;
+  const showFaqs = visibility["sec-faqs"] !== false && faqs.length > 0;
+  const showGovernance =
+    visibility["sec-governance"] === true && governanceCards.length > 0;
+
+  const displayedFaqs = showAllFaqs ? faqs : faqs.slice(0, 3);
+  const remainingFaqCount = Math.max(0, faqs.length - 3);
+
+  const scrollToContact = () => {
+    document
+      .getElementById("franchise-contact-card")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const supportCards =
-    pageContent?.ecosystemCards?.length
-      ? pageContent.ecosystemCards
-          .filter((c) => c.title)
-          .map((c) => ({
-            name: c.title,
-            description: c.description,
-            icon: c.icon || "storefront",
-          }))
-      : pageContent?.support1Title
-      ? [
-          {
-            name: pageContent.support1Title,
-            description: pageContent.support1Description,
-            icon: pageContent.support1Icon || "storefront",
-          },
-          {
-            name: pageContent.support2Title,
-            description: pageContent.support2Description,
-            icon: pageContent.support2Icon || "design_services",
-          },
-          {
-            name: pageContent.support3Title,
-            description: pageContent.support3Description,
-            icon: pageContent.support3Icon || "school",
-          },
-          {
-            name: pageContent.support4Title,
-            description: pageContent.support4Description,
-            icon: pageContent.support4Icon || "campaign",
-          },
-        ].filter((c) => c.name)
-      : franchise?.support_training || [];
-
-  const benefitCards =
-    pageContent?.benefitCards?.length
-      ? pageContent.benefitCards
-          .filter((b) => b.title)
-          .map((b) => ({
-            name: b.title,
-            description: b.description,
-            icon: b.icon || "volunteer_activism",
-          }))
-      : pageContent?.benefit1Title
-      ? [
-          {
-            name: pageContent.benefit1Title,
-            description: pageContent.benefit1Description,
-            icon: pageContent.benefit1Icon || "volunteer_activism",
-          },
-          {
-            name: pageContent.benefit2Title,
-            description: pageContent.benefit2Description,
-            icon: pageContent.benefit2Icon || "shield",
-          },
-          {
-            name: pageContent.benefit3Title,
-            description: pageContent.benefit3Description,
-            icon: pageContent.benefit3Icon || "trending_up",
-          },
-        ].filter((b) => b.name)
-      : franchise?.advantages || [];
-
-  const heroImageSrc =
-    pageContent?.heroImage ||
-    pageContent?.galleryImages?.find((img) => img.isHero)?.url ||
-    franchise.heroImage;
-
   return (
-    <div className="overflow-x-hidden bg-background">
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <SEO
-        title={`${franchise.name} | Franchise Opportunity`}
+        title={`${page?.pageTitle || title} | Vilaasa Estates`}
         description={
-          franchise.tagline ||
-          (Array.isArray(franchise.description) ? franchise.description.join(" ") : franchise.description) ||
-          `Explore ${franchise.name}, high-yield franchise investment aggregated by Vilaasa Estate.`
+          subtitle ||
+          `Explore the ${title} franchise opportunity with transparent investment structure and structured monthly returns.`
         }
-        image={heroImageSrc}
         canonical={`https://www.vilaasaestates.com/franchise/${franchise.id}`}
       />
       <Navbar />
 
-      {/* Hero Section */}
-      <header className="relative min-h-[80vh] flex items-end overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent z-10" />
-          <img
-            src={heroImageSrc}
-            alt={franchise.name}
-            className="w-full h-full object-cover"
-          />
-        </div>
+      {/* ================================================================== */}
+      {/* 1. TOP AUTO-FADE SLIDESHOW HERO + ATTRACTION HOOKS                 */}
+      {/* ================================================================== */}
+      {showHero && (
+        <header className="relative pt-24 pb-12 md:pt-28 md:pb-16 border-b border-border/50 bg-[#060d09]">
+          <div className="mx-auto max-w-[1360px] px-4 md:px-8 space-y-8">
+            {/* Breadcrumb & Brand Logo Row */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <Link
+                to="/domestic/franchise"
+                className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground hover:text-gold transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Franchise Opportunities
+              </Link>
 
-        <div className="relative z-20 w-full px-4 md:px-10 pb-16 pt-32">
-          <div className="max-w-[1280px] mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              className="flex flex-col gap-4"
-            >
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="px-3 py-1 bg-gold/20 text-gold-accent text-xs rounded font-bold uppercase tracking-wider border border-gold/30">
-                  {franchise.categoryEyebrow || franchise.type}
-                </span>
-                {franchise.brandOperatorName && franchise.brandOperatorName !== franchise.name && (
-                  <span className="px-3 py-1 bg-secondary/80 text-foreground/80 border border-border text-xs rounded font-medium">
-                    By {franchise.brandOperatorName}
-                  </span>
+              {page?.brandGroupLogo && (
+                <img
+                  src={page.brandGroupLogo}
+                  alt={page.brandGroup || title}
+                  className="h-9 sm:h-10 w-auto object-contain"
+                />
+              )}
+            </div>
+
+            {/* Hero Split: Title + Auto-Playing Fade Slideshow */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-5 space-y-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  {verticalBadge && (
+                    <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+                      {verticalBadge}
+                    </span>
+                  )}
+                  {page?.cardRoiLabel && (
+                    <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
+                      {page.cardRoiLabel}
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="font-luxia text-3xl sm:text-4xl xl:text-5xl font-light leading-[1.1] tracking-[-0.02em] text-foreground">
+                  {title}
+                </h1>
+
+                {subtitle && (
+                  <p className="text-sm sm:text-base font-light leading-relaxed text-foreground/80">
+                    {subtitle}
+                  </p>
                 )}
-                <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs rounded font-bold uppercase tracking-wider">
-                  {franchise.franchiseModel || "FOCO"} Model
-                </span>
-                {franchise.projectCostRange && (
-                  <span className="px-3 py-1 bg-primary/20 text-primary border border-primary/30 text-xs rounded font-semibold">
-                    Cost: {franchise.projectCostRange}
-                  </span>
+
+                {locationLine && (
+                  <p className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <MapPin className="h-4 w-4 text-gold shrink-0 mt-0.5" />
+                    <span>{locationLine}</span>
+                  </p>
                 )}
-                {franchise.yieldPayoutFrequency && (
-                  <span className="px-3 py-1 bg-primary/20 text-primary border border-primary/30 text-xs rounded font-medium uppercase tracking-wider">
-                    {franchise.yieldPayoutFrequency} Payouts
-                  </span>
-                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  {showContact && (
+                    <button
+                      type="button"
+                      onClick={scrollToContact}
+                      className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-colors hover:bg-gold/90"
+                    >
+                      {page?.contactCtaLabel || "To Know More Details"}
+                    </button>
+                  )}
+                  {showInvestmentTable && (
+                    <a
+                      href="#investment-structure"
+                      className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/90 transition-colors hover:border-gold/60 hover:text-gold"
+                    >
+                      View Investment Table
+                    </a>
+                  )}
+                </div>
               </div>
 
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-light text-foreground font-luxia">
-                {pageContent?.mainHeadline ? (
-                  pageContent.mainHeadline
-                ) : (
+              {/* Auto-Fade Slideshow */}
+              <div
+                className="lg:col-span-7 relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-gold/25 bg-[#0a140f] shadow-2xl shadow-black/50"
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+              >
+                {slideshowPhotos.map((photo, idx) => (
+                  <img
+                    key={photo.id || idx}
+                    src={photo.url}
+                    alt={photo.caption || title}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                      idx === slideIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                  />
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+
+                {slideshowPhotos[slideIdx]?.caption && (
+                  <p className="absolute bottom-4 left-4 right-24 z-10 text-xs font-medium text-white/90 drop-shadow truncate">
+                    {slideshowPhotos[slideIdx].caption}
+                  </p>
+                )}
+
+                {slideshowPhotos.length > 1 && (
                   <>
-                    {franchise.name.split(" ").slice(0, -1).join(" ")} <br />
-                    <span className="italic text-gold-accent">
-                      {franchise.name.split(" ").slice(-1)}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSlideIdx(
+                          (prev) =>
+                            (prev - 1 + slideshowPhotos.length) %
+                            slideshowPhotos.length,
+                        )
+                      }
+                      aria-label="Previous slide"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-sm hover:bg-black/80 transition-colors"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSlideIdx((prev) => (prev + 1) % slideshowPhotos.length)
+                      }
+                      aria-label="Next slide"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-sm hover:bg-black/80 transition-colors"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5">
+                      {slideshowPhotos.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Slide ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === slideIdx ? "w-6 bg-gold" : "w-1.5 bg-white/45"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </>
                 )}
-              </h1>
-
-              <div className="flex flex-col space-y-4 md:flex-row w-full justify-between">
-                {(pageContent?.subheading || franchise.tagline) && (
-                  <p className="text-muted-foreground text-lg max-w-2xl line-clamp-2">
-                    {pageContent?.subheading || franchise.tagline}
-                  </p>
-                )}
-                <ShareButtons title={`${franchise.name} - ${franchise.type}`} />
               </div>
-            </motion.div>
-          </div>
-        </div>
-      </header>
-
-      {/* Stats Bar (Section 2: Hero Financial Metrics) */}
-      {isSecVisible("sec-hero-metrics") && (
-        <section className="py-8 px-4 md:px-10 bg-card border-y border-border">
-          <div className="max-w-[1280px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-            {pageContent?.heroMetrics && pageContent.heroMetrics.length > 0 ? (
-              pageContent.heroMetrics
-                .filter((stat) => stat.label && stat.value)
-                .map((stat, idx) => (
-                  <div key={stat.id || idx} className="text-center">
-                    <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">
-                      {stat.label}
-                    </p>
-                    <p className="text-foreground text-lg md:text-xl font-medium">
-                      {formatDynamicValue(stat.value, franchise?.currency)}
-                    </p>
-                  </div>
-                ))
-            ) : pageContent?.metric1Label ? (
-              [
-                { label: pageContent.metric1Label, value: pageContent.metric1Value },
-                { label: pageContent.metric2Label, value: pageContent.metric2Value },
-                { label: pageContent.metric3Label, value: pageContent.metric3Value },
-                { label: pageContent.metric4Label, value: pageContent.metric4Value },
-              ]
-                .filter((stat) => stat.label && stat.value)
-                .map((stat, idx) => (
-                  <div key={idx} className="text-center">
-                    <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">
-                      {stat.label}
-                    </p>
-                    <p className="text-foreground text-lg md:text-xl font-medium">
-                      {formatDynamicValue(stat.value, franchise?.currency)}
-                    </p>
-                  </div>
-                ))
-            ) : (
-              franchise.spec.map((stat) => (
-                <div key={stat.label} className="text-center">
-                  <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">
-                    {stat.label}
-                  </p>
-                  <p className="text-foreground text-lg md:text-xl font-medium">
-                    {formatDynamicValue(stat.value, franchise?.currency)}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Vision Section */}
-      {isSecVisible("sec-vision") && (
-        <section className="py-20 px-4 md:px-10">
-          <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-1 gap-16">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
-                {franchise.visionEyebrow || "The Vision"}
-              </span>
-              <h2 className="text-3xl md:text-4xl font-light text-foreground mt-4 mb-6">
-                {pageContent?.visionHeadline ||
-                  franchise.visionHeadline ||
-                  "Elevating wellness into a professionally managed investment category."}
-              </h2>
-
-              {franchise.highlightQuote && (
-                <div className="my-6 p-6 rounded-xl border border-primary/30 bg-primary/5 italic text-base md:text-lg text-foreground/90 font-serif leading-relaxed">
-                  &ldquo;{franchise.highlightQuote}&rdquo;
-                </div>
-              )}
-
-              {pageContent?.visionDescription ? (
-                <p className="text-muted-foreground leading-relaxed mb-4 text-base whitespace-pre-line">
-                  {pageContent.visionDescription}
-                </p>
-              ) : Array.isArray(franchise.description) ? (
-                franchise.description.map((para, idx) => (
-                  <p
-                    key={idx}
-                    className="text-muted-foreground leading-relaxed mb-4 text-base"
-                  >
-                    {para}
-                  </p>
-                ))
-              ) : franchise.description ? (
-                <p className="text-muted-foreground leading-relaxed mb-4 text-base whitespace-pre-line">
-                  {franchise.description}
-                </p>
-              ) : null}
-            </motion.div>
-          </div>
-        </section>
-      )}
-
-      {/* Financial Blueprint */}
-      {isSecVisible("sec-blueprint") && (
-        <section className="py-20 px-4 md:px-10 bg-[#0c1a14]">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="flex items-center gap-2 mb-6">
-              <span className="material-symbols-outlined text-gold-accent text-3xl">
-                pie_chart
-              </span>
-              <h2 className="text-2xl font-light text-foreground">
-                Financial Blueprint
-              </h2>
             </div>
 
-            {/* Flexible Return Headline & Terms if configured */}
-            {(franchise.returnHeadline || franchise.returnTerms) && (
-              <div className="mb-8 p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 max-w-3xl">
-                <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs tracking-wider uppercase mb-1">
-                  <span className="material-symbols-outlined text-base">verified</span>
-                  <span>Target Return Framework</span>
-                </div>
-                {franchise.returnHeadline && (
-                  <h3 className="text-xl md:text-2xl font-light text-foreground font-luxia mb-2">
-                    {franchise.returnHeadline}
-                  </h3>
-                )}
-                {franchise.returnTerms && (
-                  <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">
-                    {franchise.returnTerms}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-              {pageContent?.blueprintMetrics?.length ? (
-                pageContent.blueprintMetrics
-                  .filter((item) => item.label)
-                  .map((item, idx) => (
-                    <div
-                      key={item.id || idx}
-                      className="p-3.5 sm:p-4 bg-background/50 rounded border border-border min-w-0"
-                    >
-                      <p className="text-muted-foreground text-[11px] sm:text-xs uppercase tracking-wider mb-1 truncate">
-                        {item.label}
-                      </p>
-                      <p className="text-foreground text-base sm:text-lg font-medium break-words">
-                        {formatDynamicValue(item.value, franchise?.currency)}
-                      </p>
-                    </div>
-                  ))
-              ) : pageContent?.metric5Label ? (
-                [
-                  { label: pageContent.metric5Label, value: pageContent.metric5Value },
-                  { label: pageContent.metric6Label, value: pageContent.metric6Value },
-                  { label: pageContent.metric7Label, value: pageContent.metric7Value },
-                  { label: pageContent.metric8Label, value: pageContent.metric8Value },
-                ]
-                  .filter((item) => item.label)
-                  .map((item) => (
-                    <div
-                      key={item.label}
-                      className="p-4 bg-background/50 rounded border border-border"
-                    >
-                      <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">
-                        {item.label}
-                      </p>
-                      <p className="text-foreground text-lg font-medium">
-                        {formatDynamicValue(item.value, franchise?.currency)}
-                      </p>
-                    </div>
-                  ))
-              ) : (
-                franchise.financial.map((item) => (
+            {/* Attraction Hook Strip */}
+            {attractionHooks.length > 0 && (
+              <div
+                className={`grid gap-3 pt-2 ${
+                  attractionHooks.length <= 3
+                    ? "grid-cols-1 sm:grid-cols-3"
+                    : "grid-cols-2 lg:grid-cols-4"
+                }`}
+              >
+                {attractionHooks.map((hook, idx) => (
                   <div
-                    key={item.label}
-                    className="p-4 bg-background/50 rounded border border-border"
+                    key={hook.id || idx}
+                    className="rounded-xl border border-primary/25 bg-[#0a1711] px-4 py-3.5 flex flex-col justify-center"
                   >
-                    <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1">
-                      {item.label}
-                    </p>
-
-                    <p className="text-foreground text-lg font-medium">
-                      {Array.isArray(item.value)
-                        ? item.value.map((v) => formatDynamicValue(v, franchise?.currency)).join(" - ")
-                        : formatDynamicValue(item.value, franchise?.currency)}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {franchise.financialDisclaimer && (
-              <p className="text-[11px] text-muted-foreground/60 mt-6 italic">
-                * {franchise.financialDisclaimer}
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Wealth Projector CTA */}
-      <section className="py-20 px-4 md:px-10 bg-background border-y border-border">
-        <div className="max-w-[900px] mx-auto text-center">
-          <span className="text-primary/60 uppercase tracking-[0.2em] text-xs font-bold">
-            Financial Planning
-          </span>
-          <h2 className="text-3xl md:text-4xl font-light text-foreground mt-4 mb-4">
-            Project Your <span className="italic text-primary">Returns</span>
-          </h2>
-          <p className="text-muted-foreground leading-relaxed mb-8">
-            Use our sophisticated Wealth Projector to estimate your potential
-            returns across different currencies and geographies. Compare with
-            traditional investments and make informed decisions.
-          </p>
-          <Link to="/wealth-projector">
-            <Button variant="hero" size="lg" className="gap-2">
-              <span className="material-symbols-outlined">calculate</span>
-              Open Wealth Projector
-            </Button>
-          </Link>
-        </div>
-      </section>
-
-      {/* Support & Training Section */}
-      {isSecVisible("sec-ecosystem") && (
-        <section className="py-20 px-4 md:px-10 bg-card">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
-                {pageContent?.ecosystemSubheading || franchise.ecosystemEyebrow || "Comprehensive Ecosystem"}
-              </span>
-              <h2 className="text-3xl font-light text-foreground mt-4 mb-4">
-                {pageContent?.ecosystemHeading || franchise.ecosystemHeading || "Support & Training"}
-              </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                {pageContent?.ecosystemDescription ||
-                  franchise.ecosystemIntro ||
-                  franchise.support_training_para?.[0] ||
-                  "Turnkey institutional development covering location scouting, biophilic architectural styling, therapist certification, and international marketing."}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {supportCards.map((feature, idx: number) => (
-                <motion.div
-                  key={feature.name || idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="p-4 sm:p-6 bg-background rounded-lg border border-border min-w-0"
-                >
-                  <span className="material-symbols-outlined text-3xl text-gold-accent mb-4 block">
-                    {feature.icon || "storefront"}
-                  </span>
-                  <h3 className="text-lg font-medium text-foreground mb-2">
-                    {feature.name}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {feature.description}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Key Benefits / FOCO Advantage */}
-      {isSecVisible("sec-benefits") && (
-        <section className="py-20 px-4 md:px-10">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
-                {pageContent?.benefitsSubheading || franchise.benefitsEyebrow || "The FOCO Advantage"}
-              </span>
-              <h2 className="text-3xl font-light text-foreground mt-4 mb-4">
-                {franchise.benefitsHeading || "The FOCO Advantage"}
-              </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                {pageContent?.benefitsDescription ||
-                  franchise.benefitsIntro ||
-                  "Franchise Owned, Company Operated. A completely hands-off investment model designed for busy professionals."}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {benefitCards.map((adv, idx: number) => (
-                <motion.div
-                  key={adv.name || idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="p-8 bg-card rounded-lg border border-border hover:border-gold-accent/50 transition-colors"
-                >
-                  <span className="material-symbols-outlined text-4xl text-gold-accent mb-4 block">
-                    {adv.icon || "verified_user"}
-                  </span>
-                  <h3 className="text-xl font-medium text-foreground mb-3">
-                    {adv.name}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {adv.description}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-
-            {franchise.claimDisclaimer && (
-              <div className="mt-10 text-center">
-                <p className="text-[11px] text-muted-foreground/60 italic max-w-2xl mx-auto">
-                  * {franchise.claimDisclaimer}
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Investor Documents & Memorandums (Separated from Visual Gallery) */}
-      {isSecVisible("sec-gallery") && franchise.investorDocuments && franchise.investorDocuments.length > 0 && (
-        <section className="py-16 px-4 md:px-10 bg-secondary/20 border-y border-border">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-              <div>
-                <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
-                  Investor Downloads
-                </span>
-                <h2 className="text-2xl md:text-3xl font-light text-foreground mt-2">
-                  Dossiers &amp; Memorandums
-                </h2>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Access institutional pitch books, architectural floor plans, and operational SOP audits.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {franchise.investorDocuments.map((doc) => {
-                const isGated = doc.access === "LEAD_GATED";
-                return (
-                  <div
-                    key={doc.id}
-                    className="flex flex-col justify-between p-5 rounded-xl border border-border bg-card shadow-sm hover:border-primary/40 transition-all group"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
-                          <span className="material-symbols-outlined text-xl">description</span>
-                        </div>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full border font-semibold uppercase tracking-wider text-muted-foreground border-border bg-secondary/50">
-                          {doc.type.replace(/_/g, " ")}
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
-                        {doc.title}
-                      </h4>
-                      <p className="text-[11px] text-muted-foreground mt-1">
-                        {doc.fileSize || "Verified PDF Document"}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 mt-4 border-t border-border/60 flex items-center justify-between">
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        {isGated ? (
-                          <>
-                            <span className="material-symbols-outlined text-xs text-amber-400">lock</span>
-                            <span className="text-amber-400">Requires OTP</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="material-symbols-outlined text-xs text-emerald-400">public</span>
-                            <span className="text-emerald-400">Public Document</span>
-                          </>
-                        )}
+                    {hook.highlight && (
+                      <span className="text-sm sm:text-base font-bold text-primary">
+                        {hook.highlight}
                       </span>
+                    )}
+                    <span className="text-xs sm:text-sm font-medium text-foreground/90 mt-0.5">
+                      {hook.title}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </header>
+      )}
 
-                      {isGated && !isUnlocked ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setInquiryDialogOpen(true)}
-                          className="h-8 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/10"
-                        >
-                          <span className="material-symbols-outlined text-sm">lock_open</span>
-                          <span>Unlock</span>
-                        </Button>
-                      ) : (
-                        <a
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
-                        >
-                          <span className="material-symbols-outlined text-sm">download</span>
-                          <span>Download</span>
-                        </a>
+      <main className="mx-auto max-w-[1360px] px-4 md:px-8 py-14 md:py-20 space-y-16 md:space-y-20">
+        {/* ================================================================== */}
+        {/* 2. OPERATING MODELS (FOCO | FOFO — FACTUAL OVERVIEW ONLY)          */}
+        {/* ================================================================== */}
+        {showModels && opModels && (
+          <section id="operating-models" className="space-y-7">
+            <div className="space-y-2 max-w-3xl">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                <Layers className="h-3.5 w-3.5" />
+                Business Model
+              </span>
+              <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
+                {opModels.heading || "Operating Model"}
+              </h2>
+              {opModels.subheading && (
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {opModels.subheading}
+                </p>
+              )}
+            </div>
+
+            <div
+              className={`grid gap-6 ${
+                opModels.cards.length === 1
+                  ? "grid-cols-1 max-w-3xl"
+                  : "grid-cols-1 md:grid-cols-2"
+              }`}
+            >
+              {opModels.cards.map((card, idx) => (
+                <div
+                  key={card.id || idx}
+                  className="rounded-2xl border border-gold/25 bg-gradient-to-b from-[#0b1711] to-[#07100c] p-6 sm:p-7 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-4">
+                    <div>
+                      <h3 className="font-luxia text-2xl font-light text-foreground">
+                        {card.title}
+                      </h3>
+                      {card.subtitle && (
+                        <p className="text-xs text-gold mt-0.5 font-medium">
+                          {card.subtitle}
+                        </p>
                       )}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Next Steps / Dynamic Call to Action */}
-      <section className="py-20 px-4 md:px-10 bg-card border-t border-border">
-        <div className="max-w-[800px] mx-auto">
-          <div className="text-center mb-12">
-            <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
-              {pageContent?.nextStepsSubheading || "Next Steps"}
-            </span>
-            <h2 className="text-3xl font-light text-foreground mt-4">
-              Secure Your Legacy
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              {pageContent?.nextStepsDescription ||
-                "We provide end-to-end support to ensure your franchise asset performs at the highest level from day one."}
-            </p>
-            <Link to={franchise.primaryCta?.link || "/calendar"}>
-              <Button className="mt-10">
-                {pageContent?.ctaButton2 || franchise.primaryCta?.text || "Book a call today"}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Bespoke Gallery & Architectural Layouts (Section 10) */}
-      {isSecVisible("sec-gallery") && galleryImages.length > 0 && (
-        <section className="py-20 px-4 md:px-10 bg-background border-t border-border">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
-                Visual Showcase
-              </span>
-              <h2 className="text-3xl font-light text-foreground mt-4 mb-2 font-luxia">
-                Gallery Images &amp; Layouts
-              </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
-                Master floor plans, architectural layouts, and experiential spaces.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {galleryImages.map((img: GalleryItem, idx: number) => (
-                <div
-                  key={img.id || idx}
-                  onClick={() => setActiveLightboxIndex(idx)}
-                  className="rounded-xl border border-border bg-card overflow-hidden group hover:border-primary/60 transition-all shadow-sm hover:shadow-xl flex flex-col justify-between cursor-pointer"
-                >
-                  <div className="aspect-[4/3] overflow-hidden bg-black/40 relative">
-                    <img
-                      src={img.url}
-                      alt={img.caption || `Gallery ${idx + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-
-                    {/* Hover Overlay with Full View Action */}
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center p-4">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveLightboxIndex(idx);
-                        }}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/80 hover:bg-black text-white text-xs font-semibold uppercase tracking-wider border border-primary/50 hover:border-primary shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-all duration-300"
-                      >
-                        <Maximize2 className="h-3.5 w-3.5 text-primary" />
-                        <span>Full View</span>
-                      </button>
-                    </div>
-
-                    {/* Expand Icon Badge in Top-Right */}
-                    <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/60 backdrop-blur-md text-white/80 border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <Maximize2 className="h-3.5 w-3.5 text-primary" />
-                    </div>
-                  </div>
-                  {img.caption && (
-                    <div className="p-4 border-t border-border/60 flex items-center justify-between gap-2">
-                      <p className="text-sm font-medium text-foreground line-clamp-2">
-                        {img.caption}
-                      </p>
-                      <span className="text-[11px] text-primary font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                        <Eye className="h-3 w-3" />
-                        View
+                    {card.badge && (
+                      <span className="rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                        {card.badge}
                       </span>
-                    </div>
+                    )}
+                  </div>
+
+                  {card.points.length > 0 && (
+                    <ul className="space-y-2.5 text-sm text-foreground/85">
+                      {card.points.map((pt, pIdx) => (
+                        <li key={pIdx} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                          <span className="leading-relaxed">{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* 🖼️ Full View Gallery Lightbox Modal */}
-      <AnimatePresence>
-        {activeLightboxIndex !== null && galleryImages[activeLightboxIndex] && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex flex-col justify-between p-4 md:p-6 select-none"
-            onClick={() => setActiveLightboxIndex(null)}
-          >
-            {/* Top Header Bar */}
-            <div
-              className="flex items-center justify-between w-full max-w-7xl mx-auto z-10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary px-3 py-1 rounded-full bg-primary/10 border border-primary/30">
-                  Visual Showcase
-                </span>
-                <span className="text-xs text-muted-foreground hidden sm:inline">
-                  {franchise.name}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono mr-2">
-                  {activeLightboxIndex + 1} / {galleryImages.length}
-                </span>
-
-                <a
-                  href={galleryImages[activeLightboxIndex].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors"
-                  title="Open Original in New Tab"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveLightboxIndex(null)}
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors"
-                  title="Close Full View (Esc)"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Main Image Stage */}
-            <div
-              className="relative flex-1 flex items-center justify-center my-2 max-w-7xl mx-auto w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Previous Button */}
-              {galleryImages.length > 1 && (
-                <button
-                  type="button"
-                  onClick={handlePrevImage}
-                  className="absolute left-2 md:left-4 z-10 p-3 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/20 hover:border-primary transition-all shadow-2xl hover:scale-110"
-                  title="Previous Image (Left Arrow)"
-                >
-                  <ChevronLeft className="h-6 w-6" />
-                </button>
-              )}
-
-              {/* High-Resolution Image */}
-              <motion.div
-                key={activeLightboxIndex}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.25 }}
-                className="max-h-[75vh] max-w-[90vw] md:max-w-[80vw] flex items-center justify-center"
-              >
-                <img
-                  src={galleryImages[activeLightboxIndex].url}
-                  alt={galleryImages[activeLightboxIndex].caption || `Full View ${activeLightboxIndex + 1}`}
-                  className="max-h-[75vh] max-w-full object-contain rounded-xl shadow-2xl border border-white/10"
-                />
-              </motion.div>
-
-              {/* Next Button */}
-              {galleryImages.length > 1 && (
-                <button
-                  type="button"
-                  onClick={handleNextImage}
-                  className="absolute right-2 md:right-4 z-10 p-3 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/20 hover:border-primary transition-all shadow-2xl hover:scale-110"
-                  title="Next Image (Right Arrow)"
-                >
-                  <ChevronRight className="h-6 w-6" />
-                </button>
+        {/* ================================================================== */}
+        {/* 3. FULL INVESTMENT STRUCTURE TABLE ("INVESTMENT MODULE")           */}
+        {/* ================================================================== */}
+        {showInvestmentTable && invModule && (
+          <section id="investment-structure" className="space-y-6">
+            <div className="space-y-2 max-w-3xl">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                <Sparkles className="h-3.5 w-3.5" />
+                Commercial Breakdown
+              </span>
+              <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
+                {invModule.heading || "Investment Structure"}
+              </h2>
+              {invModule.subheading && (
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {invModule.subheading}
+                </p>
               )}
             </div>
 
-            {/* Bottom Caption & Thumbnail Bar */}
-            <div
-              className="w-full max-w-3xl mx-auto text-center space-y-3 z-10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {galleryImages[activeLightboxIndex].caption && (
-                <div className="px-5 py-2.5 rounded-xl bg-card/80 border border-border/80 backdrop-blur-md inline-block max-w-full">
-                  <p className="text-sm md:text-base font-medium text-foreground">
-                    {galleryImages[activeLightboxIndex].caption}
-                  </p>
-                </div>
-              )}
-
-              {/* Thumbnail Strip for fast navigation */}
-              {galleryImages.length > 1 && (
-                <div className="flex items-center justify-center gap-2 overflow-x-auto py-1">
-                  {galleryImages.map((thumb: GalleryItem, tIdx: number) => (
-                    <button
-                      key={thumb.id || tIdx}
-                      type="button"
-                      onClick={() => setActiveLightboxIndex(tIdx)}
-                      className={`h-12 w-16 rounded-lg overflow-hidden border-2 transition-all shrink-0 ${
-                        tIdx === activeLightboxIndex
-                          ? "border-primary scale-105 shadow-md"
-                          : "border-transparent opacity-50 hover:opacity-100"
-                      }`}
+            {/* Full Visible Table (Horizontally Scrollable on Mobile) */}
+            <div className="overflow-x-auto rounded-2xl border border-gold/30 bg-[#08120d] shadow-xl shadow-black/30">
+              <table className="w-full min-w-[720px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-gold/25 bg-[#0d1c15]">
+                    {invModule.columns.map((col, colIdx) => (
+                      <th
+                        key={colIdx}
+                        className={`px-4 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-gold ${
+                          colIdx === 0
+                            ? "sticky left-0 z-10 bg-[#0d1c15] min-w-[180px]"
+                            : "whitespace-nowrap"
+                        }`}
+                      >
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/50 text-sm">
+                  {invModule.rows.map((row, rowIdx) => (
+                    <tr
+                      key={rowIdx}
+                      className="transition-colors hover:bg-primary/5"
                     >
-                      <img
-                        src={thumb.url}
-                        alt={`Thumbnail ${tIdx + 1}`}
-                        className="h-full w-full object-cover"
+                      {invModule.columns.map((_, colIdx) => {
+                        const cell = row[colIdx] || "—";
+                        const isPercent = cell.includes("%");
+                        return (
+                          <td
+                            key={colIdx}
+                            className={`px-4 py-4 ${
+                              colIdx === 0
+                                ? "sticky left-0 z-10 bg-[#08120d] font-semibold text-foreground"
+                                : isPercent
+                                ? "font-semibold text-primary whitespace-nowrap"
+                                : "text-foreground/90 whitespace-nowrap"
+                            }`}
+                          >
+                            {cell}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Clean Condition / Footnote Bar */}
+            {invModule.footnote && (
+              <p className="rounded-xl border border-border/60 bg-card/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                {invModule.footnote}
+              </p>
+            )}
+
+            {/* Commercial Terms Highlights Strip */}
+            {invModule.termsHighlights && invModule.termsHighlights.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {invModule.termsHighlights.map((term, idx) => (
+                  <div
+                    key={term.id || idx}
+                    className="rounded-xl border border-gold/20 bg-[#0a1610] px-5 py-4 text-center"
+                  >
+                    <p className="font-luxia text-2xl font-medium text-gold">
+                      {term.value}
+                    </p>
+                    <p className="mt-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                      {term.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Optional Zero-API Returns Estimator (Admin Toggleable) */}
+            {invModule.enableEstimator && (
+              <ReturnsEstimatorWidget
+                config={invModule.estimatorConfig || DEFAULT_ESTIMATOR_CONFIG}
+              />
+            )}
+          </section>
+        )}
+
+        {/* ================================================================== */}
+        {/* 4. 2-COLUMN SPLIT: ABOUT & PRODUCTS/SERVICES | CONTACT CARD        */}
+        {/* ================================================================== */}
+        {(showAboutPs || showContact) && (
+          <section
+            id="about-and-contact"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
+          >
+            {/* Left Column: About + Products & Services */}
+            {showAboutPs && (
+              <div
+                className={`${
+                  showContact ? "lg:col-span-7" : "lg:col-span-12"
+                } space-y-10`}
+              >
+                {/* About Block */}
+                {hasAboutContent && (
+                  <div className="rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-5">
+                    <div className="space-y-1.5">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                        Brand Overview
+                      </span>
+                      <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
+                        {aboutSec?.heading || `About ${title}`}
+                      </h2>
+                      {aboutSec?.legalEntity && (
+                        <p className="text-xs font-medium text-primary">
+                          Legal Entity: {aboutSec.legalEntity}
+                        </p>
+                      )}
+                    </div>
+
+                    {aboutSec?.intro && (
+                      <p className="text-sm leading-relaxed text-foreground/85">
+                        {aboutSec.intro}
+                      </p>
+                    )}
+
+                    {aboutSec?.bullets && aboutSec.bullets.length > 0 ? (
+                      <ul className="space-y-2.5 text-sm text-foreground/85">
+                        {aboutSec.bullets.map((b, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5">
+                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                            <span className="leading-relaxed">{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      !aboutSec?.intro &&
+                      franchise.description.length > 0 && (
+                        <div className="space-y-3 text-sm leading-relaxed text-foreground/85">
+                          {franchise.description.map((para, idx) => (
+                            <p key={idx}>{para}</p>
+                          ))}
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
+
+                {/* Products & Services Block */}
+                {hasPsContent && psSec && (
+                  <div className="rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-6">
+                    <div className="space-y-1.5">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                        Offerings
+                      </span>
+                      <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
+                        {psSec.heading || "Products & Services"}
+                      </h2>
+                    </div>
+
+                    <div className="space-y-5">
+                      {psSec.groups.map((grp, idx) => (
+                        <div key={grp.id || idx} className="space-y-2.5">
+                          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                            {grp.title}
+                          </h3>
+                          <div className="flex flex-wrap gap-2">
+                            {grp.items.map((item, iIdx) => (
+                              <span
+                                key={iIdx}
+                                className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 text-xs text-foreground/90"
+                              >
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Right Column: Sticky Direct Contact Card (3 Fields, Zero OTP) */}
+            {showContact && (
+              <div
+                className={`${
+                  showAboutPs ? "lg:col-span-5 lg:sticky lg:top-28" : "lg:col-span-6 lg:col-start-4"
+                }`}
+              >
+                <FranchiseInquiryCard
+                  franchiseName={title}
+                  propertyId={franchise.propertyId}
+                  contactEmail={page?.contactEmail}
+                  contactWhatsapp={page?.contactWhatsapp}
+                  contactPhone={page?.contactPhone}
+                  ctaLabel={page?.contactCtaLabel || "To Know More Details"}
+                />
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ================================================================== */}
+        {/* OPTIONAL: GOVERNANCE & SUPPORT CARDS (OFF BY DEFAULT)              */}
+        {/* ================================================================== */}
+        {showGovernance && (
+          <section id="governance-support" className="space-y-7">
+            <div className="space-y-2 max-w-3xl">
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                {page?.ecosystemSubheading || "Governance & Support"}
+              </span>
+              <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
+                {page?.ecosystemHeading || "Handholding & Operational Governance"}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {governanceCards.map((card, idx) => (
+                <div
+                  key={card.id || idx}
+                  className="rounded-2xl border border-border/70 bg-[#08120d] p-6 space-y-2.5"
+                >
+                  <span className="material-symbols-outlined text-2xl text-gold">
+                    {card.icon || "verified"}
+                  </span>
+                  <h3 className="text-base font-semibold text-foreground">
+                    {card.title}
+                  </h3>
+                  {card.description && (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {card.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ================================================================== */}
+        {/* 5. PHOTO GALLERY + LIGHTBOX                                        */}
+        {/* ================================================================== */}
+        {showGallery && (
+          <section id="franchise-gallery" className="space-y-7">
+            <div className="space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                Visual Showcase
+              </span>
+              <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
+                Photo Gallery
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {galleryPhotos.map((photo, idx) => (
+                <button
+                  key={photo.id || idx}
+                  type="button"
+                  onClick={() => setLightboxIdx(idx)}
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border/70 bg-[#0a140f] text-left focus:outline-none focus:ring-2 focus:ring-gold"
+                >
+                  <img
+                    src={photo.url}
+                    alt={photo.caption || `${title} photo ${idx + 1}`}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {photo.caption && (
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3">
+                      <p className="text-xs font-medium text-white/95 truncate">
+                        {photo.caption}
+                      </p>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ================================================================== */}
+        {/* 6. EXPANDABLE FAQs (FIRST 3 UPFRONT + "MORE" TOGGLE)               */}
+        {/* ================================================================== */}
+        {showFaqs && (
+          <section id="franchise-faqs" className="space-y-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                  Investor Clarity
+                </span>
+                <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
+                  Frequently Asked Questions
+                </h2>
+              </div>
+              <span className="text-xs text-muted-foreground">
+                Showing {displayedFaqs.length} of {faqs.length} questions
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {displayedFaqs.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.id || idx}
+                    className="rounded-xl border border-border/70 bg-[#08120d] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-white/[0.02] transition-colors"
+                    >
+                      <span className="text-sm font-medium text-foreground">
+                        <span className="text-gold mr-2 font-mono text-xs">
+                          {String(idx + 1).padStart(2, "0")}.
+                        </span>
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-gold shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
                       />
                     </button>
-                  ))}
-                </div>
-              )}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="border-t border-border/50 px-5 py-4 text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
+                            {faq.answer}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* 🔐 Locked Franchise Gate if User lands directly on URL without verifying */}
-      {!isUnlocked && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-4">
-          <div className="max-w-md w-full text-center space-y-6 p-8 rounded-2xl border border-primary/30 bg-card/95 shadow-2xl">
-            <div className="h-16 w-16 mx-auto rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
-              <span className="material-symbols-outlined text-3xl text-primary">
-                lock
-              </span>
-            </div>
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary block mb-2">
-                Confidential Franchise Model
-              </span>
-              <h2 className="text-2xl font-light text-foreground">
-                {franchise.name}
-              </h2>
-              <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                Access to full operator financial models, quarterly yield payout schedules, and franchise dossiers requires identity verification.
+            {remainingFaqCount > 0 && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAllFaqs((prev) => !prev)}
+                  className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-gold transition-colors hover:bg-gold/20"
+                >
+                  {showAllFaqs
+                    ? "Show Fewer FAQs"
+                    : `Show More FAQs (+${remainingFaqCount})`}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${
+                      showAllFaqs ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      {/* Gallery Lightbox Modal */}
+      {lightboxIdx !== null && galleryPhotos[lightboxIdx] && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+          onClick={() => setLightboxIdx(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIdx(null)}
+            aria-label="Close gallery"
+            className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {galleryPhotos.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIdx(
+                    (lightboxIdx - 1 + galleryPhotos.length) %
+                      galleryPhotos.length,
+                  );
+                }}
+                aria-label="Previous photo"
+                className="absolute left-4 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIdx((lightboxIdx + 1) % galleryPhotos.length);
+                }}
+                aria-label="Next photo"
+                className="absolute right-4 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
+
+          <div
+            className="max-w-5xl max-h-[85vh] flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={galleryPhotos[lightboxIdx].url}
+              alt={galleryPhotos[lightboxIdx].caption || title}
+              className="max-h-[78vh] w-auto rounded-xl object-contain"
+            />
+            {galleryPhotos[lightboxIdx].caption && (
+              <p className="text-xs text-white/85">
+                {galleryPhotos[lightboxIdx].caption} ({lightboxIdx + 1} /{" "}
+                {galleryPhotos.length})
               </p>
-            </div>
-            <div className="flex flex-col gap-2 pt-2">
-              <Button
-                onClick={() => setInquiryDialogOpen(true)}
-                className="w-full bg-primary text-primary-foreground font-bold uppercase tracking-wider py-3"
-              >
-                Unlock Franchise Dossier (OTP)
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="text-xs text-muted-foreground hover:text-foreground"
-              >
-                Return to Portfolio
-              </Button>
-            </div>
+            )}
           </div>
         </div>
       )}
-
-      {/* Inquiry & Verification Dialog (Unlock Dossier - No Email Sent) */}
-      <InquiryFormDialog
-        open={inquiryDialogOpen}
-        onOpenChange={(open) => {
-          setInquiryDialogOpen(open);
-        }}
-        projectType="franchise"
-        projectId={franchise.id}
-        projectName={franchise.name}
-        intent="unlock_view"
-        customTitle={`View Details — ${franchise.name}`}
-        customSubtitle={`Verify your mobile to access full operator financials, expansion models, and specifications for ${franchise.name}.`}
-
-        onVerified={() => {
-          setIsUnlocked(true);
-          setInquiryDialogOpen(false);
-        }}
-      />
 
       <Footer />
     </div>
