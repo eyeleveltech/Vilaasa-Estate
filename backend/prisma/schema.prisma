@@ -774,6 +774,29 @@ model FranchisePage {
   // 10. Gallery Images (Property Creation Gallery Style)
   galleryImages        Json?
 
+  // 11. Generic Multi-Franchise CMS Extensions (Additive & Nullable)
+  brandGroup           String?
+  brandGroupLogo       String?
+  brandGroupIntro      String?  @db.Text
+  verticalLabel        String?
+  isComingSoon         Boolean  @default(false)
+  lockCurrencyInr      Boolean  @default(true)
+  cardLocations        String?
+  cardInvestmentLabel  String?
+  cardReturnSummary    String?  @db.Text
+  cardRoiLabel         String?
+  cardBullets          Json?
+  attractionHooks      Json?
+  operatingModels      Json?
+  investmentModule     Json?
+  aboutSection         Json?
+  productsServices     Json?
+  faqs                 Json?
+  contactEmail         String?
+  contactWhatsapp      String?
+  contactPhone         String?
+  contactCtaLabel      String?
+
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 

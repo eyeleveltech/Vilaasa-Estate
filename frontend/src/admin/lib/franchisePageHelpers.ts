@@ -4,6 +4,7 @@ export interface GalleryItem {
   caption: string;
   orderIndex: number;
   isHero?: boolean;
+  inSlideshow?: boolean;
 }
 
 export interface MetricBadge {
@@ -26,6 +27,76 @@ export interface BenefitCard {
   icon: string;
 }
 
+export interface AttractionHook {
+  id: string;
+  title: string;
+  highlight?: string;
+}
+
+export interface OperatingModelCard {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle?: string;
+  points: string[];
+}
+
+export interface OperatingModelsSection {
+  heading: string;
+  subheading?: string;
+  cards: OperatingModelCard[];
+}
+
+export interface InvestmentTermHighlight {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export interface ReturnsEstimatorConfig {
+  minLakhs: number;
+  maxLakhs: number;
+  defaultLakhs: number;
+  stepLakhs: number;
+  monthlyRatePercent: number;
+  annualRatePercent: number;
+}
+
+export interface InvestmentModuleSection {
+  heading: string;
+  subheading?: string;
+  columns: string[];
+  rows: string[][];
+  footnote?: string;
+  termsHighlights: InvestmentTermHighlight[];
+  enableEstimator: boolean;
+  estimatorConfig: ReturnsEstimatorConfig;
+}
+
+export interface AboutSectionData {
+  heading: string;
+  legalEntity?: string;
+  intro?: string;
+  bullets: string[];
+}
+
+export interface ProductServiceGroup {
+  id: string;
+  title: string;
+  items: string[];
+}
+
+export interface ProductsServicesSection {
+  heading: string;
+  groups: ProductServiceGroup[];
+}
+
+export interface FranchiseFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface FranchisePageData {
   id?: string;
   propertyId?: string;
@@ -36,7 +107,30 @@ export interface FranchisePageData {
   subheading: string;
   heroImage?: string;
 
-  // Dynamic Array Lists
+  // Generic Multi-Franchise CMS Fields
+  brandGroup?: string;
+  brandGroupLogo?: string;
+  brandGroupIntro?: string;
+  verticalLabel?: string;
+  isComingSoon?: boolean;
+  lockCurrencyInr?: boolean;
+  cardLocations?: string;
+  cardInvestmentLabel?: string;
+  cardReturnSummary?: string;
+  cardRoiLabel?: string;
+  cardBullets?: string[];
+  attractionHooks?: AttractionHook[];
+  operatingModels?: OperatingModelsSection;
+  investmentModule?: InvestmentModuleSection;
+  aboutSection?: AboutSectionData;
+  productsServices?: ProductsServicesSection;
+  faqs?: FranchiseFaqItem[];
+  contactEmail?: string;
+  contactWhatsapp?: string;
+  contactPhone?: string;
+  contactCtaLabel?: string;
+
+  // Legacy Dynamic Array Lists (kept for backwards compatibility & optional Governance section)
   heroMetrics: MetricBadge[];
   blueprintMetrics: MetricBadge[];
   ecosystemCards: SupportCard[];
@@ -107,26 +201,169 @@ export interface FranchisePageData {
 
 export const DEFAULT_FRANCHISE_SECTION_VISIBILITY: Record<string, boolean> = {
   "sec-hero": true,
-  "sec-hero-metrics": true,
-  "sec-vision": true,
-  "sec-blueprint": true,
-  "sec-ecosystem": true,
-  "sec-benefits": true,
+  "sec-operating-models": true,
+  "sec-investment-module": true,
+  "sec-about-ps": true,
+  "sec-contact": true,
   "sec-gallery": true,
+  "sec-faqs": true,
+  "sec-governance": false,
+  // Legacy keys kept false by default on new franchises (old KPI bar / Wealth Projector retired)
+  "sec-hero-metrics": false,
+  "sec-vision": false,
+  "sec-blueprint": false,
+  "sec-ecosystem": false,
+  "sec-benefits": false,
+};
+
+export const DEFAULT_ESTIMATOR_CONFIG: ReturnsEstimatorConfig = {
+  minLakhs: 75,
+  maxLakhs: 300,
+  defaultLakhs: 100,
+  stepLakhs: 25,
+  monthlyRatePercent: 2,
+  annualRatePercent: 24,
+};
+
+export const DEFAULT_INVESTMENT_MODULE: InvestmentModuleSection = {
+  heading: "Investment Structure",
+  subheading: "Transparent city-tier investment formats with structured monthly returns.",
+  columns: [
+    "Format & City Tier",
+    "Investment Min",
+    "Investment Max",
+    "Area (Sq.Ft.)",
+    "Monthly Protection",
+    "Annual Return",
+    "Gross Operating Revenue",
+  ],
+  rows: [],
+  footnote: "Condition: Minimum Payout Protection or Gross Operating Revenue share — whichever is higher.",
+  termsHighlights: [],
+  enableEstimator: false,
+  estimatorConfig: { ...DEFAULT_ESTIMATOR_CONFIG },
+};
+
+export const TIER_TABLE_PRESET: Pick<
+  InvestmentModuleSection,
+  "columns" | "rows" | "footnote" | "termsHighlights"
+> = {
+  columns: [
+    "Format & City Tier",
+    "Investment Min",
+    "Investment Max",
+    "Area (Sq.Ft.)",
+    "Monthly Protection",
+    "Annual Return",
+    "GOR Share",
+  ],
+  rows: [
+    ["Tier 1 City — Salon", "₹1 Cr", "₹1.5 Cr", "1,500+", "2.00%", "24%", "20%"],
+    ["Tier 2 City — Salon", "₹75 L", "₹1 Cr", "1,500+", "2.00%", "24%", "20%"],
+    ["Tier 1 City — Spa", "₹1 Cr", "₹1.5 Cr", "2,000+", "2.00%", "24%", "20%"],
+    ["Tier 2 City — Spa", "₹75 L", "₹1 Cr", "2,000+", "2.00%", "24%", "20%"],
+    ["Tier 1 City — Spalon (Spa & Salon)", "₹2 Cr", "₹3 Cr", "3,500+", "2.00%", "24%", "20%"],
+    ["Tier 2 City — Spalon (Spa & Salon)", "₹1.5 Cr", "₹2.5 Cr", "3,500+", "2.00%", "24%", "20%"],
+  ],
+  footnote:
+    "Condition: Minimum Guaranteed Protection Pay (2% Monthly / 24% Annually) OR 20% on Gross Operating Revenue — whichever is higher. Terms & conditions apply.",
+  termsHighlights: [
+    { id: "term-1", label: "Brand Fee", value: "10%" },
+    { id: "term-2", label: "Refundable Security Deposit", value: "90%" },
+    { id: "term-3", label: "Agreement Tenure", value: "5 Years (Renewable)" },
+  ],
+};
+
+export const DEFAULT_OPERATING_MODELS: OperatingModelsSection = {
+  heading: "Operating Model",
+  subheading: "Clear operational ownership structured to protect your capital.",
+  cards: [],
+};
+
+export const DEFAULT_ABOUT_SECTION: AboutSectionData = {
+  heading: "About the Brand",
+  legalEntity: "",
+  intro: "",
+  bullets: [],
+};
+
+export const DEFAULT_PRODUCTS_SERVICES: ProductsServicesSection = {
+  heading: "Products & Services",
+  groups: [],
+};
+
+export const formatInrCompact = (amount: number): string => {
+  if (!amount || isNaN(amount)) return "₹0";
+  if (amount >= 10000000) {
+    const cr = amount / 10000000;
+    return `₹${Number.isInteger(cr) ? cr : cr.toFixed(2).replace(/\.?0+$/, "")} Cr`;
+  }
+  if (amount >= 100000) {
+    const lakhs = amount / 100000;
+    return `₹${Number.isInteger(lakhs) ? lakhs : lakhs.toFixed(2).replace(/\.?0+$/, "")} L`;
+  }
+  return `₹${amount.toLocaleString("en-IN")}`;
+};
+
+export const parseBulkFaqs = (rawText: string): FranchiseFaqItem[] => {
+  const cleaned = rawText.replace(/\r\n/g, "\n").trim();
+  if (!cleaned) return [];
+
+  const results: FranchiseFaqItem[] = [];
+  // Match Q:/Question/numbered question lines followed by A:/Answer or following paragraph
+  const blocks = cleaned.split(/\n(?=(?:Q\d*[:.\s]|Question\s*\d*[:.\s]|\d+[.)]\s+))/i);
+
+  blocks.forEach((block, idx) => {
+    const lines = block
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+
+    const firstLine = lines[0]
+      .replace(/^(?:Q\d*[:.\s]+|Question\s*\d*[:.\s]+|\d+[.)]\s+)/i, "")
+      .trim();
+
+    if (lines.length === 1) {
+      const splitInline = firstLine.split(/\s+A[:.\s]+/i);
+      if (splitInline.length >= 2) {
+        results.push({
+          id: `faq-${Date.now()}-${idx}`,
+          question: splitInline[0].trim(),
+          answer: splitInline.slice(1).join(" ").trim(),
+        });
+      }
+      return;
+    }
+
+    const answerLines = lines.slice(1).map((line, i) =>
+      i === 0 ? line.replace(/^(?:A\d*[:.\s]+|Ans(?:wer)?[:.\s]+)/i, "").trim() : line,
+    );
+    const answer = answerLines.filter(Boolean).join("\n").trim();
+    if (firstLine && answer) {
+      results.push({
+        id: `faq-${Date.now()}-${idx}`,
+        question: firstLine,
+        answer,
+      });
+    }
+  });
+
+  return results;
 };
 
 export const HERO_PLACEHOLDERS = [
-  { label: 'e.g. MIN. INVESTMENT', value: 'e.g. ₹3.5 Cr' },
-  { label: 'e.g. ANNUAL ROI', value: 'e.g. 24% - 30%' },
-  { label: 'e.g. PAYBACK PERIOD', value: 'e.g. 3 Years' },
+  { label: 'e.g. INVESTMENT', value: 'e.g. ₹75 L – ₹3 Cr' },
+  { label: 'e.g. ANNUAL RETURN', value: 'e.g. 24% Per Annum' },
+  { label: 'e.g. ROI PERIOD', value: 'e.g. 25 Months' },
   { label: 'e.g. MODEL', value: 'e.g. FOCO' },
 ];
 
 export const BLUEPRINT_PLACEHOLDERS = [
-  { label: 'e.g. TOTAL PROJECT COST', value: 'e.g. ₹12 Cr' },
-  { label: 'e.g. MIN. TICKET SIZE', value: 'e.g. ₹3.5 Cr' },
-  { label: 'e.g. LOCK-IN PERIOD', value: 'e.g. 60 Months' },
-  { label: 'e.g. YIELD PAYOUT', value: 'e.g. Quarterly' },
+  { label: 'e.g. INVESTMENT RANGE', value: 'e.g. ₹75 L – ₹3 Cr' },
+  { label: 'e.g. MIN. INVESTMENT', value: 'e.g. ₹75 L' },
+  { label: 'e.g. AGREEMENT TENURE', value: 'e.g. 5 Years' },
+  { label: 'e.g. PAYOUT FREQUENCY', value: 'e.g. Monthly' },
 ];
 
 export const ECOSYSTEM_PLACEHOLDERS = [
@@ -169,40 +406,49 @@ export const DEFAULT_PAGE_DATA: FranchisePageData = {
   subheading: '',
   heroImage: '',
 
-  heroMetrics: [
-    { id: 'hero-1', label: '', value: '' },
-    { id: 'hero-2', label: '', value: '' },
-    { id: 'hero-3', label: '', value: '' },
-    { id: 'hero-4', label: '', value: '' },
-  ],
+  brandGroup: '',
+  brandGroupLogo: '',
+  brandGroupIntro: '',
+  verticalLabel: '',
+  isComingSoon: false,
+  lockCurrencyInr: true,
+  cardLocations: '',
+  cardInvestmentLabel: '',
+  cardReturnSummary: '',
+  cardRoiLabel: '',
+  cardBullets: [],
+  attractionHooks: [],
+  operatingModels: { ...DEFAULT_OPERATING_MODELS, cards: [] },
+  investmentModule: {
+    ...DEFAULT_INVESTMENT_MODULE,
+    columns: [...DEFAULT_INVESTMENT_MODULE.columns],
+    rows: [],
+    termsHighlights: [],
+    estimatorConfig: { ...DEFAULT_ESTIMATOR_CONFIG },
+  },
+  aboutSection: { ...DEFAULT_ABOUT_SECTION, bullets: [] },
+  productsServices: { ...DEFAULT_PRODUCTS_SERVICES, groups: [] },
+  faqs: [],
+  contactEmail: 'info@vilaasaestates.com',
+  contactWhatsapp: '',
+  contactPhone: '',
+  contactCtaLabel: 'To Know More Details',
+
+  heroMetrics: [],
 
   visionHeadline: '',
   visionDescription: '',
 
-  blueprintMetrics: [
-    { id: 'bp-1', label: '', value: '' },
-    { id: 'bp-2', label: '', value: '' },
-    { id: 'bp-3', label: '', value: '' },
-    { id: 'bp-4', label: '', value: '' },
-  ],
+  blueprintMetrics: [],
 
   ecosystemSubheading: '',
   ecosystemHeading: '',
   ecosystemDescription: '',
-  ecosystemCards: [
-    { id: 'eco-1', title: '', description: '', icon: 'storefront' },
-    { id: 'eco-2', title: '', description: '', icon: 'design_services' },
-    { id: 'eco-3', title: '', description: '', icon: 'school' },
-    { id: 'eco-4', title: '', description: '', icon: 'campaign' },
-  ],
+  ecosystemCards: [],
 
   benefitsSubheading: '',
   benefitsDescription: '',
-  benefitCards: [
-    { id: 'ben-1', title: '', description: '', icon: 'volunteer_activism' },
-    { id: 'ben-2', title: '', description: '', icon: 'shield' },
-    { id: 'ben-3', title: '', description: '', icon: 'trending_up' },
-  ],
+  benefitCards: [],
 
   galleryImages: [],
   sectionVisibility: { ...DEFAULT_FRANCHISE_SECTION_VISIBILITY },
@@ -394,9 +640,13 @@ export const normalizeFranchisePageData = (
   // 5. Gallery Images & Hero Image Sync
   const rawGallery = Array.isArray(raw.galleryImages) ? raw.galleryImages : [];
   const heroImage = raw.heroImage || rawGallery.find((g) => g.isHero)?.url || '';
-  const galleryImages: GalleryItem[] = rawGallery.map((g) => ({
-    ...g,
+  const galleryImages: GalleryItem[] = rawGallery.map((g, idx) => ({
+    id: g.id || `gal-${idx}`,
+    url: g.url || '',
+    caption: g.caption || '',
+    orderIndex: typeof g.orderIndex === 'number' ? g.orderIndex : idx,
     isHero: Boolean(g.isHero || (heroImage && g.url === heroImage)),
+    inSlideshow: Boolean(g.inSlideshow),
   }));
 
   // 6. Section Visibility
@@ -404,9 +654,114 @@ export const normalizeFranchisePageData = (
     ? { ...DEFAULT_FRANCHISE_SECTION_VISIBILITY, ...raw.sectionVisibility }
     : { ...DEFAULT_FRANCHISE_SECTION_VISIBILITY };
 
+  // 7. Generic Multi-Franchise CMS Structured Fields
+  const cardBullets = Array.isArray(raw.cardBullets)
+    ? raw.cardBullets.map((b) => String(b)).filter((b) => b.trim().length > 0)
+    : [];
+
+  const attractionHooks: AttractionHook[] = Array.isArray(raw.attractionHooks)
+    ? raw.attractionHooks.map((h, idx) => ({
+        id: h?.id || `hook-${idx}`,
+        title: h?.title || '',
+        highlight: h?.highlight || '',
+      }))
+    : [];
+
+  const rawOp = raw.operatingModels;
+  const operatingModels: OperatingModelsSection = {
+    heading: rawOp?.heading || DEFAULT_OPERATING_MODELS.heading,
+    subheading: rawOp?.subheading ?? DEFAULT_OPERATING_MODELS.subheading,
+    cards: Array.isArray(rawOp?.cards)
+      ? rawOp.cards.map((c, idx) => ({
+          id: c?.id || `model-${idx}`,
+          badge: c?.badge || '',
+          title: c?.title || '',
+          subtitle: c?.subtitle || '',
+          points: Array.isArray(c?.points) ? c.points.map((p) => String(p)) : [],
+        }))
+      : [],
+  };
+
+  const rawInv = raw.investmentModule;
+  const investmentModule: InvestmentModuleSection = {
+    heading: rawInv?.heading || DEFAULT_INVESTMENT_MODULE.heading,
+    subheading: rawInv?.subheading ?? DEFAULT_INVESTMENT_MODULE.subheading,
+    columns:
+      Array.isArray(rawInv?.columns) && rawInv.columns.length > 0
+        ? rawInv.columns.map((c) => String(c))
+        : [...DEFAULT_INVESTMENT_MODULE.columns],
+    rows: Array.isArray(rawInv?.rows)
+      ? rawInv.rows.map((r) => (Array.isArray(r) ? r.map((cell) => String(cell ?? '')) : []))
+      : [],
+    footnote: rawInv?.footnote ?? DEFAULT_INVESTMENT_MODULE.footnote,
+    termsHighlights: Array.isArray(rawInv?.termsHighlights)
+      ? rawInv.termsHighlights.map((t, idx) => ({
+          id: t?.id || `term-${idx}`,
+          label: t?.label || '',
+          value: t?.value || '',
+        }))
+      : [],
+    enableEstimator: Boolean(rawInv?.enableEstimator),
+    estimatorConfig: {
+      ...DEFAULT_ESTIMATOR_CONFIG,
+      ...(rawInv?.estimatorConfig || {}),
+    },
+  };
+
+  const rawAbout = raw.aboutSection;
+  const aboutSection: AboutSectionData = {
+    heading: rawAbout?.heading || DEFAULT_ABOUT_SECTION.heading,
+    legalEntity: rawAbout?.legalEntity || '',
+    intro: rawAbout?.intro || '',
+    bullets: Array.isArray(rawAbout?.bullets)
+      ? rawAbout.bullets.map((b) => String(b))
+      : [],
+  };
+
+  const rawPs = raw.productsServices;
+  const productsServices: ProductsServicesSection = {
+    heading: rawPs?.heading || DEFAULT_PRODUCTS_SERVICES.heading,
+    groups: Array.isArray(rawPs?.groups)
+      ? rawPs.groups.map((g, idx) => ({
+          id: g?.id || `ps-${idx}`,
+          title: g?.title || '',
+          items: Array.isArray(g?.items) ? g.items.map((item) => String(item)) : [],
+        }))
+      : [],
+  };
+
+  const faqs: FranchiseFaqItem[] = Array.isArray(raw.faqs)
+    ? raw.faqs.map((f, idx) => ({
+        id: f?.id || `faq-${idx}`,
+        question: f?.question || '',
+        answer: f?.answer || '',
+      }))
+    : [];
+
   return {
     ...DEFAULT_PAGE_DATA,
     ...raw,
+    brandGroup: raw.brandGroup || '',
+    brandGroupLogo: raw.brandGroupLogo || '',
+    brandGroupIntro: raw.brandGroupIntro || '',
+    verticalLabel: raw.verticalLabel || '',
+    isComingSoon: Boolean(raw.isComingSoon),
+    lockCurrencyInr: raw.lockCurrencyInr !== undefined ? Boolean(raw.lockCurrencyInr) : true,
+    cardLocations: raw.cardLocations || '',
+    cardInvestmentLabel: raw.cardInvestmentLabel || '',
+    cardReturnSummary: raw.cardReturnSummary || '',
+    cardRoiLabel: raw.cardRoiLabel || '',
+    cardBullets,
+    attractionHooks,
+    operatingModels,
+    investmentModule,
+    aboutSection,
+    productsServices,
+    faqs,
+    contactEmail: raw.contactEmail ?? DEFAULT_PAGE_DATA.contactEmail,
+    contactWhatsapp: raw.contactWhatsapp || '',
+    contactPhone: raw.contactPhone || '',
+    contactCtaLabel: raw.contactCtaLabel || DEFAULT_PAGE_DATA.contactCtaLabel,
     heroImage,
     heroMetrics,
     blueprintMetrics,
@@ -418,14 +773,112 @@ export const normalizeFranchisePageData = (
 };
 
 /**
- * Prepares payload for saving by populating both dynamic arrays and legacy fields.
+ * Prepares payload for saving by populating both dynamic arrays, generic CMS blocks, and legacy fields.
  */
 export const prepareFranchisePagePayload = (data: FranchisePageData): FranchisePageData => {
   const heroItem = data.galleryImages.find((g) => g.isHero);
   const heroImage = heroItem?.url || data.heroImage || (data.galleryImages[0]?.url || '');
 
+  const cleanedCardBullets = (data.cardBullets || [])
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  const cleanedHooks = (data.attractionHooks || [])
+    .filter((h) => h.title.trim() || (h.highlight && h.highlight.trim()))
+    .map((h, idx) => ({
+      id: h.id || `hook-${idx}`,
+      title: h.title.trim(),
+      highlight: h.highlight?.trim() || '',
+    }));
+
+  const cleanedOpModels: OperatingModelsSection = {
+    heading: data.operatingModels?.heading?.trim() || DEFAULT_OPERATING_MODELS.heading,
+    subheading: data.operatingModels?.subheading?.trim() || '',
+    cards: (data.operatingModels?.cards || [])
+      .filter((c) => c.title.trim() || c.points.some((p) => p.trim()))
+      .map((c, idx) => ({
+        id: c.id || `model-${idx}`,
+        badge: c.badge?.trim() || '',
+        title: c.title.trim(),
+        subtitle: c.subtitle?.trim() || '',
+        points: c.points.map((p) => p.trim()).filter(Boolean),
+      })),
+  };
+
+  const invCols = (data.investmentModule?.columns || []).map((c) => c.trim());
+  const cleanedInvModule: InvestmentModuleSection = {
+    heading: data.investmentModule?.heading?.trim() || DEFAULT_INVESTMENT_MODULE.heading,
+    subheading: data.investmentModule?.subheading?.trim() || '',
+    columns: invCols,
+    rows: (data.investmentModule?.rows || [])
+      .filter((row) => row.some((cell) => cell.trim().length > 0))
+      .map((row) =>
+        invCols.map((_, colIdx) => (row[colIdx] ?? '').trim()),
+      ),
+    footnote: data.investmentModule?.footnote?.trim() || '',
+    termsHighlights: (data.investmentModule?.termsHighlights || [])
+      .filter((t) => t.label.trim() || t.value.trim())
+      .map((t, idx) => ({
+        id: t.id || `term-${idx}`,
+        label: t.label.trim(),
+        value: t.value.trim(),
+      })),
+    enableEstimator: Boolean(data.investmentModule?.enableEstimator),
+    estimatorConfig: {
+      ...DEFAULT_ESTIMATOR_CONFIG,
+      ...(data.investmentModule?.estimatorConfig || {}),
+    },
+  };
+
+  const cleanedAbout: AboutSectionData = {
+    heading: data.aboutSection?.heading?.trim() || DEFAULT_ABOUT_SECTION.heading,
+    legalEntity: data.aboutSection?.legalEntity?.trim() || '',
+    intro: data.aboutSection?.intro?.trim() || '',
+    bullets: (data.aboutSection?.bullets || []).map((b) => b.trim()).filter(Boolean),
+  };
+
+  const cleanedPs: ProductsServicesSection = {
+    heading: data.productsServices?.heading?.trim() || DEFAULT_PRODUCTS_SERVICES.heading,
+    groups: (data.productsServices?.groups || [])
+      .filter((g) => g.title.trim() || g.items.some((i) => i.trim()))
+      .map((g, idx) => ({
+        id: g.id || `ps-${idx}`,
+        title: g.title.trim(),
+        items: g.items.map((i) => i.trim()).filter(Boolean),
+      })),
+  };
+
+  const cleanedFaqs = (data.faqs || [])
+    .filter((f) => f.question.trim() && f.answer.trim())
+    .map((f, idx) => ({
+      id: f.id || `faq-${idx}`,
+      question: f.question.trim(),
+      answer: f.answer.trim(),
+    }));
+
   const payload: FranchisePageData = {
     ...data,
+    brandGroup: data.brandGroup?.trim() || '',
+    brandGroupLogo: data.brandGroupLogo?.trim() || '',
+    brandGroupIntro: data.brandGroupIntro?.trim() || '',
+    verticalLabel: data.verticalLabel?.trim() || '',
+    isComingSoon: Boolean(data.isComingSoon),
+    lockCurrencyInr: data.lockCurrencyInr !== undefined ? Boolean(data.lockCurrencyInr) : true,
+    cardLocations: data.cardLocations?.trim() || '',
+    cardInvestmentLabel: data.cardInvestmentLabel?.trim() || '',
+    cardReturnSummary: data.cardReturnSummary?.trim() || '',
+    cardRoiLabel: data.cardRoiLabel?.trim() || '',
+    cardBullets: cleanedCardBullets,
+    attractionHooks: cleanedHooks,
+    operatingModels: cleanedOpModels,
+    investmentModule: cleanedInvModule,
+    aboutSection: cleanedAbout,
+    productsServices: cleanedPs,
+    faqs: cleanedFaqs,
+    contactEmail: data.contactEmail?.trim() || '',
+    contactWhatsapp: data.contactWhatsapp?.trim() || '',
+    contactPhone: data.contactPhone?.trim() || '',
+    contactCtaLabel: data.contactCtaLabel?.trim() || 'To Know More Details',
     heroImage,
     sectionVisibility: data.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY,
     metric1Label: data.heroMetrics[0]?.label || '',
@@ -531,10 +984,10 @@ export const BENEFIT_CARD_PRESETS: Preset[] = [
   { label: '100% Hands-Off Operations', icon: 'volunteer_activism' },
   { label: 'Institutional Brand Power', icon: 'verified' },
   { label: 'Capital Protection & Escrow', icon: 'shield' },
-  { label: 'Quarterly Yield Disbursements', icon: 'payments' },
+  { label: 'Monthly Payout Distributions', icon: 'payments' },
   { label: 'Global Investor Network', icon: 'groups' },
-  { label: 'RERA Registered Leases', icon: 'gavel' },
-  { label: 'Transparent Quarterly Audit', icon: 'receipt_long' },
+  { label: 'SOP-Driven Operations', icon: 'gavel' },
+  { label: 'Transparent ERP & CCTV Access', icon: 'receipt_long' },
   { label: 'Exit Liquidity Options', icon: 'trending_up' },
 ];
 

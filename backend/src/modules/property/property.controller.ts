@@ -155,11 +155,17 @@ export const getProperties = asyncHandler(
         orderBy,
         include: {
           location: true,
-          media: {
-            where: { isFeatured: true },
-            orderBy: { orderIndex: "asc" },
-            take: 1,
-          },
+          media:
+            type === PropertyType.FRANCHISE
+              ? {
+                  orderBy: { orderIndex: "asc" },
+                }
+              : {
+                  where: { isFeatured: true },
+                  orderBy: { orderIndex: "asc" },
+                  take: 1,
+                },
+          franchisePage: type === PropertyType.FRANCHISE,
           amenities: {
             include: {
               amenity: true,

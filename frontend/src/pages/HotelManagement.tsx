@@ -905,8 +905,8 @@ const HotelManagement = () => {
                 <span>Global Brand Access</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-foreground">
-                We can arrange partnerships with{" "}
-                <span className="font-serif italic text-primary">reputed hotel brands.</span>
+                <strong className="font-semibold text-primary">We can arrange partnerships</strong> with{" "}
+                <span className="font-serif italic text-foreground/95">reputed hotel brands.</span>
               </h2>
               <p className="text-xs sm:text-sm text-[#81988C] mt-3 leading-relaxed">
                 Strategic brand affiliation, franchising advisory, and operator alignment with

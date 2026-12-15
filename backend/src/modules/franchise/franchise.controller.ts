@@ -1,8 +1,46 @@
 import { Request, Response } from "express";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/db";
 import { ApiResponse } from "../../utils/ApiResponse";
 import { ApiError } from "../../utils/ApiError";
 import { asyncHandler } from "../../utils/asyncHandler";
+
+const JSON_COLUMNS = new Set([
+  "heroMetrics",
+  "blueprintMetrics",
+  "ecosystemCards",
+  "benefitCards",
+  "sectionVisibility",
+  "galleryImages",
+  "cardBullets",
+  "attractionHooks",
+  "operatingModels",
+  "investmentModule",
+  "aboutSection",
+  "productsServices",
+  "faqs",
+]);
+
+const sanitizeFranchisePageData = (raw: Record<string, unknown>) => {
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (
+      key === "id" ||
+      key === "propertyId" ||
+      key === "createdAt" ||
+      key === "updatedAt"
+    ) {
+      continue;
+    }
+    if (value === undefined) continue;
+    if (JSON_COLUMNS.has(key) && value === null) {
+      cleaned[key] = Prisma.DbNull;
+      continue;
+    }
+    cleaned[key] = value;
+  }
+  return cleaned;
+};
 
 /**
  * @desc    Get franchise page content by property ID or slug
@@ -57,8 +95,10 @@ export const upsertFranchisePage = asyncHandler(
       throw ApiError.notFound("Franchise property not found");
     }
 
-    // Clean data (prevent id or propertyId collisions in payload)
-    const { id, propertyId: _, createdAt, updatedAt, ...updateData } = data;
+    // Clean data (prevent id/propertyId collisions and map JS null -> Prisma.DbNull for Json columns)
+    const updateData = sanitizeFranchisePageData(
+      (data || {}) as Record<string, unknown>,
+    );
 
     const page = await prisma.franchisePage.upsert({
       where: { propertyId: property.id },

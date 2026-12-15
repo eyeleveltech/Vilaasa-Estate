@@ -7,6 +7,12 @@ import {
   PropertyGalleryImage,
   PropertySpec,
 } from "@/types/property";
+import {
+  type AttractionHook,
+  type FranchisePageData,
+  formatInrCompact,
+  normalizeFranchisePageData,
+} from "@/admin/lib/franchisePageHelpers";
 
 /* -------------------- TYPES -------------------- */
 
@@ -85,24 +91,40 @@ export interface FranchiseItem {
     termsUrl?: string;
   };
   sectionVisibility?: Record<string, boolean>;
+  franchisePage?: FranchisePageData | null;
+  propertyId?: string;
 }
 
 export interface FranchiseListItem {
   id: string;
+  propertyId: string;
   name: string;
+  tagline?: string;
   category: string;
   location: string;
   price: number;
   currency?: string;
   image: string;
+  slideshowImages: string[];
   type: string;
+  verticalLabel?: string;
+  brandGroup?: string;
+  brandGroupLogo?: string;
+  brandGroupIntro?: string;
+  isComingSoon: boolean;
+  lockCurrencyInr: boolean;
   franchiseModel?: string;
+  payoutFrequency?: string;
   minTicketSize?: number;
   expectedAnnualRoi?: number;
   investment?: string | null;
   expectedROI?: string | null;
   minInvestment?: string | null;
   roi?: string | null;
+  roiPeriodLabel?: string | null;
+  attractionHooks: AttractionHook[];
+  contactEmail?: string;
+  contactWhatsapp?: string;
   features: string[];
 }
 
@@ -234,6 +256,7 @@ interface BackendProperty {
   media?: BackendMedia[];
   amenities?: BackendAmenityRel[];
   sectionVisibility?: Record<string, boolean> | null;
+  franchisePage?: Partial<FranchisePageData> | null;
 }
 
 interface ApiResponse<T> {
@@ -259,12 +282,19 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
       : null;
 
   const minTicket = Number(prop.minTicketSize || prop.price) || 0;
-  const projectCost = Number(prop.totalProjectCost || Number(prop.price) * 3.5) || 0;
-  const annualRoi = Number(prop.expectedAnnualRoi || prop.rentalYieldPercent || 24);
-  const payback = prop.paybackPeriodYears ? `${prop.paybackPeriodYears} Years` : "3.5 Years";
-  const lockIn = prop.lockInPeriodYears ? `${prop.lockInPeriodYears} Years` : "3 Years";
-  const payout = prop.yieldPayoutFrequency || "Quarterly Distribution";
+  const projectCost = Number(prop.totalProjectCost || 0) || 0;
+  const annualRoi = Number(prop.expectedAnnualRoi || prop.rentalYieldPercent || 0);
+  const payback = prop.paybackPeriodYears
+    ? `${Math.round(prop.paybackPeriodYears * 12)} Months`
+    : "";
+  const lockIn = prop.lockInPeriodYears ? `${prop.lockInPeriodYears} Years` : "";
+  const payout = prop.yieldPayoutFrequency
+    ? prop.yieldPayoutFrequency.charAt(0) + prop.yieldPayoutFrequency.slice(1).toLowerCase()
+    : "Monthly";
   const model = prop.franchiseModel || "FOCO";
+  const normalizedPage = prop.franchisePage
+    ? normalizeFranchisePageData(prop.franchisePage)
+    : null;
 
   // Financial Blueprint: Single Source of Truth for Hero Highlights & Table
   const blueprintMetrics: FranchiseMetric[] = richSpecs?.financialBlueprint?.metrics || [];
@@ -278,20 +308,24 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
         }))
       : [
           {
-            label: "Min Investment",
-            value: `${prop.currency} ${minTicket.toLocaleString()}`,
+            label: "Investment",
+            value:
+              normalizedPage?.cardInvestmentLabel ||
+              (prop.currency === "INR" ? formatInrCompact(minTicket) : `${prop.currency} ${minTicket.toLocaleString()}`),
           },
           {
-            label: "Annual ROI",
-            value: `${annualRoi}% Annually`,
+            label: "Returns",
+            value:
+              normalizedPage?.cardReturnSummary ||
+              (annualRoi > 0 ? `${annualRoi}% Per Annum` : "Structured Returns"),
           },
           {
-            label: "Payback Period",
-            value: payback,
+            label: "ROI Period",
+            value: normalizedPage?.cardRoiLabel || payback || "On Request",
           },
           {
             label: "Model",
-            value: `${model} (Franchise Owned Company Operated)`,
+            value: model,
           },
         ];
 
@@ -409,6 +443,7 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
 
   return {
     id: prop.slug || prop.id,
+    propertyId: prop.id,
     name: prop.name,
     tagline: prop.tagline || undefined,
     category: prop.customType || "Franchises",
@@ -428,8 +463,8 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
     minTicketSize: minTicket,
     totalProjectCost: projectCost,
     expectedAnnualRoi: annualRoi,
-    paybackPeriodYears: prop.paybackPeriodYears || 3.5,
-    lockInPeriodYears: prop.lockInPeriodYears || 3.0,
+    paybackPeriodYears: prop.paybackPeriodYears || undefined,
+    lockInPeriodYears: prop.lockInPeriodYears || undefined,
     yieldPayoutFrequency: richSpecs?.yieldPayoutText || payout,
     supportModules: supportModules.map((m) => (typeof m === "object" ? m.name || "" : String(m))),
     advantagesList: advantages.map((a) => (typeof a === "object" ? a.name || "" : String(a))),
@@ -503,59 +538,119 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
     secondaryCta: richSpecs?.secondaryCta || { text: "Open Wealth Projector", link: "/wealth-projector" },
     seoAndLegal: richSpecs?.seoAndLegal || undefined,
     sectionVisibility: (prop.sectionVisibility as Record<string, boolean>) || undefined,
+    franchisePage: normalizedPage,
   };
 }
 
 export function transformPropertyToFranchiseListItem(
   prop: BackendProperty,
 ): FranchiseListItem {
+  const normalizedPage = prop.franchisePage
+    ? normalizeFranchisePageData(prop.franchisePage)
+    : null;
+
+  const slideshowFromPage = (normalizedPage?.galleryImages || [])
+    .filter((img) => img.url && img.inSlideshow)
+    .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+    .map((img) => img.url);
+
   const imageUrl =
+    normalizedPage?.heroImage ||
+    slideshowFromPage[0] ||
     prop.media?.find((m) => m.mediaType === "HERO_IMAGE")?.url ||
     prop.media?.[0]?.url ||
     DEFAULT_PROPERTY_IMAGES[prop.slug] ||
     DEFAULT_PROPERTY_IMAGE;
 
+  const slideshowImages =
+    slideshowFromPage.length > 0
+      ? slideshowFromPage
+      : [imageUrl].filter(Boolean);
+
   const minTicket = Number(prop.minTicketSize || prop.price) || 0;
-  const annualRoi = Number(prop.expectedAnnualRoi || prop.rentalYieldPercent || 24);
+  const annualRoi = Number(prop.expectedAnnualRoi || prop.rentalYieldPercent || 0);
 
   const richSpecs =
     prop.customSpecs && typeof prop.customSpecs === "object" && !Array.isArray(prop.customSpecs)
       ? (prop.customSpecs as FranchiseRichSpecs)
       : null;
 
-  const minInvestmentStr =
-    richSpecs?.minInvestmentText ||
-    `${prop.currency} ${minTicket >= 10000000 ? (minTicket / 10000000).toFixed(1) + " Cr" : minTicket.toLocaleString()}`;
+  const lockCurrencyInr =
+    normalizedPage?.lockCurrencyInr !== undefined
+      ? normalizedPage.lockCurrencyInr
+      : (prop.currency || "INR") === "INR";
 
-  const roiStr = richSpecs?.annualRoiText || `${annualRoi}% Annually`;
+  const minInvestmentStr =
+    normalizedPage?.cardInvestmentLabel ||
+    richSpecs?.minInvestmentText ||
+    (minTicket > 0
+      ? lockCurrencyInr || (prop.currency || "INR") === "INR"
+        ? `${formatInrCompact(minTicket)}+`
+        : `${prop.currency} ${minTicket.toLocaleString()}`
+      : "On Request");
+
+  const roiStr =
+    normalizedPage?.cardReturnSummary ||
+    richSpecs?.annualRoiText ||
+    (annualRoi > 0 ? `${annualRoi}% Per Annum` : "");
+
+  const payoutLabel = prop.yieldPayoutFrequency
+    ? `${prop.yieldPayoutFrequency.charAt(0) + prop.yieldPayoutFrequency.slice(1).toLowerCase()} Payouts`
+    : "Monthly Payouts";
 
   const featuresList =
-    Array.isArray(richSpecs?.features) && richSpecs.features.length > 0
+    normalizedPage?.cardBullets && normalizedPage.cardBullets.length > 0
+      ? normalizedPage.cardBullets
+      : Array.isArray(richSpecs?.features) && richSpecs.features.length > 0
       ? richSpecs.features
       : [
           `${prop.franchiseModel || "FOCO"} Business Model`,
-          `${prop.yieldPayoutFrequency || "Quarterly"} Dividend Payouts`,
-          "Turnkey Operational Support",
+          payoutLabel,
+          "End-to-End Unit Management",
         ];
+
+  const verticalLabel =
+    normalizedPage?.verticalLabel ||
+    prop.customType ||
+    "Franchise Opportunity";
 
   return {
     id: prop.slug || prop.id,
-    name: prop.name,
-    type: prop.customType || prop.tagline || prop.type.replace(/_/g, " "),
+    propertyId: prop.id,
+    name: normalizedPage?.mainHeadline || prop.name,
+    tagline: normalizedPage?.subheading || prop.tagline || undefined,
+    type: verticalLabel,
+    verticalLabel,
+    brandGroup: normalizedPage?.brandGroup || undefined,
+    brandGroupLogo: normalizedPage?.brandGroupLogo || undefined,
+    brandGroupIntro: normalizedPage?.brandGroupIntro || undefined,
+    isComingSoon: Boolean(normalizedPage?.isComingSoon),
+    lockCurrencyInr,
     location:
+      normalizedPage?.cardLocations ||
       richSpecs?.location ||
-      (prop.location ? `${prop.location.city}, ${prop.location.country}` : "Prime Location"),
+      (prop.location ? `${prop.location.city}, ${prop.location.country}` : "Pan-India"),
     price: minTicket,
     currency: prop.currency || "INR",
     category: "Franchises",
     image: imageUrl,
+    slideshowImages,
     franchiseModel: richSpecs?.operatingModel || prop.franchiseModel || "FOCO",
+    payoutFrequency: prop.yieldPayoutFrequency || "MONTHLY",
     minTicketSize: minTicket,
     expectedAnnualRoi: annualRoi,
     investment: minInvestmentStr,
     expectedROI: roiStr,
     minInvestment: minInvestmentStr,
     roi: roiStr,
+    roiPeriodLabel:
+      normalizedPage?.cardRoiLabel ||
+      (prop.paybackPeriodYears
+        ? `ROI: ${Math.round(prop.paybackPeriodYears * 12)} Months`
+        : null),
+    attractionHooks: normalizedPage?.attractionHooks || [],
+    contactEmail: normalizedPage?.contactEmail || undefined,
+    contactWhatsapp: normalizedPage?.contactWhatsapp || undefined,
     features: featuresList,
   };
 }

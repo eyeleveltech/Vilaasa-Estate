@@ -6,7 +6,10 @@ export const CreateInquirySchema = z.object({
   email: z.string().email("Valid email address required").toLowerCase().trim(),
   phone: z.string().min(6, "Valid phone number required").trim(),
   investmentType: z.string().default("real-estate"),
-  investmentRange: z.string().min(1, "Investment range is required"),
+  investmentRange: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().trim().optional().default("Franchise Inquiry"),
+  ),
   currency: z.nativeEnum(Currency).default(Currency.INR),
   propertyId: z.string().optional(),
   source: z.nativeEnum(LeadSource).default(LeadSource.HERO_INQUIRY),

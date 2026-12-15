@@ -188,13 +188,15 @@ export const AdminFranchiseDetail: React.FC = () => {
     return `${num % 1 === 0 ? num : num.toFixed(1)} ${num === 1 ? "Year" : "Years"}`;
   };
 
-  const paybackText = formatPeriod(
-    franchise.paybackPeriodYears,
-    franchisePage?.metric3Value ||
-      franchisePage?.heroMetrics?.find((m: MetricBadge) =>
-        /payback/i.test(m.label || ""),
-      )?.value,
-  );
+  const paybackText =
+    franchisePage?.cardRoiLabel ||
+    formatPeriod(
+      franchise.paybackPeriodYears,
+      franchisePage?.metric3Value ||
+        franchisePage?.heroMetrics?.find((m: MetricBadge) =>
+          /payback/i.test(m.label || ""),
+        )?.value,
+    );
 
   const lockInText = formatPeriod(
     franchise.lockInPeriodYears,
@@ -227,14 +229,22 @@ export const AdminFranchiseDetail: React.FC = () => {
             >
               {franchise.franchiseModel || "FOCO"} Model
             </span>
+            {franchisePage?.brandGroup && (
+              <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
+                {franchisePage.brandGroup}
+              </span>
+            )}
+            {franchisePage?.isComingSoon && (
+              <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-xs font-semibold text-amber-400">
+                Coming Soon
+              </span>
+            )}
           </div>
           <p className="text-xs text-muted-foreground flex items-center gap-2">
             <MapPin className="h-3.5 w-3.5 text-primary" />
             <span>
-              {franchise.location.community
-                ? `${franchise.location.community}, `
-                : ""}
-              {franchise.location.city}, {franchise.location.country}
+              {franchisePage?.cardLocations ||
+                `${franchise.location.community ? `${franchise.location.community}, ` : ""}${franchise.location.city}, ${franchise.location.country}`}
             </span>
           </p>
         </div>
@@ -252,7 +262,7 @@ export const AdminFranchiseDetail: React.FC = () => {
           <Button asChild size="sm" className="gap-1.5">
             <Link to={`/admin/franchises/${franchise.id}/edit`}>
               <Edit2 className="h-3.5 w-3.5" />
-              <span>Edit Franchise</span>
+              <span>Edit Franchise CMS</span>
             </Link>
           </Button>
         </div>

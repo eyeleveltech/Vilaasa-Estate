@@ -130,7 +130,7 @@ jobs:
 
       - name: Client-side routes fall back to index.html
         run: |
-          for route in /admin/login /vault/login /partner/login; do
+          for route in /admin/login /vault/login /partner/login /hotel-management /about; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$route")
             echo "$route -> $code"
             if [ "$code" != "200" ]; then

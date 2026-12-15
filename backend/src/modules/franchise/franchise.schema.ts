@@ -79,6 +79,124 @@ export const FranchisePageSchema = z.object({
   ctaButton2: z.string().max(100).optional().nullable(),
 
   galleryImages: z.array(z.any()).optional().nullable(),
+
+  // Generic Multi-Franchise CMS Extensions
+  brandGroup: z.string().max(255).optional().nullable(),
+  brandGroupLogo: z.string().max(1000).optional().nullable(),
+  brandGroupIntro: z.string().optional().nullable(),
+  verticalLabel: z.string().max(150).optional().nullable(),
+  isComingSoon: z.boolean().optional(),
+  lockCurrencyInr: z.boolean().optional(),
+  cardLocations: z.string().max(500).optional().nullable(),
+  cardInvestmentLabel: z.string().max(150).optional().nullable(),
+  cardReturnSummary: z.string().max(500).optional().nullable(),
+  cardRoiLabel: z.string().max(150).optional().nullable(),
+  cardBullets: z.array(z.string().max(300)).optional().nullable(),
+
+  attractionHooks: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        title: z.string().max(200),
+        highlight: z.string().max(120).optional().nullable(),
+      }),
+    )
+    .optional()
+    .nullable(),
+
+  operatingModels: z
+    .object({
+      heading: z.string().max(255).optional().nullable(),
+      subheading: z.string().max(500).optional().nullable(),
+      cards: z
+        .array(
+          z.object({
+            id: z.string().optional(),
+            badge: z.string().max(100).optional().nullable(),
+            title: z.string().max(150),
+            subtitle: z.string().max(255).optional().nullable(),
+            points: z.array(z.string().max(350)).default([]),
+          }),
+        )
+        .default([]),
+    })
+    .optional()
+    .nullable(),
+
+  investmentModule: z
+    .object({
+      heading: z.string().max(255).optional().nullable(),
+      subheading: z.string().max(500).optional().nullable(),
+      columns: z.array(z.string().max(200)).default([]),
+      rows: z.array(z.array(z.string().max(200))).default([]),
+      footnote: z.string().max(600).optional().nullable(),
+      termsHighlights: z
+        .array(
+          z.object({
+            id: z.string().optional(),
+            label: z.string().max(150),
+            value: z.string().max(150),
+          }),
+        )
+        .optional()
+        .nullable(),
+      enableEstimator: z.boolean().optional(),
+      estimatorConfig: z
+        .object({
+          minLakhs: z.coerce.number().positive().default(75),
+          maxLakhs: z.coerce.number().positive().default(300),
+          defaultLakhs: z.coerce.number().positive().default(100),
+          stepLakhs: z.coerce.number().positive().default(25),
+          monthlyRatePercent: z.coerce.number().nonnegative().default(2),
+          annualRatePercent: z.coerce.number().nonnegative().default(24),
+        })
+        .optional()
+        .nullable(),
+    })
+    .optional()
+    .nullable(),
+
+  aboutSection: z
+    .object({
+      heading: z.string().max(255).optional().nullable(),
+      legalEntity: z.string().max(255).optional().nullable(),
+      intro: z.string().max(1500).optional().nullable(),
+      bullets: z.array(z.string().max(400)).default([]),
+    })
+    .optional()
+    .nullable(),
+
+  productsServices: z
+    .object({
+      heading: z.string().max(255).optional().nullable(),
+      groups: z
+        .array(
+          z.object({
+            id: z.string().optional(),
+            title: z.string().max(150),
+            items: z.array(z.string().max(200)).default([]),
+          }),
+        )
+        .default([]),
+    })
+    .optional()
+    .nullable(),
+
+  faqs: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        question: z.string().max(500),
+        answer: z.string().max(2500),
+      }),
+    )
+    .optional()
+    .nullable(),
+
+  contactEmail: z.string().max(255).optional().nullable(),
+  contactWhatsapp: z.string().max(50).optional().nullable(),
+  contactPhone: z.string().max(50).optional().nullable(),
+  contactCtaLabel: z.string().max(120).optional().nullable(),
 });
 
 export type FranchisePageInput = z.infer<typeof FranchisePageSchema>;

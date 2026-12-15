@@ -1,36 +1,26 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useParams, Link, useBlocker } from "react-router-dom";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  arrayMove,
-} from "@dnd-kit/sortable";
+import { useNavigate, useParams, useBlocker, Link } from "react-router-dom";
 import {
   ArrowLeft,
-  DollarSign,
-  Sparkles,
+  ArrowUp,
+  ArrowDown,
   Save,
-  BookOpen,
+  Sparkles,
   Layers,
-  CheckCircle2,
+  Table as TableIcon,
+  BookOpen,
+  PhoneCall,
+  Image as ImageIcon,
+  HelpCircle,
+  ShieldCheck,
   Upload,
   Trash2,
   Plus,
   Star,
-  Image as ImageIcon,
-  CheckCircle,
-  AlertCircle,
-  ChevronDown,
+  PlayCircle,
+  ExternalLink,
+  AlertTriangle,
+  Building2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
@@ -39,1548 +29,2176 @@ import {
   FranchisePageData,
   DEFAULT_PAGE_DATA,
   DEFAULT_FRANCHISE_SECTION_VISIBILITY,
+  DEFAULT_INVESTMENT_MODULE,
+  DEFAULT_OPERATING_MODELS,
+  DEFAULT_ABOUT_SECTION,
+  DEFAULT_PRODUCTS_SERVICES,
   GalleryItem,
-  MetricBadge,
+  AttractionHook,
+  OperatingModelCard,
+  ProductServiceGroup,
   SupportCard,
-  BenefitCard,
-  detectIconFromKeyword,
   COMMON_ICONS,
-  HERO_PLACEHOLDERS,
-  BLUEPRINT_PLACEHOLDERS,
-  ECOSYSTEM_PLACEHOLDERS,
-  BENEFIT_PLACEHOLDERS,
-  autoFormatCurrencySymbol,
+  detectIconFromKeyword,
   normalizeFranchisePageData,
   prepareFranchisePagePayload,
 } from "../lib/franchisePageHelpers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SortableArrayItem } from "../components/SortableArrayItem";
 import { DraftSaveBar } from "../components/DraftSaveBar";
 import { BrochureUploader } from "../components/BrochureUploader";
 import { FormSectionHeader } from "../components/FormSectionHeader";
 import { UnsavedChangesDialog } from "../components/UnsavedChangesDialog";
 import { useAdminDirtyForm } from "../contexts/AdminDirtyFormContext";
+import { FranchiseTableBuilder } from "../components/FranchiseTableBuilder";
+import { FranchiseFaqManager } from "../components/FranchiseFaqManager";
 
-/* -------------------------------------------------------------------------- */
-/*                                HELPER UTILS                                */
-/* -------------------------------------------------------------------------- */
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
 
-const parseValueToNumber = (val: string | undefined, defaultNum: number): number => {
-  if (!val) return defaultNum;
-  const rangeMatch = val.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)/i);
-  let num: number;
-  if (rangeMatch) {
-    num = parseFloat(rangeMatch[1]);
-  } else {
-    const cleaned = val.replace(/[^0-9.]/g, "");
-    num = parseFloat(cleaned);
-  }
-  if (isNaN(num)) return defaultNum;
-  if (/cr/i.test(val)) return num * 10000000;
-  if (/l|lac|lakh/i.test(val)) return num * 100000;
-  if (/k/i.test(val)) return num * 1000;
-  if (/m/i.test(val)) return num * 1000000;
-  return num;
-};
-
-const parsePercentageValue = (val: string | undefined, defaultNum: number): number => {
-  if (!val) return defaultNum;
-  const rangeMatch = val.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)/i);
-  if (rangeMatch) {
-    const low = parseFloat(rangeMatch[1]);
-    if (!isNaN(low)) {
-      return Math.min(Math.max(low, 0), 999.99);
-    }
-  }
-  const singleMatch = val.match(/(\d+(?:\.\d+)?)/);
-  if (singleMatch) {
-    const num = parseFloat(singleMatch[1]);
-    if (!isNaN(num)) {
-      return Math.min(Math.max(num, 0), 999.99);
-    }
-  }
-  return defaultNum;
-};
-
-const parsePeriodValue = (val: string | undefined, defaultNum: number): number => {
-  if (!val) return defaultNum;
-  if (/month/i.test(val)) {
-    const numMatch = val.match(/(\d+(?:\.\d+)?)/);
-    if (numMatch) {
-      const months = parseFloat(numMatch[1]);
-      if (!isNaN(months)) return Math.round((months / 12) * 10) / 10;
-    }
-  }
-  const numMatch = val.match(/(\d+(?:\.\d+)?)/);
-  if (numMatch) {
-    const num = parseFloat(numMatch[1]);
-    if (!isNaN(num)) return num;
-  }
-  return defaultNum;
-};
-
-/* -------------------------------------------------------------------------- */
-/*                           SECTION NAV CONFIG                               */
-/* -------------------------------------------------------------------------- */
-
-const FRANCHISE_SECTIONS = [
-  { id: "sec-hero", label: "1. Hero & SEO" },
-  { id: "sec-hero-metrics", label: "2. Hero Metrics" },
-  { id: "sec-vision", label: "3. Vision Story" },
-  { id: "sec-blueprint", label: "4. Blueprint" },
-  { id: "sec-ecosystem", label: "5. Ecosystem" },
-  { id: "sec-benefits", label: "6. Benefits" },
-  { id: "sec-gallery", label: "7. Gallery" },
+const QUICK_HOOK_PRESETS: Array<{ title: string; highlight: string }> = [
+  { title: "High Returns", highlight: "Up to 24% p.a." },
+  { title: "Guaranteed Payouts", highlight: "2% Monthly" },
+  { title: "Your Returns Are Protected", highlight: "Minimum Protection" },
+  { title: "As High As 24% Per Annum", highlight: "24% p.a." },
 ];
 
-const DEFAULT_FRANCHISE_SECTION_EXPANDED: Record<string, boolean> = {
-  "sec-hero": true,
-  "sec-hero-metrics": true,
-  "sec-vision": true,
-  "sec-blueprint": true,
-  "sec-ecosystem": true,
-  "sec-benefits": true,
-  "sec-gallery": true,
-};
+const MODEL_STARTER_CARDS: OperatingModelCard[] = [
+  {
+    id: "starter-foco",
+    badge: "Years 1–5",
+    title: "FOCO Model",
+    subtitle: "Franchise Owned, Company Operated",
+    points: [
+      "Investor owns the business asset while the brand runs end-to-end daily operations.",
+      "Staffing, SOPs, training, procurement, and quality audits are managed centrally.",
+      "Structured monthly payout protection with transparent ERP & CCTV visibility.",
+    ],
+  },
+  {
+    id: "starter-fofo",
+    badge: "Post Year 5 (Optional)",
+    title: "FOFO Transition",
+    subtitle: "Franchise Owned, Franchise Operated",
+    points: [
+      "Optional transition to full operational ownership after 5 years of guided learning.",
+      "Retain 90–95% of operating margins with a 5–10% brand royalty.",
+      "Take over an established, profitable outlet backed by brand systems.",
+    ],
+  },
+];
 
-/* -------------------------------------------------------------------------- */
-/*                               MAIN COMPONENT                               */
-/* -------------------------------------------------------------------------- */
+const CMS_SECTIONS = [
+  { id: "sec-card", visKey: null, label: "1. Brand & Card" },
+  { id: "sec-hero", visKey: "sec-hero", label: "2. Hero & Hooks" },
+  { id: "sec-operating-models", visKey: "sec-operating-models", label: "3. Models" },
+  { id: "sec-investment-module", visKey: "sec-investment-module", label: "4. Investment Table" },
+  { id: "sec-about-ps", visKey: "sec-about-ps", label: "5. About & P&S" },
+  { id: "sec-contact", visKey: "sec-contact", label: "6. Contact" },
+  { id: "sec-gallery", visKey: "sec-gallery", label: "7. Slideshow & Gallery" },
+  { id: "sec-faqs", visKey: "sec-faqs", label: "8. FAQs" },
+  { id: "sec-governance", visKey: "sec-governance", label: "9. Governance (Opt.)" },
+] as const;
 
 export const AdminFranchiseForm: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const isEditMode = Boolean(id);
+  const navigate = useNavigate();
 
-  const [property, setProperty] = useState<Property | null>(null);
-  const [pageData, setPageData] = useState<FranchisePageData>(DEFAULT_PAGE_DATA);
   const [loading, setLoading] = useState<boolean>(isEditMode);
   const [saving, setSaving] = useState<boolean>(false);
   const [uploadingGallery, setUploadingGallery] = useState<boolean>(false);
-  const [brochureUrl, setBrochureUrl] = useState<string>("");
-  const [city, setCity] = useState<string>("Wayanad");
+  const [uploadingLogo, setUploadingLogo] = useState<boolean>(false);
+  const [pasteImageUrl, setPasteImageUrl] = useState<string>("");
+
+  const [property, setProperty] = useState<Property | null>(null);
+  const [pageData, setPageData] = useState<FranchisePageData>(DEFAULT_PAGE_DATA);
+
+  // Core Property-level commercial fields (explicit, never regex-guessed or hardcoded!)
+  const [franchiseModel, setFranchiseModel] = useState<string>("FOCO");
+  const [payoutFrequency, setPayoutFrequency] = useState<"MONTHLY" | "QUARTERLY" | "ANNUALLY">("MONTHLY");
+  const [startingInvestmentInr, setStartingInvestmentInr] = useState<string>("7500000");
+  const [annualRoiPercent, setAnnualRoiPercent] = useState<string>("24");
+  const [roiMonths, setRoiMonths] = useState<string>("25");
+  const [agreementYears, setAgreementYears] = useState<string>("5");
+  const [city, setCity] = useState<string>("Chennai");
   const [country, setCountry] = useState<string>("India");
+  const [brochureUrl, setBrochureUrl] = useState<string>("");
+
+  // Section Accordion States
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    "sec-card": true,
+    "sec-hero": true,
+    "sec-operating-models": true,
+    "sec-investment-module": true,
+    "sec-about-ps": true,
+    "sec-contact": true,
+    "sec-gallery": true,
+    "sec-faqs": true,
+    "sec-governance": false,
+  });
+
+  // Unsaved changes guard
+  const { isFormDirty, setIsFormDirty } = useAdminDirtyForm();
+  const initialSnapshotRef = useRef<string | null>(null);
+  const isSavingSuccessRef = useRef<boolean>(false);
   const [showDiscardModal, setShowDiscardModal] = useState<boolean>(false);
-  const [pendingNavigationPath, setPendingNavigationPath] = useState<string | null>(null);
+  const [pendingNavPath, setPendingNavPath] = useState<string | null>(null);
 
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(
-    DEFAULT_FRANCHISE_SECTION_EXPANDED
-  );
+  const draftKey = isEditMode ? `draft-franchise-v2-${id}` : "draft-franchise-v2-new";
 
-  const sectionVisibility = pageData.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY;
-
-  const toggleSectionExpanded = (secId: string) => {
-    setExpandedSections((prev) => ({ ...prev, [secId]: !prev[secId] }));
+  const sectionVisibility = {
+    ...DEFAULT_FRANCHISE_SECTION_VISIBILITY,
+    ...(pageData.sectionVisibility || {}),
   };
 
-  const toggleSectionVisibility = (secId: string, visible: boolean) => {
+  const toggleExpanded = (key: string) => {
+    setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleVisibility = (key: string, visible: boolean) => {
     setPageData((prev) => ({
       ...prev,
       sectionVisibility: {
-        ...(prev.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY),
-        [secId]: visible,
+        ...DEFAULT_FRANCHISE_SECTION_VISIBILITY,
+        ...(prev.sectionVisibility || {}),
+        [key]: visible,
       },
     }));
   };
 
-  const handleToggleAllSections = () => {
-    const allExpanded = Object.values(expandedSections).every(Boolean);
-    const nextState: Record<string, boolean> = {};
-    Object.keys(DEFAULT_FRANCHISE_SECTION_EXPANDED).forEach((k) => {
-      nextState[k] = !allExpanded;
-    });
-    setExpandedSections(nextState);
+  const scrollToSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({ ...prev, [sectionId]: true }));
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 60);
   };
 
-  const draftKey = `vilaasa_franchise_draft_${id || "new"}`;
-
-  /* -------------------------- DnD Sensors ------------------------------- */
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  );
-
-  /* ---------------------- Section Validation Indicators ----------------- */
-  const sectionStatus = {
-    "sec-hero": pageData.mainHeadline.trim().length >= 2,
-    "sec-hero-metrics": sectionVisibility["sec-hero-metrics"] === false || pageData.heroMetrics.some((m) => m.label.trim()),
-    "sec-vision": sectionVisibility["sec-vision"] === false || pageData.visionHeadline.trim().length > 0,
-    "sec-blueprint": sectionVisibility["sec-blueprint"] === false || pageData.blueprintMetrics.some((m) => m.label.trim()),
-    "sec-ecosystem": sectionVisibility["sec-ecosystem"] === false || pageData.ecosystemCards.some((c) => c.title.trim()),
-    "sec-benefits": sectionVisibility["sec-benefits"] === false || pageData.benefitCards.some((c) => c.title.trim()),
-    "sec-gallery": sectionVisibility["sec-gallery"] === false || pageData.galleryImages.length > 0,
-  } as Record<string, boolean>;
-
-  /* -------------------------- Fetch Initial Data -------------------------- */
-  const fetchFranchiseData = useCallback(async () => {
+  /* --------------------------- Load Existing Data -------------------------- */
+  const fetchExisting = useCallback(async () => {
     if (!id) return;
     setLoading(true);
     try {
       const [propRes, pageRes] = await Promise.all([
         api.get<ApiResponse<Property>>(`/properties/${id}`),
-        api.get<ApiResponse<FranchisePageData | null>>(`/franchise/${id}/page`),
+        api.get<ApiResponse<FranchisePageData | null>>(`/franchise/${id}/page`).catch(() => ({
+          data: { success: false, data: null },
+        })),
       ]);
 
-      if (propRes.data.success && propRes.data.data) {
-        setProperty(propRes.data.data);
-        setBrochureUrl(propRes.data.data.brochureUrl || "");
-        if (propRes.data.data.location) {
-          setCity(propRes.data.data.location.city || "Wayanad");
-          setCountry(propRes.data.data.location.country || "India");
-        }
-      }
+      const fetchedProp = propRes.data.success ? propRes.data.data : null;
+      const fetchedPage = pageRes.data.success ? pageRes.data.data : null;
 
-      if (pageRes.data.success && pageRes.data.data) {
-        const normalized = normalizeFranchisePageData(pageRes.data.data);
+      if (fetchedProp) {
+        setProperty(fetchedProp);
+        setFranchiseModel(fetchedProp.franchiseModel || "FOCO");
+        const freq = fetchedProp.yieldPayoutFrequency;
+        setPayoutFrequency(
+          freq === "QUARTERLY" || freq === "ANNUALLY" ? freq : "MONTHLY",
+        );
+        const ticket = Number(fetchedProp.minTicketSize ?? fetchedProp.price ?? 0);
+        setStartingInvestmentInr(ticket > 0 ? String(ticket) : "");
+        const roi = Number(fetchedProp.expectedAnnualRoi ?? fetchedProp.rentalYieldPercent ?? 0);
+        setAnnualRoiPercent(roi > 0 ? String(roi) : "");
+        setRoiMonths(
+          fetchedProp.paybackPeriodYears
+            ? String(Math.round(fetchedProp.paybackPeriodYears * 12))
+            : "",
+        );
+        setAgreementYears(
+          fetchedProp.lockInPeriodYears ? String(fetchedProp.lockInPeriodYears) : "5",
+        );
+        setCity(fetchedProp.location?.city || "Chennai");
+        setCountry(fetchedProp.location?.country || "India");
+        setBrochureUrl(fetchedProp.brochureUrl || "");
+
+        const normalized = normalizeFranchisePageData(fetchedPage);
+
+        // Fallback population from Property if FranchisePage fields are empty on legacy rows
+        if (!normalized.mainHeadline) normalized.mainHeadline = fetchedProp.name || "";
+        if (!normalized.pageTitle) normalized.pageTitle = fetchedProp.name || "";
+        if (!normalized.subheading && fetchedProp.tagline) {
+          normalized.subheading = fetchedProp.tagline;
+        }
+        if (!normalized.verticalLabel && fetchedProp.customType) {
+          normalized.verticalLabel = fetchedProp.customType;
+        }
+        if (normalized.galleryImages.length === 0 && fetchedProp.media?.length) {
+          normalized.galleryImages = fetchedProp.media.map((m, idx) => ({
+            id: m.id || `gal-${idx}`,
+            url: m.url,
+            caption: m.altText || m.caption || "",
+            orderIndex: m.orderIndex ?? idx,
+            isHero: Boolean(m.isFeatured || idx === 0),
+            inSlideshow: idx < 3,
+          }));
+          normalized.heroImage =
+            fetchedProp.media.find((m) => m.isFeatured)?.url ||
+            fetchedProp.media[0]?.url ||
+            "";
+        }
         if (
-          (!pageRes.data.data.sectionVisibility || Object.keys(pageRes.data.data.sectionVisibility).length === 0) &&
-          propRes.data.data?.sectionVisibility
+          normalized.ecosystemCards.length > 0 &&
+          fetchedPage?.sectionVisibility?.["sec-governance"] === undefined &&
+          fetchedPage?.sectionVisibility?.["sec-ecosystem"] === true
         ) {
           normalized.sectionVisibility = {
             ...DEFAULT_FRANCHISE_SECTION_VISIBILITY,
-            ...(propRes.data.data.sectionVisibility as Record<string, boolean>),
+            ...(normalized.sectionVisibility || {}),
+            "sec-governance": false,
           };
         }
+
         setPageData(normalized);
       }
-    } catch (err) {
-      console.error("Failed to load franchise details:", err);
-      toast.error("Could not load franchise data. Please check connection.");
+    } catch {
+      toast.error("Failed to load franchise data");
+      navigate("/admin/franchises");
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, navigate]);
 
   useEffect(() => {
-    void fetchFranchiseData();
-  }, [fetchFranchiseData]);
-
-  /* -------------------- Draft Restore Handler ---------------------------- */
-  const handleDraftRestore = (savedState: unknown) => {
-    try {
-      const raw = savedState as Partial<FranchisePageData> & {
-        _brochureUrl?: string;
-        _city?: string;
-        _country?: string;
-      };
-      const restored = normalizeFranchisePageData(raw);
-      setPageData(restored);
-      if (typeof raw._brochureUrl === "string") {
-        setBrochureUrl(raw._brochureUrl);
-      }
-      if (typeof raw._city === "string") {
-        setCity(raw._city);
-      }
-      if (typeof raw._country === "string") {
-        setCountry(raw._country);
-      }
-      toast.success("Draft restored!");
-    } catch {
-      toast.error("Failed to restore draft.");
+    if (isEditMode) {
+      void fetchExisting();
     }
-  };
+  }, [isEditMode, fetchExisting]);
 
-  /* ---------------- Unsaved Changes & Dirty Tracking ---------------------- */
-  const { setIsFormDirty } = useAdminDirtyForm();
-  const initialFormStateRef = useRef<string | null>(null);
-
-  const currentFormState = JSON.stringify({
+  /* -------------------------- Dirty Form Tracking -------------------------- */
+  const currentSnapshot = JSON.stringify({
     pageData,
-    brochureUrl,
+    franchiseModel,
+    payoutFrequency,
+    startingInvestmentInr,
+    annualRoiPercent,
+    roiMonths,
+    agreementYears,
     city,
     country,
+    brochureUrl,
   });
 
   useEffect(() => {
-    if (!loading && initialFormStateRef.current === null) {
-      initialFormStateRef.current = currentFormState;
+    if (loading) return;
+    if (initialSnapshotRef.current === null) {
+      initialSnapshotRef.current = currentSnapshot;
+      setIsFormDirty(false);
+      return;
     }
-  }, [loading, currentFormState]);
-
-  const isSavingSuccessRef = useRef<boolean>(false);
-
-  const isDirty =
-    initialFormStateRef.current !== null &&
-    initialFormStateRef.current !== currentFormState;
+    setIsFormDirty(currentSnapshot !== initialSnapshotRef.current);
+  }, [loading, currentSnapshot, setIsFormDirty]);
 
   useEffect(() => {
-    setIsFormDirty(isDirty);
     return () => setIsFormDirty(false);
-  }, [isDirty, setIsFormDirty]);
+  }, [setIsFormDirty]);
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isFormDirty && !isSavingSuccessRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isFormDirty]);
 
   const blocker = useBlocker(
-    useCallback(
-      ({ currentLocation, nextLocation }) => {
-        if (isSavingSuccessRef.current) return false;
-        return isDirty && currentLocation.pathname !== nextLocation.pathname;
-      },
-      [isDirty]
-    )
+    ({ currentLocation, nextLocation }) =>
+      isFormDirty &&
+      !isSavingSuccessRef.current &&
+      currentLocation.pathname !== nextLocation.pathname,
   );
 
   useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (isDirty) {
-        e.preventDefault();
-        e.returnValue = "You have unsaved changes. Are you sure you want to leave?";
-        return e.returnValue;
-      }
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isDirty]);
-
-  const handleCancel = (targetPath?: string) => {
-    const defaultPath = isEditMode ? `/admin/franchises/${id}` : "/admin/franchises";
-    const path = targetPath || defaultPath;
-    if (isDirty) {
-      setPendingNavigationPath(path);
+    if (blocker.state === "blocked") {
       setShowDiscardModal(true);
-      return;
     }
-    navigate(path);
+  }, [blocker.state]);
+
+  const handleBackNavigation = (targetPath: string) => {
+    if (isFormDirty && !isSavingSuccessRef.current) {
+      setPendingNavPath(targetPath);
+      setShowDiscardModal(true);
+    } else {
+      navigate(targetPath);
+    }
   };
 
-  const handleCloseDialog = () => {
-    if (blocker.state === "blocked") {
-      blocker.reset();
-    }
+  const handleStay = () => {
+    if (blocker.state === "blocked") blocker.reset();
     setShowDiscardModal(false);
-    setPendingNavigationPath(null);
+    setPendingNavPath(null);
   };
 
   const handleConfirmDiscard = () => {
     setShowDiscardModal(false);
     setIsFormDirty(false);
-    initialFormStateRef.current = null;
+    initialSnapshotRef.current = null;
     if (blocker.state === "blocked") {
       blocker.proceed();
     } else {
-      const target = pendingNavigationPath || (isEditMode ? `/admin/franchises/${id}` : "/admin/franchises");
-      setPendingNavigationPath(null);
+      const target =
+        pendingNavPath || (isEditMode ? `/admin/franchises/${id}` : "/admin/franchises");
+      setPendingNavPath(null);
       navigate(target);
     }
   };
 
-  /* -------------------- Generic DnD reorder helper ----------------------- */
-  const reorderArray = <T,>(arr: T[], activeId: string, overId: string): T[] => {
-    const activeIdx = arr.findIndex((item: unknown) => (item as { id: string }).id === activeId);
-    const overIdx = arr.findIndex((item: unknown) => (item as { id: string }).id === overId);
-    if (activeIdx < 0 || overIdx < 0) return arr;
-    return arrayMove(arr, activeIdx, overIdx);
-  };
-
-  /* -------------------- Generic clone helper ----------------------------- */
-  const cloneItem = <T extends { id: string }>(arr: T[], index: number): T[] => {
-    const original = arr[index];
-    if (!original) return arr;
-    const cloned = { ...original, id: `${original.id}-clone-${Date.now()}` };
-    const result = [...arr];
-    result.splice(index + 1, 0, cloned);
-    return result;
-  };
-
-  /* ------------------------ Array Mutator Handlers ------------------------ */
-
-  // ── Section 2: Hero Financial Metrics ──────────────────────────────────
-  const handleAddHeroMetric = (preset?: { label: string }) => {
-    const newBadge: MetricBadge = {
-      id: `hero-${Date.now()}`,
-      label: preset?.label || "",
-      value: "",
-    };
-    setPageData((p) => ({ ...p, heroMetrics: [...p.heroMetrics, newBadge] }));
-  };
-
-  const handleRemoveHeroMetric = (index: number) => {
-    setPageData((p) => ({
-      ...p,
-      heroMetrics: p.heroMetrics.filter((_, idx) => idx !== index),
-    }));
-  };
-
-  const handleCloneHeroMetric = (index: number) => {
-    setPageData((p) => ({ ...p, heroMetrics: cloneItem(p.heroMetrics, index) }));
-  };
-
-  const handleUpdateHeroMetric = (index: number, field: "label" | "value", val: string) => {
-    const formattedVal = field === "value" ? autoFormatCurrencySymbol(val) : val;
-    setPageData((p) => {
-      const updated = [...p.heroMetrics];
-      if (updated[index]) {
-        updated[index] = { ...updated[index], [field]: formattedVal };
-      }
-      return { ...p, heroMetrics: updated };
-    });
-  };
-
-  const handleDragEndHeroMetrics = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setPageData((p) => ({
-      ...p,
-      heroMetrics: reorderArray(p.heroMetrics, String(active.id), String(over.id)),
-    }));
-  };
-
-  // ── Section 4: Financial Blueprint ────────────────────────────────────
-  const handleAddBlueprintMetric = (preset?: { label: string }) => {
-    const newMetric: MetricBadge = {
-      id: `bp-${Date.now()}`,
-      label: preset?.label || "",
-      value: "",
-    };
-    setPageData((p) => ({ ...p, blueprintMetrics: [...p.blueprintMetrics, newMetric] }));
-  };
-
-  const handleRemoveBlueprintMetric = (index: number) => {
-    setPageData((p) => ({
-      ...p,
-      blueprintMetrics: p.blueprintMetrics.filter((_, idx) => idx !== index),
-    }));
-  };
-
-  const handleCloneBlueprintMetric = (index: number) => {
-    setPageData((p) => ({ ...p, blueprintMetrics: cloneItem(p.blueprintMetrics, index) }));
-  };
-
-  const handleUpdateBlueprintMetric = (index: number, field: "label" | "value", val: string) => {
-    const formattedVal = field === "value" ? autoFormatCurrencySymbol(val) : val;
-    setPageData((p) => {
-      const updated = [...p.blueprintMetrics];
-      if (updated[index]) {
-        updated[index] = { ...updated[index], [field]: formattedVal };
-      }
-      return { ...p, blueprintMetrics: updated };
-    });
-  };
-
-  const handleDragEndBlueprintMetrics = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setPageData((p) => ({
-      ...p,
-      blueprintMetrics: reorderArray(p.blueprintMetrics, String(active.id), String(over.id)),
-    }));
-  };
-
-  // ── Section 5: Ecosystem Cards ────────────────────────────────────────
-  const handleAddEcosystemCard = (preset?: { label: string; icon?: string } | null) => {
-    const newCard: SupportCard = {
-      id: `eco-${Date.now()}`,
-      title: preset?.label || "",
-      description: "",
-      icon: preset?.icon || "storefront",
-    };
-    setPageData((p) => ({ ...p, ecosystemCards: [...p.ecosystemCards, newCard] }));
-  };
-
-  const handleRemoveEcosystemCard = (index: number) => {
-    setPageData((p) => ({
-      ...p,
-      ecosystemCards: p.ecosystemCards.filter((_, idx) => idx !== index),
-    }));
-  };
-
-  const handleCloneEcosystemCard = (index: number) => {
-    setPageData((p) => ({ ...p, ecosystemCards: cloneItem(p.ecosystemCards, index) }));
-  };
-
-  const handleUpdateEcosystemCard = (
-    index: number,
-    field: "title" | "description" | "icon",
-    val: string,
-    detectedIcon?: string
-  ) => {
-    setPageData((p) => {
-      const updated = [...p.ecosystemCards];
-      if (updated[index]) {
-        updated[index] = {
-          ...updated[index],
-          [field]: val,
-          ...(detectedIcon ? { icon: detectedIcon } : {}),
-        };
-      }
-      return { ...p, ecosystemCards: updated };
-    });
-  };
-
-  const handleDragEndEcosystemCards = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setPageData((p) => ({
-      ...p,
-      ecosystemCards: reorderArray(p.ecosystemCards, String(active.id), String(over.id)),
-    }));
-  };
-
-  // ── Section 6: Benefit Cards ──────────────────────────────────────────
-  const handleAddBenefitCard = (preset?: { label: string; icon?: string } | null) => {
-    const newCard: BenefitCard = {
-      id: `ben-${Date.now()}`,
-      title: preset?.label || "",
-      description: "",
-      icon: preset?.icon || "volunteer_activism",
-    };
-    setPageData((p) => ({ ...p, benefitCards: [...p.benefitCards, newCard] }));
-  };
-
-  const handleRemoveBenefitCard = (index: number) => {
-    setPageData((p) => ({
-      ...p,
-      benefitCards: p.benefitCards.filter((_, idx) => idx !== index),
-    }));
-  };
-
-  const handleCloneBenefitCard = (index: number) => {
-    setPageData((p) => ({ ...p, benefitCards: cloneItem(p.benefitCards, index) }));
-  };
-
-  const handleUpdateBenefitCard = (
-    index: number,
-    field: "title" | "description" | "icon",
-    val: string,
-    detectedIcon?: string
-  ) => {
-    setPageData((p) => {
-      const updated = [...p.benefitCards];
-      if (updated[index]) {
-        updated[index] = {
-          ...updated[index],
-          [field]: val,
-          ...(detectedIcon ? { icon: detectedIcon } : {}),
-        };
-      }
-      return { ...p, benefitCards: updated };
-    });
-  };
-
-  const handleDragEndBenefitCards = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setPageData((p) => ({
-      ...p,
-      benefitCards: reorderArray(p.benefitCards, String(active.id), String(over.id)),
-    }));
-  };
-
-  // ── Section 7: Hero Image Selection Toggle ────────────────────────────
-  const handleToggleHeroImage = (index: number) => {
-    setPageData((prev) => {
-      const target = prev.galleryImages[index];
-      if (!target) return prev;
-      const updated = prev.galleryImages.map((img, i) => ({
-        ...img,
-        isHero: i === index,
-      }));
-      return {
-        ...prev,
-        heroImage: target.url,
-        galleryImages: updated,
-      };
-    });
-  };
-
-  /* ---------------------------- Save Handler ------------------------------ */
-  const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-
-    const resolvedName = pageData.mainHeadline.trim() || pageData.pageTitle.trim();
-    if (!resolvedName || resolvedName.length < 2) {
-      toast.error("Please enter a Main Headline or Page Title in Section 1 (min. 2 characters)");
-      return;
+  const handleDraftRestore = (saved: Record<string, unknown>) => {
+    if (saved.pageData && typeof saved.pageData === "object") {
+      setPageData(normalizeFranchisePageData(saved.pageData as Partial<FranchisePageData>));
     }
-
-    const invalidSections = Object.entries(sectionStatus)
-      .filter(([key, isValid]) => {
-        if (sectionVisibility[key] === false) return false;
-        return !isValid;
-      })
-      .map(([key]) => key);
-
-    if (invalidSections.length > 0) {
-      toast.error("Please complete the required active sections before publishing.");
-      return;
+    if (typeof saved.franchiseModel === "string") setFranchiseModel(saved.franchiseModel);
+    if (
+      saved.payoutFrequency === "MONTHLY" ||
+      saved.payoutFrequency === "QUARTERLY" ||
+      saved.payoutFrequency === "ANNUALLY"
+    ) {
+      setPayoutFrequency(saved.payoutFrequency);
     }
+    if (typeof saved.startingInvestmentInr === "string") {
+      setStartingInvestmentInr(saved.startingInvestmentInr);
+    }
+    if (typeof saved.annualRoiPercent === "string") setAnnualRoiPercent(saved.annualRoiPercent);
+    if (typeof saved.roiMonths === "string") setRoiMonths(saved.roiMonths);
+    if (typeof saved.agreementYears === "string") setAgreementYears(saved.agreementYears);
+    if (typeof saved.city === "string") setCity(saved.city);
+    if (typeof saved.country === "string") setCountry(saved.country);
+    if (typeof saved.brochureUrl === "string") setBrochureUrl(saved.brochureUrl);
+  };
 
-    const minTicket = parseValueToNumber(
-      pageData.heroMetrics[0]?.value || pageData.blueprintMetrics[1]?.value,
-      35000000
-    );
-    const totalCost = parseValueToNumber(pageData.blueprintMetrics[0]?.value, 120000000);
-    const roi = parsePercentageValue(pageData.heroMetrics[1]?.value, 24);
-    const payback = parsePeriodValue(pageData.heroMetrics[2]?.value, 3);
-    const lockIn = parsePeriodValue(pageData.blueprintMetrics[2]?.value, 2);
+  /* --------------------------- Upload Handlers ----------------------------- */
+  const uploadSingleImage = async (file: File, folder: string): Promise<string | null> => {
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error(`"${file.name}" exceeds the 10MB image limit.`);
+      return null;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("folder", folder);
+    const res = await api.post<ApiResponse<{ url: string }>>("/media/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res.data.success && res.data.data?.url ? res.data.data.url : null;
+  };
 
-    const cleanDescription =
-      pageData.visionDescription.trim().length >= 5
-        ? pageData.visionDescription.trim()
-        : `${resolvedName} - Luxury franchise asset opportunity with institutional management.`;
-
-    const finalPagePayload = prepareFranchisePagePayload(pageData);
-    const heroImageUrl = finalPagePayload.heroImage;
-
-    const propertyPayload = {
-      name: resolvedName,
-      type: "FRANCHISE",
-      customType: "Wellness Resort",
-      tagline: pageData.subheading.trim() || null,
-      description: cleanDescription,
-      price: minTicket,
-      minTicketSize: minTicket,
-      totalProjectCost: totalCost,
-      currency: "INR" as const,
-      status: "AVAILABLE" as const,
-      franchiseModel: "FOCO" as const,
-      expectedAnnualRoi: roi,
-      rentalYieldPercent: roi,
-      paybackPeriodYears: payback,
-      lockInPeriodYears: lockIn,
-      yieldPayoutFrequency: "QUARTERLY" as const,
-      brochureUrl: brochureUrl.trim() || null,
-      sectionVisibility: pageData.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY,
-      location: {
-        city: city.trim() || (isEditMode && property?.location?.city) || "Wayanad",
-        country: country.trim() || (isEditMode && property?.location?.country) || "India",
-      },
-      media: pageData.galleryImages.map((img, idx) => ({
-        url: img.url,
-        altText: img.caption || `${resolvedName} Image ${idx + 1}`,
-        orderIndex: idx,
-        isFeatured: Boolean(
-          heroImageUrl
-            ? img.url === heroImageUrl
-            : (img.isHero || idx === 0)
-        ),
-      })),
-    };
-
-    setSaving(true);
-    const toastId = toast.loading(isEditMode ? "Updating franchise..." : "Creating franchise...");
-
+  const handleLogoUpload = async (files: FileList | null) => {
+    if (!files || !files[0]) return;
+    setUploadingLogo(true);
+    const toastId = toast.loading("Uploading brand logo...");
     try {
-      if (isEditMode && id) {
-        await api.put(`/properties/${id}`, propertyPayload);
-        await api.put(`/franchise/${id}/page`, finalPagePayload);
-        toast.success("Franchise updated successfully!", { id: toastId });
-        localStorage.removeItem(draftKey);
-        isSavingSuccessRef.current = true;
-        setIsFormDirty(false);
-        initialFormStateRef.current = null;
-        navigate(`/admin/franchises/${id}`);
+      const url = await uploadSingleImage(files[0], "vilaasa/franchises/logos");
+      if (url) {
+        setPageData((prev) => ({ ...prev, brandGroupLogo: url }));
+        toast.success("Brand logo uploaded!", { id: toastId });
       } else {
-        const res = await api.post<ApiResponse<Property>>("/properties", propertyPayload);
-        if (res.data.success && res.data.data) {
-          const newId = res.data.data.id;
-          try {
-            await api.put(`/franchise/${newId}/page`, finalPagePayload);
-          } catch (pageErr) {
-            console.error("Failed to save franchise page details after creation:", pageErr);
-            toast.error("Franchise created, but editorial page setup had an error. Redirecting to complete...", { id: toastId });
-            localStorage.removeItem(draftKey);
-            isSavingSuccessRef.current = true;
-            setIsFormDirty(false);
-            initialFormStateRef.current = null;
-            navigate(`/admin/franchises/${newId}/edit`);
-            return;
-          }
-          toast.success("Franchise registered successfully!", { id: toastId });
-          localStorage.removeItem(draftKey);
-          isSavingSuccessRef.current = true;
-          setIsFormDirty(false);
-          initialFormStateRef.current = null;
-          navigate(`/admin/franchises/${newId}`);
-        } else {
-          throw new Error(res.data.message || "Failed to create franchise");
-        }
+        toast.dismiss(toastId);
       }
-    } catch (err: unknown) {
-      isSavingSuccessRef.current = false;
-      console.error("Save franchise error:", err);
-      const resp = (err as { response?: { data?: { message?: string; errors?: string[] } } })?.response?.data;
-      let errMsg = resp?.message || (err instanceof Error ? err.message : "Failed to save franchise");
-      if (resp?.errors && Array.isArray(resp.errors)) {
-        errMsg = resp.errors.join(", ");
-      }
-      toast.error(errMsg, { id: toastId });
+    } catch {
+      toast.error("Logo upload failed.", { id: toastId });
     } finally {
-      setSaving(false);
+      setUploadingLogo(false);
     }
   };
 
   const handleGalleryUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const fileArr = Array.from(files);
-    const MAX_GALLERY_SIZE = 2 * 1024 * 1024; // 2MB
-    const oversized = fileArr.filter((f) => f.size > MAX_GALLERY_SIZE);
+    const oversized = fileArr.filter((f) => f.size > MAX_IMAGE_BYTES);
     if (oversized.length > 0) {
       toast.error(
-        `Image(s) exceed 2MB limit: ${oversized.map((f) => f.name).join(", ")}. Please upload images under 2MB.`
+        `Image(s) exceed 10MB limit: ${oversized.map((f) => f.name).join(", ")}`,
       );
       return;
     }
+
     setUploadingGallery(true);
     const toastId = toast.loading(`Uploading ${fileArr.length} image(s)...`);
     try {
-      const newItems: GalleryItem[] = [];
+      const uploaded: GalleryItem[] = [];
       for (let i = 0; i < fileArr.length; i++) {
         const file = fileArr[i];
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("folder", "vilaasa/franchises/gallery");
-        const res = await api.post<ApiResponse<{ url: string }>>(
-          "/media/upload",
-          formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
-        );
-        if (res.data.success && res.data.data?.url) {
+        const url = await uploadSingleImage(file, "vilaasa/franchises/gallery");
+        if (url) {
           const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
-          newItems.push({
+          uploaded.push({
             id: `gal-${Date.now()}-${i}`,
-            url: res.data.data.url,
+            url,
             caption: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
             orderIndex: pageData.galleryImages.length + i,
+            isHero: pageData.galleryImages.length === 0 && i === 0,
+            inSlideshow: pageData.galleryImages.filter((g) => g.inSlideshow).length + i < 3,
           });
         }
       }
-      setPageData((p) => ({ ...p, galleryImages: [...p.galleryImages, ...newItems] }));
-      toast.success(`${newItems.length} image(s) uploaded!`, { id: toastId });
-    } catch (err) {
-      console.error("Gallery upload error:", err);
-      toast.error("Gallery upload failed. Make sure the backend server is running.", { id: toastId });
+      if (uploaded.length > 0) {
+        setPageData((prev) => ({
+          ...prev,
+          heroImage: prev.heroImage || uploaded[0].url,
+          galleryImages: [...prev.galleryImages, ...uploaded],
+        }));
+        toast.success(`${uploaded.length} image(s) uploaded!`, { id: toastId });
+      } else {
+        toast.dismiss(toastId);
+      }
+    } catch {
+      toast.error("Gallery upload failed. Check that the backend server is running.", {
+        id: toastId,
+      });
     } finally {
       setUploadingGallery(false);
     }
   };
 
-  /* -------------------- Drag-over gallery handler ---------------------- */
-  const handleGalleryDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleAddImageUrl = () => {
+    const trimmed = pasteImageUrl.trim();
+    if (!trimmed) return;
+    const item: GalleryItem = {
+      id: `gal-${Date.now()}`,
+      url: trimmed,
+      caption: "",
+      orderIndex: pageData.galleryImages.length,
+      isHero: pageData.galleryImages.length === 0,
+      inSlideshow: pageData.galleryImages.filter((g) => g.inSlideshow).length < 3,
+    };
+    setPageData((prev) => ({
+      ...prev,
+      heroImage: prev.heroImage || trimmed,
+      galleryImages: [...prev.galleryImages, item],
+    }));
+    setPasteImageUrl("");
   };
 
-  const handleGalleryDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      void handleGalleryUpload(e.dataTransfer.files);
+  const moveGalleryItem = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= pageData.galleryImages.length) return;
+    setPageData((prev) => {
+      const next = [...prev.galleryImages];
+      const [moved] = next.splice(idx, 1);
+      next.splice(target, 0, moved);
+      return {
+        ...prev,
+        galleryImages: next.map((g, i) => ({ ...g, orderIndex: i })),
+      };
+    });
+  };
+
+  /* ----------------------------- Save Handler ------------------------------ */
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+
+    const resolvedName =
+      pageData.mainHeadline.trim() || pageData.pageTitle.trim();
+    if (!resolvedName || resolvedName.length < 2) {
+      toast.error("Please enter a Franchise Title (minimum 2 characters).");
+      scrollToSection("sec-card");
+      return;
+    }
+
+    const numericInvestment = Number(startingInvestmentInr.replace(/,/g, "")) || 0;
+    const numericRoi = Number(annualRoiPercent) || 0;
+    const numericRoiMonths = Number(roiMonths) || 0;
+    const numericPaybackYears =
+      numericRoiMonths > 0 ? Math.round((numericRoiMonths / 12) * 100) / 100 : null;
+    const numericAgreementYears = Number(agreementYears) || null;
+
+    const aboutText =
+      pageData.aboutSection?.intro?.trim() ||
+      (pageData.aboutSection?.bullets || []).filter(Boolean).join(" ") ||
+      pageData.subheading.trim() ||
+      `${resolvedName} — Franchise opportunity offered through Vilaasa Estates.`;
+
+    const cleanDescription =
+      aboutText.length >= 10
+        ? aboutText
+        : `${resolvedName} — Franchise opportunity offered through Vilaasa Estates.`;
+
+    const finalPagePayload = prepareFranchisePagePayload({
+      ...pageData,
+      pageTitle: pageData.pageTitle.trim() || resolvedName,
+      mainHeadline: resolvedName,
+    });
+
+    const heroImageUrl = finalPagePayload.heroImage;
+
+    const propertyPayload = {
+      name: resolvedName,
+      type: "FRANCHISE" as const,
+      customType: pageData.verticalLabel?.trim() || "Franchise Opportunity",
+      tagline: pageData.subheading.trim() || null,
+      description: cleanDescription,
+      price: numericInvestment,
+      minTicketSize: numericInvestment || null,
+      currency: "INR" as const,
+      status: "AVAILABLE" as const,
+      franchiseModel: franchiseModel.trim() || "FOCO",
+      expectedAnnualRoi: numericRoi || null,
+      rentalYieldPercent: numericRoi || null,
+      paybackPeriodYears: numericPaybackYears,
+      lockInPeriodYears: numericAgreementYears,
+      yieldPayoutFrequency: payoutFrequency,
+      brochureUrl: brochureUrl.trim() || null,
+      sectionVisibility: finalPagePayload.sectionVisibility,
+      location: {
+        city: city.trim() || "Chennai",
+        country: country.trim() || "India",
+      },
+      media: finalPagePayload.galleryImages.map((img, idx) => ({
+        url: img.url,
+        altText: img.caption || `${resolvedName} Image ${idx + 1}`,
+        orderIndex: idx,
+        isFeatured: Boolean(
+          heroImageUrl ? img.url === heroImageUrl : img.isHero || idx === 0,
+        ),
+      })),
+    };
+
+    setSaving(true);
+    const toastId = toast.loading(
+      isEditMode ? "Saving Franchise CMS changes..." : "Creating Franchise...",
+    );
+
+    try {
+      if (isEditMode && id) {
+        await api.put(`/properties/${id}`, propertyPayload);
+        await api.put(`/franchise/${id}/page`, finalPagePayload);
+        toast.success("Franchise CMS saved successfully!", { id: toastId });
+        localStorage.removeItem(draftKey);
+        isSavingSuccessRef.current = true;
+        setIsFormDirty(false);
+        initialSnapshotRef.current = null;
+        navigate(`/admin/franchises/${id}`);
+      } else {
+        const res = await api.post<ApiResponse<Property>>("/properties", propertyPayload);
+        if (res.data.success && res.data.data) {
+          const newId = res.data.data.id;
+          await api.put(`/franchise/${newId}/page`, finalPagePayload);
+          toast.success("Franchise created successfully!", { id: toastId });
+          localStorage.removeItem(draftKey);
+          isSavingSuccessRef.current = true;
+          setIsFormDirty(false);
+          initialSnapshotRef.current = null;
+          navigate(`/admin/franchises/${newId}`);
+        }
+      }
+    } catch (err: unknown) {
+      isSavingSuccessRef.current = false;
+      console.error("Save franchise error:", err);
+      const resp = (
+        err as { response?: { data?: { message?: string; errors?: string[] } } }
+      )?.response?.data;
+      const errMsg =
+        resp?.errors?.join(", ") ||
+        resp?.message ||
+        (err instanceof Error ? err.message : "Failed to save franchise");
+      toast.error(errMsg, { id: toastId });
+    } finally {
+      setSaving(false);
     }
   };
+
+  /* --------------------------- Helper Mutators ----------------------------- */
+  const cardBullets = pageData.cardBullets || [];
+  const attractionHooks = pageData.attractionHooks || [];
+  const opModels = pageData.operatingModels || DEFAULT_OPERATING_MODELS;
+  const invModule = pageData.investmentModule || DEFAULT_INVESTMENT_MODULE;
+  const aboutSec = pageData.aboutSection || DEFAULT_ABOUT_SECTION;
+  const psSec = pageData.productsServices || DEFAULT_PRODUCTS_SERVICES;
+  const faqs = pageData.faqs || [];
+  const slideshowCount = pageData.galleryImages.filter((g) => g.inSlideshow).length;
+
+  const updateOpModels = (next: typeof opModels) =>
+    setPageData((prev) => ({ ...prev, operatingModels: next }));
+
+  const updateAbout = (next: typeof aboutSec) =>
+    setPageData((prev) => ({ ...prev, aboutSection: next }));
+
+  const updatePs = (next: typeof psSec) =>
+    setPageData((prev) => ({ ...prev, productsServices: next }));
 
   if (loading) {
     return (
       <div className="flex h-96 flex-col items-center justify-center gap-3 text-muted-foreground">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        <p className="text-xs">Loading franchise details...</p>
+        <p className="text-xs">Loading Franchise CMS...</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-32 min-w-0 overflow-x-hidden w-full">
-
-      {/* Draft Save Bar */}
+    <div className="mx-auto max-w-6xl space-y-6 pb-32 min-w-0 w-full">
       <DraftSaveBar
         storageKey={draftKey}
-        formState={{ ...pageData, _brochureUrl: brochureUrl, _city: city, _country: country }}
+        formState={{
+          pageData,
+          franchiseModel,
+          payoutFrequency,
+          startingInvestmentInr,
+          annualRoiPercent,
+          roiMonths,
+          agreementYears,
+          city,
+          country,
+          brochureUrl,
+        }}
         onRestore={handleDraftRestore}
       />
 
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <button
+      {/* Sticky Top Header */}
+      <div className="sticky top-0 z-30 -mx-2 px-2 py-3 bg-background/90 backdrop-blur-md border-b border-border/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Button
             type="button"
-            onClick={() => handleCancel()}
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-2 cursor-pointer"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              handleBackNavigation(
+                isEditMode ? `/admin/franchises/${id}` : "/admin/franchises",
+              )
+            }
+            className="h-8 px-2.5 text-xs"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Franchises</span>
-          </button>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground truncate max-w-[240px] sm:max-w-xl">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Back
+          </Button>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-foreground truncate">
               {isEditMode
-                ? `Edit Franchise — ${pageData.mainHeadline || pageData.pageTitle || "Opportunity"}`
-                : "Create Franchise"}
+                ? `Edit Franchise CMS: ${pageData.mainHeadline || property?.name || ""}`
+                : "Create New Franchise Opportunity"}
             </h1>
+            <p className="text-[11px] text-muted-foreground">
+              Unified Multi-Franchise CMS — toggle any section Public/Hidden per brand or vertical.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            {isEditMode
-              ? "Customize dynamic metrics, editorial story, support ecosystem, and gallery images."
-              : "Register and configure a luxury franchise asset opportunity for global investors."}
-          </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          {isEditMode && property?.slug && (
+            <Link
+              to={`/franchise/${property.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button type="button" variant="outline" size="sm" className="h-8 text-xs">
+                <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
+                Live Page
+              </Button>
+            </Link>
+          )}
           <Button
             type="button"
-            variant="outline"
             size="sm"
-            onClick={() => handleCancel()}
-            className="text-xs"
-          >
-            Cancel
-          </Button>
-
-          <Button
-            type="button"
-            onClick={() => handleSubmit()}
             disabled={saving}
-            size="sm"
-            className="gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 font-medium px-4"
+            onClick={() => void handleSubmit()}
+            className="h-8 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {saving ? (
-              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-            ) : (
-              <Save className="h-3.5 w-3.5" />
-            )}
-            <span>{isEditMode ? "Save Changes" : "Create Franchise"}</span>
+            <Save className="h-3.5 w-3.5 mr-1.5" />
+            {saving ? "Saving..." : isEditMode ? "Save Changes" : "Publish Franchise"}
           </Button>
         </div>
       </div>
 
-      {/* ── Sticky Step Nav with Validation Indicators & Collapse Toggle ── */}
-      <div className="sticky top-16 z-20 bg-background/95 backdrop-blur-md py-2.5 px-3 rounded-xl border border-border/80 shadow-md flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar min-w-0">
-          {FRANCHISE_SECTIONS.map((sec, idx) => {
-            const done = sectionStatus[sec.id];
-            const isVis = sectionVisibility[sec.id] !== false;
-            return (
-              <a
-                key={sec.id}
-                href={`#${sec.id}`}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all shrink-0 ${
-                  done
-                    ? "bg-secondary/40 text-foreground hover:bg-secondary/70 border border-emerald-500/30"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/40 border border-border/50"
-                } ${!isVis ? "opacity-60 border-dashed" : ""}`}
-              >
-                {done ? (
-                  <CheckCircle className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                ) : (
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground text-[10px] font-bold">
-                    {idx + 1}
-                  </span>
-                )}
-                <span>{sec.label}</span>
-                {!isVis && <span className="text-[9px] text-amber-400/80 font-normal">(Hidden)</span>}
-              </a>
-            );
-          })}
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleToggleAllSections}
-          className="text-[11px] h-7 px-2.5 shrink-0 border-border text-muted-foreground hover:text-foreground hidden sm:flex"
-        >
-          {Object.values(expandedSections).every(Boolean) ? "Collapse All" : "Expand All"}
-        </Button>
+      {/* Quick Section Jump Strip */}
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-border/60 bg-card/60 p-2.5">
+        {CMS_SECTIONS.map((sec) => {
+          const isOn = sec.visKey ? sectionVisibility[sec.visKey] !== false : true;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => scrollToSection(sec.id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                isOn
+                  ? "border-border/80 bg-background/80 text-foreground hover:border-primary/60"
+                  : "border-border/40 bg-muted/30 text-muted-foreground line-through"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isOn ? "bg-emerald-400" : "bg-amber-400"
+                }`}
+              />
+              {sec.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* 7-Section Page Content Body */}
-      <div className="space-y-8">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* ================================================================ */}
+        {/* SECTION 1: BRAND GROUP, VERTICAL & LISTING CARD                  */}
+        {/* ================================================================ */}
+        <section
+          id="sec-card"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <div
+            className="flex items-center justify-between border-b border-border/70 pb-3 mb-5 cursor-pointer"
+            onClick={() => toggleExpanded("sec-card")}
+          >
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-primary flex items-center gap-1.5">
+                <Building2 className="h-3.5 w-3.5" />
+                1. Brand Group, Vertical &amp; Listing Card
+              </span>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Controls how this franchise groups under a brand and displays on /domestic/franchise (zero OTP).
+              </p>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
+              Core Hub Card
+            </span>
+          </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 1: HERO                                                  */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-hero" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-hero"
-            title="1. Hero Header & SEO"
-            icon={<Sparkles className="h-3.5 w-3.5" />}
-            subtitle="SEO title, banner headline, and hero marketing introduction."
-            isExpanded={expandedSections["sec-hero"]}
-            isVisible={sectionVisibility["sec-hero"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-hero")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-hero", v)}
-          />
-          {expandedSections["sec-hero"] && (
-            <div className="space-y-4">
-              <div>
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Page Title (SEO)</Label>
-                <Input
-                  value={pageData.pageTitle}
-                  onChange={(e) => setPageData((p) => ({ ...p, pageTitle: e.target.value }))}
-                  placeholder="e.g. Wellness Resorts Kerala — Ultra-luxury healing experiences"
-                  className="bg-secondary/40 h-10 text-sm mt-1"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Main Headline *</Label>
+          {expandedSections["sec-card"] && (
+            <div className="space-y-5">
+              {/* Row 1: Title & Vertical */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label className="text-xs font-semibold">
+                    Franchise Title <span className="text-destructive">*</span>
+                  </Label>
                   <Input
                     value={pageData.mainHeadline}
-                    onChange={(e) => setPageData((p) => ({ ...p, mainHeadline: e.target.value }))}
-                    placeholder="e.g. Wellness Resorts"
-                    className="bg-secondary/40 h-10 text-sm mt-1"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Hero Subheading (Banner Subtitle)</Label>
-                  <textarea
-                    rows={2}
-                    value={pageData.subheading}
-                    onChange={(e) => setPageData((p) => ({ ...p, subheading: e.target.value }))}
-                    placeholder="e.g. Ultra-luxury Ayurvedic wellness retreat overlooking lush valleys..."
-                    className="w-full bg-secondary/40 border border-border rounded-md px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary mt-1 resize-y"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">City / Location</Label>
-                  <Input
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Wayanad, Goa, Dubai"
-                    className="bg-secondary/40 h-10 text-sm mt-1"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Country</Label>
-                  <Input
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    placeholder="e.g. India, United Arab Emirates"
-                    className="bg-secondary/40 h-10 text-sm mt-1"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 2: HERO FINANCIAL METRICS                                */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-hero-metrics" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-hero-metrics"
-            title="2. Hero Financial Metrics"
-            icon={<DollarSign className="h-3.5 w-3.5" />}
-            subtitle="High-impact investment metrics shown on the hero banner."
-            isExpanded={expandedSections["sec-hero-metrics"]}
-            isVisible={sectionVisibility["sec-hero-metrics"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-hero-metrics")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-hero-metrics", v)}
-            actionButton={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleAddHeroMetric();
-                  setExpandedSections((p) => ({ ...p, "sec-hero-metrics": true }));
-                }}
-                className="h-8 w-8 p-0 border-border text-muted-foreground hover:border-primary hover:text-primary"
-                title="Add Metric Badge"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            }
-          />
-          {expandedSections["sec-hero-metrics"] && (
-            <div>
-              {pageData.heroMetrics.length === 0 ? (
-                <div className="p-4 rounded-lg border border-dashed border-border text-center">
-                  <p className="text-xs text-muted-foreground">No hero metrics added. Click &quot;+&quot; above to add metrics.</p>
-                </div>
-              ) : (
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndHeroMetrics}>
-                  <SortableContext items={pageData.heroMetrics.map((m) => m.id)} strategy={verticalListSortingStrategy}>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-                      {pageData.heroMetrics.map((metric, idx) => {
-                        const heroPh = HERO_PLACEHOLDERS[idx] || { label: "e.g. METRIC NAME", value: "e.g. ₹1.5 Cr / 18%" };
-                        return (
-                          <SortableArrayItem
-                            key={metric.id}
-                            id={metric.id}
-                            onClone={() => handleCloneHeroMetric(idx)}
-                            onRemove={() => handleRemoveHeroMetric(idx)}
-                            canRemove={pageData.heroMetrics.length > 1}
-                          >
-                            <div className="p-3.5 rounded-lg border border-border/60 bg-secondary/20 space-y-2">
-                              <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                                Badge #{idx + 1}
-                              </Label>
-                              <div>
-                                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">Label</Label>
-                                <Input
-                                  value={metric.label}
-                                  onChange={(e) => handleUpdateHeroMetric(idx, "label", e.target.value)}
-                                  placeholder={heroPh.label}
-                                  className="bg-secondary/40 h-8 text-xs font-semibold mt-1"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">Value</Label>
-                                <Input
-                                  value={metric.value}
-                                  onChange={(e) => handleUpdateHeroMetric(idx, "value", e.target.value)}
-                                  placeholder={heroPh.value}
-                                  className="bg-secondary/40 h-8 text-xs text-primary font-bold mt-1"
-                                />
-                              </div>
-                            </div>
-                          </SortableArrayItem>
-                        );
-                      })}
-                    </div>
-                  </SortableContext>
-                </DndContext>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 3: THE VISION                                            */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-vision" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-vision"
-            title="3. The Vision Story"
-            icon={<BookOpen className="h-3.5 w-3.5" />}
-            subtitle="Editorial brand concept, wellness philosophy, and market opportunity."
-            isExpanded={expandedSections["sec-vision"]}
-            isVisible={sectionVisibility["sec-vision"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-vision")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-vision", v)}
-          />
-          {expandedSections["sec-vision"] && (
-            <div className="space-y-4">
-              <div>
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Vision Headline</Label>
-                <Input
-                  value={pageData.visionHeadline}
-                  onChange={(e) => setPageData((p) => ({ ...p, visionHeadline: e.target.value }))}
-                  placeholder="e.g. Where culinary artistry meets intelligent capital."
-                  className="bg-secondary/40 h-10 text-sm mt-1"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Vision Story Narrative (Section 3 Body)</Label>
-                <textarea
-                  rows={4}
-                  value={pageData.visionDescription}
-                  onChange={(e) => setPageData((p) => ({ ...p, visionDescription: e.target.value }))}
-                  placeholder="Detail the brand story, wellness philosophy, and market opportunity..."
-                  className="w-full bg-secondary/40 border border-border rounded-md px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary mt-1 resize-y"
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 4: FINANCIAL BLUEPRINT                                   */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-blueprint" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-blueprint"
-            title="4. Financial Blueprint"
-            icon={<DollarSign className="h-3.5 w-3.5" />}
-            subtitle="Deep financial metrics, ticket sizes, lock-in, and payback period."
-            isExpanded={expandedSections["sec-blueprint"]}
-            isVisible={sectionVisibility["sec-blueprint"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-blueprint")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-blueprint", v)}
-            actionButton={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleAddBlueprintMetric();
-                  setExpandedSections((p) => ({ ...p, "sec-blueprint": true }));
-                }}
-                className="h-8 w-8 p-0 border-border text-muted-foreground hover:border-primary hover:text-primary"
-                title="Add Metric"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            }
-          />
-          {expandedSections["sec-blueprint"] && (
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-4 bg-amber-500/10 border border-amber-500/20 p-2 rounded-md">
-                <strong>Note:</strong> To avoid investor confusion, please clearly distinguish between the <strong>Base Franchise Fee / Booking Amount</strong> (e.g., ₹15 Lakh) and the <strong>Total Capital Required / Ticket Size</strong> (e.g., ₹40 Lakh). Use separate metrics for each.
-              </p>
-              {pageData.blueprintMetrics.length === 0 ? (
-                <div className="p-4 rounded-lg border border-dashed border-border text-center">
-                  <p className="text-xs text-muted-foreground">No blueprint metrics added. Click &quot;+&quot; above to add metrics.</p>
-                </div>
-              ) : (
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndBlueprintMetrics}>
-                  <SortableContext items={pageData.blueprintMetrics.map((m) => m.id)} strategy={verticalListSortingStrategy}>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-                      {pageData.blueprintMetrics.map((metric, idx) => {
-                        const bpPh = BLUEPRINT_PLACEHOLDERS[idx] || { label: "e.g. METRIC PARAMETER", value: "e.g. ₹5 Cr / 5 Years" };
-                        return (
-                          <SortableArrayItem
-                            key={metric.id}
-                            id={metric.id}
-                            onClone={() => handleCloneBlueprintMetric(idx)}
-                            onRemove={() => handleRemoveBlueprintMetric(idx)}
-                            canRemove={pageData.blueprintMetrics.length > 1}
-                          >
-                            <div className="p-3.5 rounded-lg border border-border/60 bg-secondary/20 space-y-2">
-                              <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                                Metric #{idx + 1}
-                              </Label>
-                              <div>
-                                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">Label</Label>
-                                <Input
-                                  value={metric.label}
-                                  onChange={(e) => handleUpdateBlueprintMetric(idx, "label", e.target.value)}
-                                  placeholder={bpPh.label}
-                                  className="bg-secondary/40 h-8 text-xs font-semibold mt-1"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">Value</Label>
-                                <Input
-                                  value={metric.value}
-                                  onChange={(e) => handleUpdateBlueprintMetric(idx, "value", e.target.value)}
-                                  placeholder={bpPh.value}
-                                  className="bg-secondary/40 h-8 text-xs text-foreground font-bold mt-1"
-                                />
-                              </div>
-                            </div>
-                          </SortableArrayItem>
-                        );
-                      })}
-                    </div>
-                  </SortableContext>
-                </DndContext>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 5: SUPPORT & TRAINING (ECOSYSTEM)                        */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-ecosystem" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-ecosystem"
-            title="5. Comprehensive Ecosystem"
-            icon={<Layers className="h-3.5 w-3.5" />}
-            subtitle="Operational support modules, site selection, training, and marketing."
-            isExpanded={expandedSections["sec-ecosystem"]}
-            isVisible={sectionVisibility["sec-ecosystem"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-ecosystem")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-ecosystem", v)}
-            actionButton={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleAddEcosystemCard(null);
-                  setExpandedSections((p) => ({ ...p, "sec-ecosystem": true }));
-                }}
-                className="h-8 w-8 p-0 border-border text-muted-foreground hover:border-primary hover:text-primary"
-                title="Add Ecosystem Card"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            }
-          />
-          {expandedSections["sec-ecosystem"] && (
-            <div>
-              <div className="space-y-4 mb-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Section Eyebrow</Label>
-                    <Input
-                      value={pageData.ecosystemSubheading}
-                      onChange={(e) => setPageData((p) => ({ ...p, ecosystemSubheading: e.target.value }))}
-                      placeholder="e.g. Comprehensive Ecosystem"
-                      className="bg-secondary/40 h-10 text-sm mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Section Heading</Label>
-                    <Input
-                      value={pageData.ecosystemHeading}
-                      onChange={(e) => setPageData((p) => ({ ...p, ecosystemHeading: e.target.value }))}
-                      placeholder="e.g. Support & Training"
-                      className="bg-secondary/40 h-10 text-sm mt-1"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Section Description</Label>
-                  <textarea
-                    rows={2}
-                    value={pageData.ecosystemDescription}
-                    onChange={(e) => setPageData((p) => ({ ...p, ecosystemDescription: e.target.value }))}
-                    placeholder="e.g. Turnkey institutional development covering location scouting, biophilic architectural styling, therapist certification, and international marketing."
-                    className="w-full bg-secondary/40 border border-border rounded-md px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary mt-1 resize-y"
-                  />
-                </div>
-              </div>
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndEcosystemCards}>
-                <SortableContext items={pageData.ecosystemCards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-                    {pageData.ecosystemCards.map((card, idx) => {
-                      const ecoPh = ECOSYSTEM_PLACEHOLDERS[idx] || { title: "e.g. Support Module Title", description: "e.g. Description of operational support..." };
-                      return (
-                        <SortableArrayItem
-                          key={card.id}
-                          id={card.id}
-                          onClone={() => handleCloneEcosystemCard(idx)}
-                          onRemove={() => handleRemoveEcosystemCard(idx)}
-                          canRemove={pageData.ecosystemCards.length > 1}
-                        >
-                          <div className="p-4 rounded-lg border border-border bg-secondary/20 space-y-3">
-                            <div className="flex flex-wrap items-center gap-2 min-w-0">
-                              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/30">
-                                <span className="material-symbols-outlined text-lg">{card.icon || "storefront"}</span>
-                              </div>
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-foreground">Card #{idx + 1}</span>
-                              <select
-                                value={card.icon}
-                                onChange={(e) => handleUpdateEcosystemCard(idx, "icon", e.target.value)}
-                                className="w-full sm:w-auto sm:ml-auto bg-secondary/70 border border-border text-[11px] rounded px-2 py-1 text-muted-foreground min-w-0"
-                              >
-                                {COMMON_ICONS.map((ic) => (
-                                  <option key={ic} value={ic}>{ic}</option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <Label className="text-[11px] text-muted-foreground uppercase tracking-wider">Title</Label>
-                              <Input
-                                value={card.title}
-                                onChange={(e) => {
-                                  const detected = detectIconFromKeyword(e.target.value, card.icon);
-                                  handleUpdateEcosystemCard(idx, "title", e.target.value, detected);
-                                }}
-                                placeholder={ecoPh.title}
-                                className="bg-secondary/40 h-9 text-xs font-semibold mt-1"
-                              />
-                            </div>
-                            <div>
-                              <Label className="text-[11px] text-muted-foreground uppercase tracking-wider">Description</Label>
-                              <textarea
-                                rows={3}
-                                value={card.description}
-                                onChange={(e) => handleUpdateEcosystemCard(idx, "description", e.target.value)}
-                                placeholder={ecoPh.description}
-                                className="w-full bg-secondary/40 border border-border rounded-md px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary mt-1 resize-y"
-                              />
-                            </div>
-                          </div>
-                        </SortableArrayItem>
-                      );
-                    })}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            </div>
-          )}
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 6: KEY BENEFITS                                          */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-benefits" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-benefits"
-            title="6. Key Benefits"
-            icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-            subtitle="The FOCO advantage, investor safeguards, and institutional benefits."
-            isExpanded={expandedSections["sec-benefits"]}
-            isVisible={sectionVisibility["sec-benefits"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-benefits")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-benefits", v)}
-            actionButton={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleAddBenefitCard(null);
-                  setExpandedSections((p) => ({ ...p, "sec-benefits": true }));
-                }}
-                className="h-8 w-8 p-0 border-border text-muted-foreground hover:border-primary hover:text-primary"
-                title="Add Benefit Card"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            }
-          />
-          {expandedSections["sec-benefits"] && (
-            <div>
-              <div className="space-y-4 mb-6">
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Section Subheading</Label>
-                  <Input
-                    value={pageData.benefitsSubheading}
-                    onChange={(e) => setPageData((p) => ({ ...p, benefitsSubheading: e.target.value }))}
-                    placeholder="e.g. The FOCO Advantage"
-                    className="bg-secondary/40 h-10 text-sm mt-1"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Description</Label>
-                  <textarea
-                    rows={2}
-                    value={pageData.benefitsDescription}
-                    onChange={(e) => setPageData((p) => ({ ...p, benefitsDescription: e.target.value }))}
-                    placeholder="e.g. Franchise Owned, Company Operated. A completely hands-off investment model designed for busy professionals."
-                    className="w-full bg-secondary/40 border border-border rounded-md px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary mt-1 resize-y"
-                  />
-                </div>
-              </div>
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndBenefitCards}>
-                <SortableContext items={pageData.benefitCards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
-                    {pageData.benefitCards.map((card, idx) => {
-                      const benPh = BENEFIT_PLACEHOLDERS[idx] || { title: "e.g. Benefit Title", description: "e.g. Description of investor advantage..." };
-                      return (
-                        <SortableArrayItem
-                          key={card.id}
-                          id={card.id}
-                          onClone={() => handleCloneBenefitCard(idx)}
-                          onRemove={() => handleRemoveBenefitCard(idx)}
-                          canRemove={pageData.benefitCards.length > 1}
-                        >
-                          <div className="p-4 rounded-lg border border-border bg-secondary/20 space-y-3">
-                            <div className="flex flex-wrap items-center gap-2 min-w-0">
-                              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/30">
-                                <span className="material-symbols-outlined text-lg">{card.icon || "volunteer_activism"}</span>
-                              </div>
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-foreground">Benefit #{idx + 1}</span>
-                              <select
-                                value={card.icon}
-                                onChange={(e) => handleUpdateBenefitCard(idx, "icon", e.target.value)}
-                                className="w-full sm:w-auto sm:ml-auto bg-secondary/70 border border-border text-[11px] rounded px-2 py-1 text-muted-foreground min-w-0"
-                              >
-                                {COMMON_ICONS.map((ic) => (
-                                  <option key={ic} value={ic}>{ic}</option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <Label className="text-[11px] text-muted-foreground uppercase tracking-wider">Title</Label>
-                              <Input
-                                value={card.title}
-                                onChange={(e) => {
-                                  const detected = detectIconFromKeyword(e.target.value, card.icon);
-                                  handleUpdateBenefitCard(idx, "title", e.target.value, detected);
-                                }}
-                                placeholder={benPh.title}
-                                className="bg-secondary/40 h-9 text-xs font-semibold mt-1"
-                              />
-                            </div>
-                            <div>
-                              <Label className="text-[11px] text-muted-foreground uppercase tracking-wider">Description</Label>
-                              <textarea
-                                rows={4}
-                                value={card.description}
-                                onChange={(e) => handleUpdateBenefitCard(idx, "description", e.target.value)}
-                                placeholder={benPh.description}
-                                className="w-full bg-secondary/40 border border-border rounded-md px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary mt-1 resize-y"
-                              />
-                            </div>
-                          </div>
-                        </SortableArrayItem>
-                      );
-                    })}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            </div>
-          )}
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION 7: MEDIA & GALLERY                                       */}
-        {/* ---------------------------------------------------------------- */}
-        <section id="sec-gallery" className="rounded-xl border border-border bg-card p-6 shadow-sm scroll-mt-24">
-          <FormSectionHeader
-            id="sec-gallery"
-            title="7. Media & Gallery"
-            icon={<ImageIcon className="h-3.5 w-3.5" />}
-            subtitle="Official franchise brochure and architectural photography."
-            isExpanded={expandedSections["sec-gallery"]}
-            isVisible={sectionVisibility["sec-gallery"] !== false}
-            onToggleExpanded={() => toggleSectionExpanded("sec-gallery")}
-            onToggleVisibility={(v) => toggleSectionVisibility("sec-gallery", v)}
-          />
-          {expandedSections["sec-gallery"] && (
-            <div>
-              <div className="mb-8">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">
-                  Official Franchise Brochure (PDF)
-                </Label>
-                <BrochureUploader
-                  value={brochureUrl}
-                  onChange={(url) => {
-                    setBrochureUrl(url);
-                    if (url) {
-                      toast.success("Brochure attached!");
-                    } else {
-                      toast.success("Brochure removed");
+                    onChange={(e) =>
+                      setPageData((p) => ({
+                        ...p,
+                        mainHeadline: e.target.value,
+                        pageTitle: p.pageTitle || e.target.value,
+                      }))
                     }
-                  }}
-                />
+                    placeholder="e.g. Carlton Wellness & Salons"
+                    className="bg-background/60"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Vertical / Category Badge
+                  </Label>
+                  <Input
+                    value={pageData.verticalLabel || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, verticalLabel: e.target.value }))
+                    }
+                    placeholder="e.g. Salon & Wellness, Hotels & Resorts"
+                    className="bg-background/60"
+                  />
+                </div>
               </div>
 
-              <div className="mb-6">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">
-                  Gallery Images
-                </Label>
-                <label
-                  className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-border rounded-xl bg-secondary/10 hover:bg-secondary/20 cursor-pointer transition-colors"
-                  onDragOver={handleGalleryDragOver}
-                  onDrop={handleGalleryDrop}
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-3">
-                    <Upload className="h-6 w-6" />
+              {/* Row 2: Brand Group (Multi-Vertical Scalability) */}
+              <div className="rounded-xl border border-border/60 bg-background/40 p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">
+                      Brand Group (Optional — for multi-vertical brands)
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Franchises with the same Brand Group Name (e.g. <em>Carlton Wellness Group</em>) display together under one shared Brand Header &amp; Logo on the listing page.
+                    </p>
                   </div>
-                  <p className="text-sm font-semibold text-foreground">
-                    {uploadingGallery ? "Uploading..." : "Click or drag-and-drop to upload gallery images"}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">PNG, JPG, WEBP up to 2MB each. Multiple files supported.</p>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    disabled={uploadingGallery}
-                    onChange={(e) => handleGalleryUpload(e.target.files)}
-                    className="hidden"
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Brand Group Name</Label>
+                    <Input
+                      value={pageData.brandGroup || ""}
+                      onChange={(e) =>
+                        setPageData((p) => ({ ...p, brandGroup: e.target.value }))
+                      }
+                      placeholder="e.g. Carlton Wellness Group (leave blank if standalone)"
+                      className="bg-background/70"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Brand Group Logo URL / Upload</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={pageData.brandGroupLogo || ""}
+                        onChange={(e) =>
+                          setPageData((p) => ({ ...p, brandGroupLogo: e.target.value }))
+                        }
+                        placeholder="https://... or upload PNG/SVG"
+                        className="bg-background/70"
+                      />
+                      <label className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-muted/50 px-3 text-xs font-medium hover:bg-muted">
+                        <Upload className="h-3.5 w-3.5" />
+                        {uploadingLogo ? "..." : "Upload"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => void handleLogoUpload(e.target.files)}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Common Brand Group Intro (shown once above vertical cards)
+                  </Label>
+                  <textarea
+                    value={pageData.brandGroupIntro || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, brandGroupIntro: e.target.value }))
+                    }
+                    rows={2}
+                    placeholder="Short 1–2 sentence brand introduction..."
+                    className="w-full rounded-md border border-input bg-background/70 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   />
+                </div>
+              </div>
+
+              {/* Row 3: Coming Soon & Lock Currency INR Toggles */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label className="flex items-start gap-3 rounded-xl border border-border/60 bg-background/40 p-3.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(pageData.isComingSoon)}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, isComingSoon: e.target.checked }))
+                    }
+                    className="mt-0.5 h-4 w-4 accent-primary rounded cursor-pointer"
+                  />
+                  <div>
+                    <span className="text-xs font-semibold text-foreground block">
+                      Mark Vertical as "Coming Soon"
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Use for upcoming verticals (e.g. Hotels &amp; Resorts) so they appear cleanly separated without opening an empty detail page.
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-3 rounded-xl border border-border/60 bg-background/40 p-3.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={pageData.lockCurrencyInr !== false}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, lockCurrencyInr: e.target.checked }))
+                    }
+                    className="mt-0.5 h-4 w-4 accent-primary rounded cursor-pointer"
+                  />
+                  <div>
+                    <span className="text-xs font-semibold text-foreground block">
+                      Lock Currency to INR (₹)
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Keeps Indian franchise amounts in clean INR (₹75 L / ₹1 Cr) and prevents automatic conversion to AED.
+                    </span>
+                  </div>
                 </label>
               </div>
-              {pageData.galleryImages.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground text-xs border border-border/40 rounded-lg bg-secondary/10">
-                  No gallery images yet.
+
+              {/* Row 4: Core Commercial Fields (No Hardcoding!) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Primary Model</Label>
+                  <Input
+                    value={franchiseModel}
+                    onChange={(e) => setFranchiseModel(e.target.value)}
+                    placeholder="FOCO, FOFO, LICENSING..."
+                    className="bg-background/60"
+                  />
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  {pageData.galleryImages.map((img, idx) => {
-                    const isHero = Boolean(img.isHero || (pageData.heroImage && pageData.heroImage === img.url));
-                    return (
-                      <div
-                        key={img.id || idx}
-                        className={`rounded-lg border bg-secondary/20 overflow-hidden flex flex-col transition-all ${isHero ? "border-primary shadow-sm shadow-primary/20 ring-1 ring-primary" : "border-border"}`}
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Payout Frequency</Label>
+                  <select
+                    value={payoutFrequency}
+                    onChange={(e) =>
+                      setPayoutFrequency(
+                        e.target.value as "MONTHLY" | "QUARTERLY" | "ANNUALLY",
+                      )
+                    }
+                    className="flex h-9 w-full rounded-md border border-input bg-background/60 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  >
+                    <option value="MONTHLY">Monthly Payouts</option>
+                    <option value="QUARTERLY">Quarterly Payouts</option>
+                    <option value="ANNUALLY">Annual Payouts</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Starting Investment (₹ INR Numeric)
+                  </Label>
+                  <Input
+                    type="number"
+                    value={startingInvestmentInr}
+                    onChange={(e) => setStartingInvestmentInr(e.target.value)}
+                    placeholder="7500000 (= ₹75 Lakhs)"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Annual Return (%)</Label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={annualRoiPercent}
+                    onChange={(e) => setAnnualRoiPercent(e.target.value)}
+                    placeholder="24"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">ROI Period (Months)</Label>
+                  <Input
+                    type="number"
+                    value={roiMonths}
+                    onChange={(e) => setRoiMonths(e.target.value)}
+                    placeholder="25"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Agreement Tenure (Years)</Label>
+                  <Input
+                    type="number"
+                    value={agreementYears}
+                    onChange={(e) => setAgreementYears(e.target.value)}
+                    placeholder="5"
+                    className="bg-background/60"
+                  />
+                </div>
+              </div>
+
+              {/* Row 5: Listing Card Display Copy */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Card Locations Text
+                  </Label>
+                  <Input
+                    value={pageData.cardLocations || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, cardLocations: e.target.value }))
+                    }
+                    placeholder="e.g. Tamil Nadu, Telangana, with options for rest of India"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Primary City</Label>
+                    <Input
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Chennai"
+                      className="bg-background/60"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Country</Label>
+                    <Input
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      placeholder="India"
+                      className="bg-background/60"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Card Investment Display</Label>
+                  <Input
+                    value={pageData.cardInvestmentLabel || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, cardInvestmentLabel: e.target.value }))
+                    }
+                    placeholder="e.g. ₹75.00 L+ or ₹75 L – ₹3 Cr"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Card ROI Line (Above CTA)</Label>
+                  <Input
+                    value={pageData.cardRoiLabel || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, cardRoiLabel: e.target.value }))
+                    }
+                    placeholder="e.g. ROI: 25 Months"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">SEO Browser Title</Label>
+                  <Input
+                    value={pageData.pageTitle}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, pageTitle: e.target.value }))
+                    }
+                    placeholder="e.g. Carlton Wellness & Salons Franchise"
+                    className="bg-background/60"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Card Returns Summary Statement
+                </Label>
+                <Input
+                  value={pageData.cardReturnSummary || ""}
+                  onChange={(e) =>
+                    setPageData((p) => ({ ...p, cardReturnSummary: e.target.value }))
+                  }
+                  placeholder="e.g. 24% minimum payout protection annually or 20% on Gross Operating Revenue — whichever is higher"
+                  className="bg-background/60"
+                />
+              </div>
+
+              {/* Card Feature Bullets */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">
+                    Card Highlight Bullets (3–4 short points)
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() =>
+                      setPageData((p) => ({
+                        ...p,
+                        cardBullets: [...(p.cardBullets || []), ""],
+                      }))
+                    }
+                  >
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add Bullet
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  {cardBullets.map((bullet, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <Input
+                        value={bullet}
+                        onChange={(e) => {
+                          const next = [...cardBullets];
+                          next[idx] = e.target.value;
+                          setPageData((p) => ({ ...p, cardBullets: next }));
+                        }}
+                        placeholder="e.g. Monthly Payouts / End-to-End Management of the Unit"
+                        className="h-8 text-xs bg-background/60"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPageData((p) => ({
+                            ...p,
+                            cardBullets: cardBullets.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="p-1.5 text-muted-foreground hover:text-destructive"
                       >
-                        <div className="relative aspect-video bg-black/40 overflow-hidden">
-                          <img src={img.url} alt={img.caption} className="w-full h-full object-cover" />
-                          {isHero && (
-                            <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-primary/95 text-primary-foreground text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-md">
-                              <Star className="h-3 w-3 fill-current" />
-                              <span>Hero Image</span>
-                            </div>
-                          )}
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  {cardBullets.length === 0 && (
+                    <p className="text-[11px] text-muted-foreground">
+                      Optional — if empty, defaults to Model, Payout Frequency, and End-to-End Unit Management.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Optional Brochure Upload */}
+              <div className="pt-2 border-t border-border/50">
+                <BrochureUploader
+                  value={brochureUrl}
+                  onChange={setBrochureUrl}
+                />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 2: HERO SUBHEADLINE & ATTRACTION HOOKS                   */}
+        {/* ================================================================ */}
+        <section
+          id="sec-hero"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-hero"
+            title="2. Detail Hero & Top Attraction Hooks"
+            icon={<Sparkles className="h-3.5 w-3.5" />}
+            subtitle="Auto-fading top slideshow (from Gallery), crisp intro line, and 3–4 attraction hook pills."
+            isExpanded={expandedSections["sec-hero"]}
+            isVisible={sectionVisibility["sec-hero"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-hero")}
+            onToggleVisibility={(v) => toggleVisibility("sec-hero", v)}
+          />
+
+          {expandedSections["sec-hero"] && (
+            <div className="space-y-5">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Detail Hero Subheadline (1–2 concise lines)
+                </Label>
+                <textarea
+                  value={pageData.subheading}
+                  onChange={(e) =>
+                    setPageData((p) => ({ ...p, subheading: e.target.value }))
+                  }
+                  rows={2}
+                  placeholder="e.g. Franchise Owned, Company Operated — invest and relax while our specialists manage your centre end-to-end."
+                  className="w-full rounded-md border border-input bg-background/60 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label className="text-xs font-semibold">
+                    Attraction Hook Tiles (shown prominently under slideshow &amp; on Hub card)
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() =>
+                      setPageData((p) => ({
+                        ...p,
+                        attractionHooks: [
+                          ...(p.attractionHooks || []),
+                          { id: `hook-${Date.now()}`, title: "", highlight: "" },
+                        ],
+                      }))
+                    }
+                  >
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add Hook
+                  </Button>
+                </div>
+
+                {/* Quick preset chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_HOOK_PRESETS.map((preset) => (
+                    <button
+                      key={preset.title}
+                      type="button"
+                      onClick={() =>
+                        setPageData((p) => ({
+                          ...p,
+                          attractionHooks: [
+                            ...(p.attractionHooks || []),
+                            {
+                              id: `hook-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                              title: preset.title,
+                              highlight: preset.highlight,
+                            },
+                          ],
+                        }))
+                      }
+                      className="rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-[11px] text-primary hover:bg-primary/15 transition-colors"
+                    >
+                      + {preset.title}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {attractionHooks.map((hook: AttractionHook, idx: number) => (
+                    <div
+                      key={hook.id || idx}
+                      className="flex items-start gap-2 rounded-xl border border-border/60 bg-background/50 p-3"
+                    >
+                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <Input
+                          value={hook.highlight || ""}
+                          onChange={(e) => {
+                            const next = attractionHooks.map((h, i) =>
+                              i === idx ? { ...h, highlight: e.target.value } : h,
+                            );
+                            setPageData((p) => ({ ...p, attractionHooks: next }));
+                          }}
+                          placeholder="Badge (e.g. 24% p.a.)"
+                          className="h-8 text-xs font-semibold"
+                        />
+                        <Input
+                          value={hook.title}
+                          onChange={(e) => {
+                            const next = attractionHooks.map((h, i) =>
+                              i === idx ? { ...h, title: e.target.value } : h,
+                            );
+                            setPageData((p) => ({ ...p, attractionHooks: next }));
+                          }}
+                          placeholder="Hook Title (e.g. Guaranteed Payouts)"
+                          className="h-8 text-xs"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPageData((p) => ({
+                            ...p,
+                            attractionHooks: attractionHooks.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="p-1.5 text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 3: OPERATING MODELS (FOCO | FOFO — FACTUAL ONLY)         */}
+        {/* ================================================================ */}
+        <section
+          id="sec-operating-models"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-operating-models"
+            title="3. Operating Models (e.g. FOCO | FOFO)"
+            icon={<Layers className="h-3.5 w-3.5" />}
+            subtitle="Side-by-side factual model cards (0, 1, or 2+ cards) — strictly factual overview."
+            isExpanded={expandedSections["sec-operating-models"]}
+            isVisible={sectionVisibility["sec-operating-models"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-operating-models")}
+            onToggleVisibility={(v) => toggleVisibility("sec-operating-models", v)}
+          />
+
+          {expandedSections["sec-operating-models"] && (
+            <div className="space-y-5">
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 text-xs text-amber-200/90">
+                <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  Keep Operating Model cards strictly factual (e.g. <strong>Years 1–5 FOCO</strong> &amp;{" "}
+                  <strong>Post Year 5 Optional FOFO</strong>). Do not include Pros &amp; Cons tables or internal strategy recommendations.
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Section Heading</Label>
+                  <Input
+                    value={opModels.heading || ""}
+                    onChange={(e) =>
+                      updateOpModels({ ...opModels, heading: e.target.value })
+                    }
+                    placeholder="e.g. Operating Model"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Subheading</Label>
+                  <Input
+                    value={opModels.subheading || ""}
+                    onChange={(e) =>
+                      updateOpModels({ ...opModels, subheading: e.target.value })
+                    }
+                    placeholder="e.g. Start as a protected owner and transition into full entrepreneurship."
+                    className="bg-background/60"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {opModels.cards.length} model card(s) configured
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs border-primary/40 text-primary hover:bg-primary/10"
+                    onClick={() =>
+                      updateOpModels({
+                        ...opModels,
+                        cards: MODEL_STARTER_CARDS.map((c) => ({
+                          ...c,
+                          id: `${c.id}-${Date.now()}`,
+                          points: [...c.points],
+                        })),
+                      })
+                    }
+                  >
+                    <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                    Load FOCO / FOFO Starter
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() =>
+                      updateOpModels({
+                        ...opModels,
+                        cards: [
+                          ...opModels.cards,
+                          {
+                            id: `model-${Date.now()}`,
+                            badge: "",
+                            title: "",
+                            subtitle: "",
+                            points: [""],
+                          },
+                        ],
+                      })
+                    }
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" />
+                    Add Model Card
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {opModels.cards.map((card, cardIdx) => (
+                  <div
+                    key={card.id || cardIdx}
+                    className="rounded-xl border border-border/70 bg-background/50 p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                        Model Card #{cardIdx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateOpModels({
+                            ...opModels,
+                            cards: opModels.cards.filter((_, i) => i !== cardIdx),
+                          })
+                        }
+                        className="p-1 text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <Input
+                        value={card.badge || ""}
+                        onChange={(e) => {
+                          const next = opModels.cards.map((c, i) =>
+                            i === cardIdx ? { ...c, badge: e.target.value } : c,
+                          );
+                          updateOpModels({ ...opModels, cards: next });
+                        }}
+                        placeholder="Badge (e.g. Years 1–5)"
+                        className="h-8 text-xs"
+                      />
+                      <Input
+                        value={card.title}
+                        onChange={(e) => {
+                          const next = opModels.cards.map((c, i) =>
+                            i === cardIdx ? { ...c, title: e.target.value } : c,
+                          );
+                          updateOpModels({ ...opModels, cards: next });
+                        }}
+                        placeholder="Title (e.g. FOCO Model)"
+                        className="h-8 text-xs font-semibold"
+                      />
+                    </div>
+                    <Input
+                      value={card.subtitle || ""}
+                      onChange={(e) => {
+                        const next = opModels.cards.map((c, i) =>
+                          i === cardIdx ? { ...c, subtitle: e.target.value } : c,
+                        );
+                        updateOpModels({ ...opModels, cards: next });
+                      }}
+                      placeholder="Subtitle (e.g. Franchise Owned, Company Operated)"
+                      className="h-8 text-xs"
+                    />
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-muted-foreground">
+                          Key Bullet Points
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = opModels.cards.map((c, i) =>
+                              i === cardIdx ? { ...c, points: [...c.points, ""] } : c,
+                            );
+                            updateOpModels({ ...opModels, cards: next });
+                          }}
+                          className="text-[11px] font-semibold text-primary hover:underline"
+                        >
+                          + Add Bullet
+                        </button>
+                      </div>
+                      {card.points.map((pt, ptIdx) => (
+                        <div key={ptIdx} className="flex items-center gap-1.5">
+                          <Input
+                            value={pt}
+                            onChange={(e) => {
+                              const next = opModels.cards.map((c, i) => {
+                                if (i !== cardIdx) return c;
+                                const pts = [...c.points];
+                                pts[ptIdx] = e.target.value;
+                                return { ...c, points: pts };
+                              });
+                              updateOpModels({ ...opModels, cards: next });
+                            }}
+                            placeholder="Concise factual bullet..."
+                            className="h-8 text-xs"
+                          />
                           <button
                             type="button"
-                            onClick={() =>
-                              setPageData((p) => {
-                                const remaining = p.galleryImages.filter((_, i) => i !== idx);
-                                const nextHero = isHero ? (remaining[0]?.url || "") : p.heroImage;
-                                return {
-                                  ...p,
-                                  heroImage: nextHero,
-                                  galleryImages: remaining.map((g, gi) => ({ ...g, isHero: isHero && gi === 0 })),
-                                };
-                              })
-                            }
-                            className="absolute top-2 right-2 p-1.5 rounded-full bg-black/70 text-red-400 hover:bg-red-500 hover:text-white transition-colors"
-                            title="Delete image"
+                            onClick={() => {
+                              const next = opModels.cards.map((c, i) =>
+                                i === cardIdx
+                                  ? { ...c, points: c.points.filter((_, j) => j !== ptIdx) }
+                                  : c,
+                              );
+                              updateOpModels({ ...opModels, cards: next });
+                            }}
+                            className="p-1 text-muted-foreground hover:text-destructive"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <div className="p-3 space-y-2.5">
-                          <Input
-                            value={img.caption}
-                            onChange={(e) => {
-                              const updated = [...pageData.galleryImages];
-                              updated[idx] = { ...updated[idx], caption: e.target.value };
-                              setPageData((p) => ({ ...p, galleryImages: updated }));
-                            }}
-                            placeholder="Image caption"
-                            className="bg-secondary/50 h-8 text-xs"
-                          />
-                          <div className="flex items-center justify-between pt-1">
-                            {isHero ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-md border border-primary/30">
-                                <Star className="h-3 w-3 fill-primary text-primary" />
-                                <span>Primary Hero</span>
-                              </span>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => handleToggleHeroImage(idx)}
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/80 px-2.5 py-1 rounded-md border border-border transition-colors cursor-pointer"
-                              >
-                                <Star className="h-3 w-3" />
-                                <span>Set as Hero</span>
-                              </button>
-                            )}
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 4: INVESTMENT STRUCTURE TABLE                            */}
+        {/* ================================================================ */}
+        <section
+          id="sec-investment-module"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-investment-module"
+            title="4. Investment Structure Table (Investment Module)"
+            icon={<TableIcon className="h-3.5 w-3.5" />}
+            subtitle="Full visible table with custom columns/rows, footnote, commercial terms strip, and optional estimator."
+            isExpanded={expandedSections["sec-investment-module"]}
+            isVisible={sectionVisibility["sec-investment-module"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-investment-module")}
+            onToggleVisibility={(v) => toggleVisibility("sec-investment-module", v)}
+          />
+
+          {expandedSections["sec-investment-module"] && (
+            <FranchiseTableBuilder
+              value={invModule}
+              onChange={(next) =>
+                setPageData((prev) => ({ ...prev, investmentModule: next }))
+              }
+            />
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 5: ABOUT & PRODUCTS / SERVICES                           */}
+        {/* ================================================================ */}
+        <section
+          id="sec-about-ps"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-about-ps"
+            title="5. About & Products / Services (Left Column)"
+            icon={<BookOpen className="h-3.5 w-3.5" />}
+            subtitle="Concise scannable bullets & categorized services/products (no heavy paragraphs)."
+            isExpanded={expandedSections["sec-about-ps"]}
+            isVisible={sectionVisibility["sec-about-ps"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-about-ps")}
+            onToggleVisibility={(v) => toggleVisibility("sec-about-ps", v)}
+          />
+
+          {expandedSections["sec-about-ps"] && (
+            <div className="space-y-6">
+              {/* About Block */}
+              <div className="rounded-xl border border-border/60 bg-background/40 p-4 space-y-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                  About Brand
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">About Heading</Label>
+                    <Input
+                      value={aboutSec.heading}
+                      onChange={(e) =>
+                        updateAbout({ ...aboutSec, heading: e.target.value })
+                      }
+                      placeholder="e.g. About Carlton Wellness & Salons"
+                      className="bg-background/70"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">
+                      Legal Entity Name (Optional)
+                    </Label>
+                    <Input
+                      value={aboutSec.legalEntity || ""}
+                      onChange={(e) =>
+                        updateAbout({ ...aboutSec, legalEntity: e.target.value })
+                      }
+                      placeholder="e.g. Carlton Wellness Centres and Wellness Salons"
+                      className="bg-background/70"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Short Brand Summary (1–2 lines)
+                  </Label>
+                  <textarea
+                    value={aboutSec.intro || ""}
+                    onChange={(e) =>
+                      updateAbout({ ...aboutSec, intro: e.target.value })
+                    }
+                    rows={2}
+                    placeholder="Concise overview of heritage, mission, and credibility..."
+                    className="w-full rounded-md border border-input bg-background/70 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold">About Bullet Points</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() =>
+                        updateAbout({
+                          ...aboutSec,
+                          bullets: [...aboutSec.bullets, ""],
+                        })
+                      }
+                    >
+                      <Plus className="h-3 w-3 mr-1" />
+                      Add Bullet
+                    </Button>
+                  </div>
+                  {aboutSec.bullets.map((b, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <Input
+                        value={b}
+                        onChange={(e) => {
+                          const next = [...aboutSec.bullets];
+                          next[idx] = e.target.value;
+                          updateAbout({ ...aboutSec, bullets: next });
+                        }}
+                        placeholder="e.g. Established in the United Kingdom in 1992..."
+                        className="h-8 text-xs bg-background/70"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateAbout({
+                            ...aboutSec,
+                            bullets: aboutSec.bullets.filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="p-1.5 text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Products & Services Block */}
+              <div className="rounded-xl border border-border/60 bg-background/40 p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                      Products &amp; Services
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Group services cleanly (e.g. Wellness Services, Salon Services, Products Used). Enter comma-separated items per group.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() =>
+                      updatePs({
+                        ...psSec,
+                        groups: [
+                          ...psSec.groups,
+                          { id: `ps-${Date.now()}`, title: "", items: [] },
+                        ],
+                      })
+                    }
+                  >
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add Category Group
+                  </Button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Products &amp; Services Heading</Label>
+                  <Input
+                    value={psSec.heading}
+                    onChange={(e) =>
+                      updatePs({ ...psSec, heading: e.target.value })
+                    }
+                    placeholder="Products & Services"
+                    className="bg-background/70 max-w-md"
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  {psSec.groups.map((grp: ProductServiceGroup, idx: number) => (
+                    <div
+                      key={grp.id || idx}
+                      className="rounded-lg border border-border/60 bg-background/70 p-3 space-y-2.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Input
+                          value={grp.title}
+                          onChange={(e) => {
+                            const next = psSec.groups.map((g, i) =>
+                              i === idx ? { ...g, title: e.target.value } : g,
+                            );
+                            updatePs({ ...psSec, groups: next });
+                          }}
+                          placeholder="Group Title (e.g. Wellness Services / Salon Services / Products Used)"
+                          className="h-8 text-xs font-semibold"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updatePs({
+                              ...psSec,
+                              groups: psSec.groups.filter((_, i) => i !== idx),
+                            })
+                          }
+                          className="p-1.5 text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <textarea
+                        value={grp.items.join(", ")}
+                        onChange={(e) => {
+                          const items = e.target.value
+                            .split(",")
+                            .map((s) => s.trimStart());
+                          const next = psSec.groups.map((g, i) =>
+                            i === idx ? { ...g, items } : g,
+                          );
+                          updatePs({ ...psSec, groups: next });
+                        }}
+                        rows={2}
+                        placeholder="Comma-separated items (e.g. Massage, Body Scrubs, Hammam, Steam, Sauna, Jacuzzi)"
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 6: CONTACT & ZERO-OTP LEAD FORM                          */}
+        {/* ================================================================ */}
+        <section
+          id="sec-contact"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-contact"
+            title="6. Contact & Direct Lead Capture (No OTP)"
+            icon={<PhoneCall className="h-3.5 w-3.5" />}
+            subtitle="Right-hand Contact box on the detail page — 3-field direct lead form + Office WhatsApp + Email."
+            isExpanded={expandedSections["sec-contact"]}
+            isVisible={sectionVisibility["sec-contact"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-contact")}
+            onToggleVisibility={(v) => toggleVisibility("sec-contact", v)}
+          />
+
+          {expandedSections["sec-contact"] && (
+            <div className="space-y-4">
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-3.5 py-2.5 text-xs text-emerald-300/90">
+                Direct Lead Flow active: visitors submit <strong>Name, Email &amp; Mobile Number</strong> with{" "}
+                <strong>zero OTP verification</strong>. Leads save straight into Admin Inquiries.
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Official Contact Email</Label>
+                  <Input
+                    type="email"
+                    value={pageData.contactEmail || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, contactEmail: e.target.value }))
+                    }
+                    placeholder="info@vilaasaestates.com"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Office WhatsApp Number (Not Personal)
+                  </Label>
+                  <Input
+                    value={pageData.contactWhatsapp || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, contactWhatsapp: e.target.value }))
+                    }
+                    placeholder="e.g. +91 7550311123"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Display Call Number (Optional)
+                  </Label>
+                  <Input
+                    value={pageData.contactPhone || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, contactPhone: e.target.value }))
+                    }
+                    placeholder="Leave blank to use Office WhatsApp number"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Primary CTA Button Text</Label>
+                  <Input
+                    value={pageData.contactCtaLabel || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, contactCtaLabel: e.target.value }))
+                    }
+                    placeholder="To Know More Details"
+                    className="bg-background/60"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 7: SLIDESHOW & PHOTO GALLERY (10MB LIMIT)                */}
+        {/* ================================================================ */}
+        <section
+          id="sec-gallery"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-gallery"
+            title="7. Top Slideshow & Photo Gallery (Up to 10MB)"
+            icon={<ImageIcon className="h-3.5 w-3.5" />}
+            subtitle={`Check "Slideshow" on 2–3 photos for the auto-fading hero carousel (${slideshowCount} selected). All images display in the lower Gallery.`}
+            isExpanded={expandedSections["sec-gallery"]}
+            isVisible={sectionVisibility["sec-gallery"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-gallery")}
+            onToggleVisibility={(v) => toggleVisibility("sec-gallery", v)}
+          />
+
+          {expandedSections["sec-gallery"] && (
+            <div className="space-y-4">
+              {/* Upload dropzone + URL paste */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  void handleGalleryUpload(e.dataTransfer.files);
+                }}
+                className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border/80 bg-background/40 p-6 text-center hover:border-primary/60 transition-colors"
+              >
+                <Upload className="h-6 w-6 text-primary" />
+                <p className="text-xs font-medium text-foreground">
+                  Drag &amp; drop franchise photos here, or click to upload (JPG / PNG / WebP, max <strong>10MB</strong> each)
+                </p>
+                <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+                  {uploadingGallery ? "Uploading..." : "Select Photos"}
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingGallery}
+                    onChange={(e) => void handleGalleryUpload(e.target.files)}
+                  />
+                </label>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Input
+                  value={pasteImageUrl}
+                  onChange={(e) => setPasteImageUrl(e.target.value)}
+                  placeholder="Or paste an image URL (https://...) and click Add"
+                  className="h-9 text-xs bg-background/60"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddImageUrl}
+                  className="h-9 text-xs shrink-0"
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Add URL
+                </Button>
+              </div>
+
+              {/* Image Grid */}
+              {pageData.galleryImages.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {pageData.galleryImages.map((img, idx) => (
+                    <div
+                      key={img.id || idx}
+                      className="rounded-xl border border-border/70 bg-background/60 overflow-hidden flex flex-col"
+                    >
+                      <div className="relative aspect-[16/10] bg-black/40 overflow-hidden">
+                        <img
+                          src={img.url}
+                          alt={img.caption || `Gallery ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
+                          {img.isHero && (
+                            <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-black shadow">
+                              Hero Cover
+                            </span>
+                          )}
+                          {img.inSlideshow && (
+                            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-black shadow">
+                              Slideshow
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
+                        <Input
+                          value={img.caption}
+                          onChange={(e) => {
+                            const next = pageData.galleryImages.map((g, i) =>
+                              i === idx ? { ...g, caption: e.target.value } : g,
+                            );
+                            setPageData((p) => ({ ...p, galleryImages: next }));
+                          }}
+                          placeholder="Photo caption..."
+                          className="h-7 text-[11px]"
+                        />
+
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-border/50">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = pageData.galleryImages.map((g, i) => ({
+                                  ...g,
+                                  isHero: i === idx,
+                                }));
+                                setPageData((p) => ({
+                                  ...p,
+                                  heroImage: img.url,
+                                  galleryImages: updated,
+                                }));
+                              }}
+                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                img.isHero
+                                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                                  : "bg-muted/50 text-muted-foreground hover:text-foreground"
+                              }`}
+                            >
+                              <Star className="h-3 w-3" />
+                              Cover
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = pageData.galleryImages.map((g, i) =>
+                                  i === idx ? { ...g, inSlideshow: !g.inSlideshow } : g,
+                                );
+                                setPageData((p) => ({ ...p, galleryImages: updated }));
+                              }}
+                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                img.inSlideshow
+                                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                                  : "bg-muted/50 text-muted-foreground hover:text-foreground"
+                              }`}
+                            >
+                              <PlayCircle className="h-3 w-3" />
+                              Slideshow
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-0.5">
+                            <button
+                              type="button"
+                              onClick={() => moveGalleryItem(idx, -1)}
+                              disabled={idx === 0}
+                              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                              title="Move earlier"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveGalleryItem(idx, 1)}
+                              disabled={idx === pageData.galleryImages.length - 1}
+                              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                              title="Move later"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const remaining = pageData.galleryImages.filter(
+                                  (_, i) => i !== idx,
+                                );
+                                setPageData((p) => ({
+                                  ...p,
+                                  heroImage:
+                                    p.heroImage === img.url
+                                      ? remaining[0]?.url || ""
+                                      : p.heroImage,
+                                  galleryImages: remaining,
+                                }));
+                              }}
+                              className="p-1 text-muted-foreground hover:text-destructive"
+                              title="Remove image"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                         </div>
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
           )}
         </section>
 
-      {/* ── Sticky Bottom Actions ── */}
-      <div className="sticky bottom-0 z-30 w-full border-t border-border bg-card/95 backdrop-blur-md shadow-2xl py-3.5 px-4 sm:px-6 mt-8 rounded-t-xl">
-        <div className="flex flex-col-reverse sm:flex-row w-full items-center justify-between gap-3">
+        {/* ================================================================ */}
+        {/* SECTION 8: FAQs MANAGER (3 UPFRONT + "MORE" TOGGLE)              */}
+        {/* ================================================================ */}
+        <section
+          id="sec-faqs"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-faqs"
+            title="8. Frequently Asked Questions (3 Upfront + More)"
+            icon={<HelpCircle className="h-3.5 w-3.5" />}
+            subtitle="Supports 28+ FAQs with 1-click Bulk Paste from Word / SMERGERS."
+            isExpanded={expandedSections["sec-faqs"]}
+            isVisible={sectionVisibility["sec-faqs"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-faqs")}
+            onToggleVisibility={(v) => toggleVisibility("sec-faqs", v)}
+          />
+
+          {expandedSections["sec-faqs"] && (
+            <FranchiseFaqManager
+              faqs={faqs}
+              onChange={(next) => setPageData((p) => ({ ...p, faqs: next }))}
+            />
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 9 (OPTIONAL): GOVERNANCE & SUPPORT CARDS                 */}
+        {/* ================================================================ */}
+        <section
+          id="sec-governance"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-governance"
+            title="9. Optional Handholding & Governance Cards"
+            icon={<ShieldCheck className="h-3.5 w-3.5" />}
+            subtitle="Off by default for Salon & Wellness. Turn Public for Hotels & Resorts or future verticals needing SOP/Support cards."
+            isExpanded={expandedSections["sec-governance"]}
+            isVisible={sectionVisibility["sec-governance"] === true}
+            onToggleExpanded={() => toggleExpanded("sec-governance")}
+            onToggleVisibility={(v) => toggleVisibility("sec-governance", v)}
+          />
+
+          {expandedSections["sec-governance"] && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Section Heading</Label>
+                  <Input
+                    value={pageData.ecosystemHeading}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, ecosystemHeading: e.target.value }))
+                    }
+                    placeholder="e.g. Handholding & Governance"
+                    className="bg-background/60"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Eyebrow Label</Label>
+                  <Input
+                    value={pageData.ecosystemSubheading}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, ecosystemSubheading: e.target.value }))
+                    }
+                    placeholder="e.g. Operational Excellence"
+                    className="bg-background/60"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 text-xs"
+                  onClick={() => {
+                    const card: SupportCard = {
+                      id: `eco-${Date.now()}`,
+                      title: "",
+                      description: "",
+                      icon: "verified",
+                    };
+                    setPageData((p) => ({
+                      ...p,
+                      ecosystemCards: [...p.ecosystemCards, card],
+                    }));
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Add Governance Card
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {pageData.ecosystemCards.map((card, idx) => (
+                  <div
+                    key={card.id || idx}
+                    className="rounded-xl border border-border/60 bg-background/50 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={card.icon || "verified"}
+                        onChange={(e) => {
+                          const next = pageData.ecosystemCards.map((c, i) =>
+                            i === idx ? { ...c, icon: e.target.value } : c,
+                          );
+                          setPageData((p) => ({ ...p, ecosystemCards: next }));
+                        }}
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        {COMMON_ICONS.map((ic) => (
+                          <option key={ic} value={ic}>
+                            {ic}
+                          </option>
+                        ))}
+                      </select>
+                      <Input
+                        value={card.title}
+                        onChange={(e) => {
+                          const title = e.target.value;
+                          const detected = detectIconFromKeyword(title, card.icon);
+                          const next = pageData.ecosystemCards.map((c, i) =>
+                            i === idx ? { ...c, title, icon: detected } : c,
+                          );
+                          setPageData((p) => ({ ...p, ecosystemCards: next }));
+                        }}
+                        placeholder="e.g. SOP-Led Operations / CCTV & ERP Access"
+                        className="h-8 text-xs font-semibold flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPageData((p) => ({
+                            ...p,
+                            ecosystemCards: p.ecosystemCards.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="p-1 text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <textarea
+                      value={card.description}
+                      onChange={(e) => {
+                        const next = pageData.ecosystemCards.map((c, i) =>
+                          i === idx ? { ...c, description: e.target.value } : c,
+                        );
+                        setPageData((p) => ({ ...p, ecosystemCards: next }));
+                      }}
+                      rows={2}
+                      placeholder="Short 1-line explanation..."
+                      className="w-full rounded-md border border-input bg-background/80 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Sticky Bottom Save Footer */}
+        <div className="flex items-center justify-end gap-3 pt-2">
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            onClick={() => handleCancel()}
-            className="text-xs h-9 w-full sm:w-auto border-border text-muted-foreground hover:text-foreground hover:bg-secondary"
+            onClick={() =>
+              handleBackNavigation(
+                isEditMode ? `/admin/franchises/${id}` : "/admin/franchises",
+              )
+            }
           >
             Cancel
           </Button>
-
           <Button
-            type="button"
-            onClick={() => handleSubmit()}
+            type="submit"
             disabled={saving}
-            size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 text-xs font-semibold h-9 px-6 shadow-sm shadow-primary/20 w-full sm:w-auto"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 min-w-[160px]"
           >
-            {saving ? (
-              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-            ) : (
-              <Save className="h-3.5 w-3.5" />
-            )}
-            <span>{isEditMode ? "Save Changes" : "Create Franchise"}</span>
+            <Save className="h-4 w-4 mr-2" />
+            {saving ? "Saving..." : isEditMode ? "Save Franchise CMS" : "Publish Franchise"}
           </Button>
         </div>
-      </div>
-      </div>
+      </form>
 
       <UnsavedChangesDialog
-        isOpen={blocker.state === "blocked" || showDiscardModal}
-        onClose={handleCloseDialog}
-        onConfirmDiscard={handleConfirmDiscard}
-        title="Discard Unsaved Changes?"
-        description="You have modified franchise data on this form. If you leave now or cancel, your changes will be discarded."
-        confirmLabel="Discard & Exit"
-        cancelLabel="Keep Editing"
+        open={showDiscardModal}
+        onStay={handleStay}
+        onDiscard={handleConfirmDiscard}
       />
     </div>
   );
 };
-
-export default AdminFranchiseForm;
