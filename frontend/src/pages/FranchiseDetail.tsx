@@ -901,144 +901,154 @@ const FranchiseDetail = () => {
         )}
 
         {/* ================================================================== */}
-        {/* 4. 2-COLUMN SPLIT: ABOUT & PRODUCTS/SERVICES | CONTACT CARD        */}
+        {/* 4. BALANCED LAYOUT: ABOUT + CONTACT (ROW 1) & OFFERINGS (ROW 2)    */}
         {/* ================================================================== */}
         {(showAboutPs || showContact) && (
-          <section
-            id="about-and-contact"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-          >
-            {/* Left Column: About + Products & Services */}
-            {showAboutPs && (
-              <div
-                className={`${
-                  showContact ? "lg:col-span-7" : "lg:col-span-12"
-                } space-y-10`}
-              >
-                {/* About Block */}
-                {hasAboutContent && (
-                  <div className="rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-5">
-                    <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
-                        Brand Overview
-                      </span>
-                      <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
-                        {aboutSec?.heading || `About ${title}`}
-                      </h2>
-                      {aboutSec?.legalEntity && (
-                        <p className="text-xs font-medium text-primary">
-                          Legal Entity: {aboutSec.legalEntity}
-                        </p>
-                      )}
-                    </div>
-
-                    {aboutSec?.intro && (
-                      <p className="text-sm leading-relaxed text-foreground/85">
-                        {aboutSec.intro}
-                      </p>
-                    )}
-
-                    {aboutSec?.missionQuote && (
-                      <blockquote className="border-l-2 border-[#12D363] pl-4 py-1 font-serif italic text-base sm:text-lg leading-relaxed text-[#12D363]">
-                        {aboutSec.missionQuote}
-                      </blockquote>
-                    )}
-
-                    {aboutSec?.bullets && aboutSec.bullets.length > 0 ? (
-                      <ul className="space-y-2.5 text-sm text-foreground/85">
-                        {aboutSec.bullets.map((b, idx) => (
-                          <li key={idx} className="flex items-start gap-2.5">
-                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      !aboutSec?.intro &&
-                      franchise.description.length > 0 && (
-                        <div className="space-y-3 text-sm leading-relaxed text-foreground/85">
-                          {franchise.description.map((para, idx) => (
-                            <p key={idx}>{para}</p>
-                          ))}
+          <section id="about-and-contact" className="space-y-8">
+            {/* Row 1: About (Left) + Direct Contact Card (Right) — balanced heights */}
+            {(hasAboutContent || showContact) && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                {showAboutPs && hasAboutContent && (
+                  <div
+                    className={
+                      showContact ? "lg:col-span-7 flex" : "lg:col-span-12 flex"
+                    }
+                  >
+                    <div className="w-full rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-5 flex flex-col justify-between">
+                      <div className="space-y-5">
+                        <div className="space-y-1.5">
+                          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                            Brand Overview
+                          </span>
+                          <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
+                            {aboutSec?.heading || `About ${title}`}
+                          </h2>
+                          {aboutSec?.legalEntity && (
+                            <p className="text-xs font-medium text-primary">
+                              Legal Entity: {aboutSec.legalEntity}
+                            </p>
+                          )}
                         </div>
-                      )
-                    )}
+
+                        {aboutSec?.intro && (
+                          <p className="text-sm leading-relaxed text-foreground/85">
+                            {aboutSec.intro}
+                          </p>
+                        )}
+
+                        {aboutSec?.missionQuote && (
+                          <blockquote className="border-l-2 border-[#12D363] pl-4 py-1 font-serif italic text-base sm:text-lg leading-relaxed text-[#12D363]">
+                            {aboutSec.missionQuote}
+                          </blockquote>
+                        )}
+
+                        {aboutSec?.bullets && aboutSec.bullets.length > 0 ? (
+                          <ul className="space-y-2.5 text-sm text-foreground/85">
+                            {aboutSec.bullets.map((b, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5">
+                                <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                                <span className="leading-relaxed">{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          !aboutSec?.intro &&
+                          franchise.description.length > 0 && (
+                            <div className="space-y-3 text-sm leading-relaxed text-foreground/85">
+                              {franchise.description.map((para, idx) => (
+                                <p key={idx}>{para}</p>
+                              ))}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </div>
                   </div>
                 )}
 
-                {/* Products & Services Block */}
-                {hasPsContent && psSec && (
-                  <div className="rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-6">
-                    <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
-                        Offerings
-                      </span>
-                      <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
-                        {psSec.heading || "Products & Services"}
-                      </h2>
-                    </div>
-
-                    {psSec.groups.length > 0 && (
-                      <div className="space-y-5">
-                        {psSec.groups.map((grp, idx) => (
-                          <div key={grp.id || idx} className="space-y-2.5">
-                            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
-                              {grp.title}
-                            </h3>
-                            <div className="flex flex-wrap gap-2">
-                              {grp.items.map((item, iIdx) => (
-                                <span
-                                  key={iIdx}
-                                  className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 text-xs text-foreground/90"
-                                >
-                                  {item}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {hasProductsStrip && (
-                      <div className="rounded-xl border border-[#DFAC2A]/45 bg-[#0C1A14] p-4 sm:p-5 space-y-2">
-                        <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#DFAC2A]">
-                          Products used
-                        </h3>
-                        {psSec.productsLine && (
-                          <p className="text-sm leading-relaxed text-foreground/85">
-                            {psSec.productsLine}
-                          </p>
-                        )}
-                        {psSec.productBrands && psSec.productBrands.length > 0 && (
-                          <p className="text-sm font-medium tracking-wide text-[#FAFAFA]">
-                            {psSec.productBrands.join(" · ")}
-                          </p>
-                        )}
-                      </div>
-                    )}
+                {showContact && (
+                  <div
+                    className={
+                      showAboutPs && hasAboutContent
+                        ? "lg:col-span-5"
+                        : "lg:col-span-6 lg:col-start-4"
+                    }
+                  >
+                    <FranchiseInquiryCard
+                      franchiseName={title}
+                      propertyId={franchise.propertyId}
+                      contactEmail={page?.contactEmail}
+                      contactWhatsapp={page?.contactWhatsapp}
+                      contactPhone={page?.contactPhone}
+                      ctaLabel={page?.contactCtaLabel || "Know more details"}
+                      interest="GENERAL"
+                      ctaSource="contact_card"
+                    />
                   </div>
                 )}
               </div>
             )}
 
-            {/* Right Column: Sticky Direct Contact Card (3 Fields, Zero OTP) */}
-            {showContact && (
-              <div
-                className={`${
-                  showAboutPs ? "lg:col-span-5 lg:sticky lg:top-28" : "lg:col-span-6 lg:col-start-4"
-                }`}
-              >
-                <FranchiseInquiryCard
-                  franchiseName={title}
-                  propertyId={franchise.propertyId}
-                  contactEmail={page?.contactEmail}
-                  contactWhatsapp={page?.contactWhatsapp}
-                  contactPhone={page?.contactPhone}
-                  ctaLabel={page?.contactCtaLabel || "Know more details"}
-                  interest="GENERAL"
-                  ctaSource="contact_card"
-                />
+            {/* Row 2: Full-Width Products & Services (2-col groups + gold Products Used strip) */}
+            {showAboutPs && hasPsContent && psSec && (
+              <div className="rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-6">
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                    Offerings
+                  </span>
+                  <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
+                    {psSec.heading || "Products & Services"}
+                  </h2>
+                </div>
+
+                {psSec.groups.length > 0 && (
+                  <div
+                    className={`grid gap-6 ${
+                      psSec.groups.length === 1
+                        ? "grid-cols-1"
+                        : "grid-cols-1 md:grid-cols-2"
+                    }`}
+                  >
+                    {psSec.groups.map((grp, idx) => (
+                      <div
+                        key={grp.id || idx}
+                        className="rounded-xl border border-border/50 bg-[#0B130F] p-4 sm:p-5 space-y-3"
+                      >
+                        <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                          {grp.title}
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {grp.items.map((item, iIdx) => (
+                            <span
+                              key={iIdx}
+                              className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 text-xs text-foreground/90"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {hasProductsStrip && (
+                  <div className="rounded-xl border border-[#DFAC2A]/45 bg-[#0C1A14] p-4 sm:p-5 space-y-2">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#DFAC2A]">
+                      Products used
+                    </h3>
+                    {psSec.productsLine && (
+                      <p className="text-sm leading-relaxed text-foreground/85">
+                        {psSec.productsLine}
+                      </p>
+                    )}
+                    {psSec.productBrands && psSec.productBrands.length > 0 && (
+                      <p className="text-sm font-medium tracking-wide text-[#FAFAFA]">
+                        {psSec.productBrands.join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </section>
