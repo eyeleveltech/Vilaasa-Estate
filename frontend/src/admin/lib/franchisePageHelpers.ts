@@ -176,6 +176,7 @@ export interface FranchisePageData {
   heroAccent?: string;
   faqInitialCount?: number;
   statBoxes?: StatBoxItem[];
+  galleryLabel?: string;
 
   // Legacy Dynamic Array Lists (kept for backwards compatibility & optional Governance section)
   heroMetrics: MetricBadge[];
@@ -486,6 +487,7 @@ export const DEFAULT_PAGE_DATA: FranchisePageData = {
   contactPhone: '',
   contactCtaLabel: 'Know more details',
   heroAccent: '',
+  galleryLabel: '',
 
   heroMetrics: [],
 
@@ -866,6 +868,7 @@ export const normalizeFranchisePageData = (
     heroAccent: raw.heroAccent || '',
     faqInitialCount: typeof raw.faqInitialCount === 'number' && raw.faqInitialCount > 0 ? raw.faqInitialCount : undefined,
     statBoxes,
+    galleryLabel: raw.galleryLabel || '',
     heroImage,
     heroMetrics,
     blueprintMetrics,
@@ -1036,6 +1039,7 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
     heroAccent: data.heroAccent?.trim() || null,
     faqInitialCount: data.faqInitialCount && data.faqInitialCount > 0 ? Math.floor(data.faqInitialCount) : null,
     statBoxes: cleanedStatBoxes,
+    galleryLabel: data.galleryLabel?.trim() || null,
     heroImage,
     sectionVisibility: data.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY,
     metric1Label: data.heroMetrics[0]?.label || '',

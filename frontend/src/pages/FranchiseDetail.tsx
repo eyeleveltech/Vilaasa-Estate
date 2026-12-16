@@ -20,6 +20,8 @@ import { Footer } from "@/components/Footer";
 import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
 import { FranchiseInquiryModal } from "@/components/FranchiseInquiryModal";
 import { GroupedInvestmentTable } from "@/components/GroupedInvestmentTable";
+import { FranchisePeekGallery } from "@/components/FranchisePeekGallery";
+import { cdn } from "@/lib/cdn";
 import { useFranchise } from "@/hooks/useNewFranchise";
 import {
   DEFAULT_ESTIMATOR_CONFIG,
@@ -135,8 +137,6 @@ const FranchiseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const { data: franchise, isLoading, isError } = useFranchise(id);
 
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [leadModal, setLeadModal] = useState<{
@@ -156,15 +156,19 @@ const FranchiseDetail = () => {
     [page?.sectionVisibility],
   );
 
-  // Build slideshow list (Admin images checked `inSlideshow`, falling back to hero/first 3)
-  const slideshowPhotos = useMemo(() => {
-    const gallery = page?.galleryImages || [];
-    const selected = gallery
-      .filter((g) => g.url && g.inSlideshow)
-      .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
-    if (selected.length > 0) return selected;
-
-    if (gallery.length > 0) return gallery.slice(0, 3);
+  // Full gallery list (falls back to heroImage if no gallery items exist)
+  const galleryPhotos = useMemo(() => {
+    const gallery = (page?.galleryImages || []).filter((g) => g.url);
+    if (gallery.length > 0) {
+      return [...gallery].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+    }
+    const mediaPhotos = (franchise?.galleryImages || []).map((g, i) => ({
+      id: `media-${i}`,
+      url: g.image,
+      caption: g.name || "",
+      orderIndex: i,
+    }));
+    if (mediaPhotos.length > 0) return mediaPhotos;
     if (franchise?.heroImage) {
       return [
         {
@@ -176,30 +180,7 @@ const FranchiseDetail = () => {
       ];
     }
     return [];
-  }, [page?.galleryImages, franchise?.heroImage, franchise?.name]);
-
-  // Full gallery list
-  const galleryPhotos = useMemo(() => {
-    const gallery = (page?.galleryImages || []).filter((g) => g.url);
-    if (gallery.length > 0) {
-      return [...gallery].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
-    }
-    return (franchise?.galleryImages || []).map((g, i) => ({
-      id: `media-${i}`,
-      url: g.image,
-      caption: g.name || "",
-      orderIndex: i,
-    }));
-  }, [page?.galleryImages, franchise?.galleryImages]);
-
-  // Auto-fade slideshow timer
-  useEffect(() => {
-    if (slideshowPhotos.length <= 1 || isPaused) return;
-    const timer = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % slideshowPhotos.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [slideshowPhotos.length, isPaused]);
+  }, [page?.galleryImages, franchise?.galleryImages, franchise?.heroImage, franchise?.name]);
 
   // Lightbox keyboard navigation
   useEffect(() => {
@@ -381,9 +362,8 @@ const FranchiseDetail = () => {
               )}
             </div>
 
-            {/* Hero Split: Title + Auto-Playing Fade Slideshow */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-5 space-y-5">
+            {/* Compact Hero: Title + CTA (gallery below carries the imagery) */}
+            <div className="max-w-3xl space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
                   {verticalBadge && (
                     <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
@@ -444,75 +424,17 @@ const FranchiseDetail = () => {
                     </a>
                   )}
                 </div>
-              </div>
-
-              {/* Auto-Fade Slideshow */}
-              <div
-                className="lg:col-span-7 relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-gold/25 bg-[#0a140f] shadow-2xl shadow-black/50"
-                onMouseEnter={() => setIsPaused(true)}
-                onMouseLeave={() => setIsPaused(false)}
-              >
-                {slideshowPhotos.map((photo, idx) => (
-                  <img
-                    key={photo.id || idx}
-                    src={photo.url}
-                    alt={photo.caption || title}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-                      idx === slideIdx ? "opacity-100" : "opacity-0 pointer-events-none"
-                    }`}
-                  />
-                ))}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-
-                {slideshowPhotos[slideIdx]?.caption && (
-                  <p className="absolute bottom-4 left-4 right-24 z-10 text-xs font-medium text-white/90 drop-shadow truncate">
-                    {slideshowPhotos[slideIdx].caption}
-                  </p>
-                )}
-
-                {slideshowPhotos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSlideIdx(
-                          (prev) =>
-                            (prev - 1 + slideshowPhotos.length) %
-                            slideshowPhotos.length,
-                        )
-                      }
-                      aria-label="Previous slide"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-sm hover:bg-black/80 transition-colors"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSlideIdx((prev) => (prev + 1) % slideshowPhotos.length)
-                      }
-                      aria-label="Next slide"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-sm hover:bg-black/80 transition-colors"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                    <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5">
-                      {slideshowPhotos.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setSlideIdx(idx)}
-                          aria-label={`Slide ${idx + 1}`}
-                          className={`h-1.5 rounded-full transition-all ${
-                            idx === slideIdx ? "w-6 bg-gold" : "w-1.5 bg-white/45"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
             </div>
+
+            {/* Peek Gallery (1 large + 2 peeks on desktop, 1 + peek on mobile) */}
+            {showGallery && (
+              <FranchisePeekGallery
+                photos={galleryPhotos}
+                label={page?.galleryLabel}
+                fallbackAlt={title}
+                onSelectPhoto={(idx) => setLightboxIdx(idx)}
+              />
+            )}
 
             {/* Attraction Hook Strip */}
             {attractionHooks.length > 0 && (
@@ -1177,7 +1099,7 @@ const FranchiseDetail = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={galleryPhotos[lightboxIdx].url}
+              src={cdn(galleryPhotos[lightboxIdx].url, 1600)}
               alt={galleryPhotos[lightboxIdx].caption || title}
               className="max-h-[78vh] w-auto rounded-xl object-contain"
             />

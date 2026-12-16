@@ -241,6 +241,7 @@ export const FranchisePageSchema = z.object({
   contactCtaLabel: z.string().max(120).optional().nullable(),
   heroAccent: z.string().max(160).optional().nullable(),
   faqInitialCount: z.number().int().min(1).max(50).optional().nullable(),
+  galleryLabel: z.string().max(120).optional().nullable(),
   statBoxes: z
     .array(
       z.object({

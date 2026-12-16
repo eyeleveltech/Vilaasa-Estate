@@ -2168,6 +2168,21 @@ export const AdminFranchiseForm: React.FC = () => {
 
           {expandedSections["sec-gallery"] && (
             <div className="space-y-4">
+              <div className="max-w-md space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Gallery Label (Optional — shown above the peek gallery; empty = no label)
+                </Label>
+                <Input
+                  value={pageData.galleryLabel || ""}
+                  onChange={(e) =>
+                    setPageData((p) => ({ ...p, galleryLabel: e.target.value }))
+                  }
+                  placeholder="Optional label above gallery"
+                  maxLength={120}
+                  className="bg-background/60"
+                />
+              </div>
+
               {/* Upload dropzone + URL paste */}
               <div
                 onDragOver={(e) => {

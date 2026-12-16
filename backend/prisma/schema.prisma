@@ -802,6 +802,7 @@ model FranchisePage {
   heroAccent           String?
   faqInitialCount      Int?
   statBoxes            Json?
+  galleryLabel         String?
 
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
