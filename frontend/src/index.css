@@ -70,6 +70,16 @@
     --gold: 43 74% 52%;
     --gold-foreground: 150 40% 5%;
   }
+
+  /* Scoped high-contrast surface/border/text tokens for the Admin Panel only */
+  .admin-high-contrast {
+    --card: 150 24% 10%;
+    --secondary: 150 20% 16%;
+    --muted: 150 18% 16%;
+    --muted-foreground: 150 16% 72%;
+    --border: 150 18% 24%;
+    --input: 150 18% 26%;
+  }
 }
 
 @layer base {
