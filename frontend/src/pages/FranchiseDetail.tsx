@@ -19,6 +19,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
 import { FranchiseInquiryModal } from "@/components/FranchiseInquiryModal";
+import { GroupedInvestmentTable } from "@/components/GroupedInvestmentTable";
 import { useFranchise } from "@/hooks/useNewFranchise";
 import {
   DEFAULT_ESTIMATOR_CONFIG,
@@ -273,9 +274,17 @@ const FranchiseDetail = () => {
   const showModels =
     visibility["sec-operating-models"] !== false &&
     Boolean(opModels?.cards && opModels.cards.length > 0);
+  const hasGroupedInvestmentRows =
+    invModule?.layout === "grouped" &&
+    Boolean(invModule.groups?.some((g) => g.rows && g.rows.length > 0));
+  const hasFlatInvestmentRows = Boolean(invModule?.rows && invModule.rows.length > 0);
   const showInvestmentTable =
     visibility["sec-investment-module"] !== false &&
-    Boolean(invModule && invModule.columns.length > 0 && invModule.rows.length > 0);
+    Boolean(
+      invModule &&
+        invModule.columns.length > 0 &&
+        (hasGroupedInvestmentRows || hasFlatInvestmentRows),
+    );
   const hasAboutContent = Boolean(
     aboutSec?.legalEntity ||
       aboutSec?.intro ||
@@ -428,7 +437,7 @@ const FranchiseDetail = () => {
                   )}
                   {showInvestmentTable && (
                     <a
-                      href="#investment-structure"
+                      href="#investment"
                       className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/90 transition-colors hover:border-gold/60 hover:text-gold"
                     >
                       View Investment Table
@@ -700,7 +709,8 @@ const FranchiseDetail = () => {
         {/* 3. FULL INVESTMENT STRUCTURE TABLE ("INVESTMENT MODULE")           */}
         {/* ================================================================== */}
         {showInvestmentTable && invModule && (
-          <section id="investment-structure" className="space-y-6">
+          <section id="investment" className="space-y-6">
+            <span id="investment-structure" className="sr-only" aria-hidden="true" />
             <div className="space-y-2 max-w-3xl">
               <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -708,6 +718,11 @@ const FranchiseDetail = () => {
               </span>
               <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
                 {invModule.heading || "Investment Structure"}
+                {invModule.accent && (
+                  <span className="ml-2.5 font-serif italic font-normal text-[#12D363]">
+                    {invModule.accent}
+                  </span>
+                )}
               </h2>
               {invModule.subheading && (
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -716,7 +731,10 @@ const FranchiseDetail = () => {
               )}
             </div>
 
-            {/* Full Visible Table (Horizontally Scrollable on Mobile) */}
+            {invModule.layout === "grouped" ? (
+              <GroupedInvestmentTable invModule={invModule} />
+            ) : (
+            /* Full Visible Flat Table (Horizontally Scrollable on Mobile) */
             <div className="overflow-x-auto rounded-2xl border border-gold/30 bg-[#08120d] shadow-xl shadow-black/30">
               <table className="w-full min-w-[720px] border-collapse text-left">
                 <thead>
@@ -764,6 +782,7 @@ const FranchiseDetail = () => {
                 </tbody>
               </table>
             </div>
+            )}
 
             {/* Clean Condition / Footnote Bar */}
             {invModule.footnote && (

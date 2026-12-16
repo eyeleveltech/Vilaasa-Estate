@@ -74,11 +74,32 @@ export interface ReturnsEstimatorConfig {
   annualRatePercent: number;
 }
 
+export interface InvestmentGroupRow {
+  tier: string;
+  cells: string[];
+}
+
+export interface InvestmentGroup {
+  label: string;
+  rows: InvestmentGroupRow[];
+}
+
+export interface InvestmentMergedColumn {
+  afterIndex: number;
+  top: string;
+  bottom: string;
+}
+
 export interface InvestmentModuleSection {
+  layout?: "flat" | "grouped";
   heading: string;
+  accent?: string;
   subheading?: string;
   columns: string[];
   rows: string[][];
+  groups?: InvestmentGroup[];
+  mergedColumn?: InvestmentMergedColumn | null;
+  tierKey?: string;
   footnote?: string;
   termsHighlights: InvestmentTermHighlight[];
   enableEstimator: boolean;
@@ -722,8 +743,31 @@ export const normalizeFranchisePageData = (
   };
 
   const rawInv = raw.investmentModule;
+  const normalizedGroups: InvestmentGroup[] = Array.isArray(rawInv?.groups)
+    ? rawInv.groups.map((g) => ({
+        label: g?.label ? String(g.label) : '',
+        rows: Array.isArray(g?.rows)
+          ? g.rows.map((r) => ({
+              tier: r?.tier ? String(r.tier) : '',
+              cells: Array.isArray(r?.cells) ? r.cells.map((c) => String(c ?? '')) : [],
+            }))
+          : [],
+      }))
+    : [];
+  const rawMerged = rawInv?.mergedColumn;
+  const normalizedMerged: InvestmentMergedColumn | null =
+    rawMerged && typeof rawMerged.afterIndex === 'number'
+      ? {
+          afterIndex: rawMerged.afterIndex,
+          top: rawMerged.top ? String(rawMerged.top) : '',
+          bottom: rawMerged.bottom ? String(rawMerged.bottom) : '',
+        }
+      : null;
+
   const investmentModule: InvestmentModuleSection = {
+    layout: rawInv?.layout === 'grouped' ? 'grouped' : 'flat',
     heading: rawInv?.heading || DEFAULT_INVESTMENT_MODULE.heading,
+    accent: rawInv?.accent || '',
     subheading: rawInv?.subheading ?? DEFAULT_INVESTMENT_MODULE.subheading,
     columns:
       Array.isArray(rawInv?.columns) && rawInv.columns.length > 0
@@ -732,6 +776,9 @@ export const normalizeFranchisePageData = (
     rows: Array.isArray(rawInv?.rows)
       ? rawInv.rows.map((r) => (Array.isArray(r) ? r.map((cell) => String(cell ?? '')) : []))
       : [],
+    groups: normalizedGroups,
+    mergedColumn: normalizedMerged,
+    tierKey: rawInv?.tierKey || '',
     footnote: rawInv?.footnote ?? DEFAULT_INVESTMENT_MODULE.footnote,
     termsHighlights: Array.isArray(rawInv?.termsHighlights)
       ? rawInv.termsHighlights.map((t, idx) => ({
@@ -870,8 +917,32 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
   };
 
   const invCols = (data.investmentModule?.columns || []).map((c) => c.trim());
+  const dataColCount = Math.max(0, invCols.length - 2);
+  const cleanedGroups: InvestmentGroup[] = (data.investmentModule?.groups || [])
+    .filter((g) => g.label.trim() || g.rows.some((r) => r.tier.trim() || r.cells.some((c) => c.trim())))
+    .map((g) => ({
+      label: g.label.trim(),
+      rows: g.rows
+        .filter((r) => r.tier.trim() || r.cells.some((c) => c.trim()))
+        .map((r) => ({
+          tier: r.tier.trim(),
+          cells: Array.from({ length: dataColCount }, (_, idx) => (r.cells[idx] ?? '').trim()),
+        })),
+    }));
+  const rawMergedOut = data.investmentModule?.mergedColumn;
+  const cleanedMerged: InvestmentMergedColumn | null =
+    rawMergedOut && (rawMergedOut.top.trim() || rawMergedOut.bottom.trim())
+      ? {
+          afterIndex: Math.max(1, Math.floor(Number(rawMergedOut.afterIndex) || 1)),
+          top: rawMergedOut.top.trim(),
+          bottom: rawMergedOut.bottom.trim(),
+        }
+      : null;
+
   const cleanedInvModule: InvestmentModuleSection = {
+    layout: data.investmentModule?.layout === 'grouped' ? 'grouped' : 'flat',
     heading: data.investmentModule?.heading?.trim() || DEFAULT_INVESTMENT_MODULE.heading,
+    accent: data.investmentModule?.accent?.trim() || '',
     subheading: data.investmentModule?.subheading?.trim() || '',
     columns: invCols,
     rows: (data.investmentModule?.rows || [])
@@ -879,6 +950,9 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
       .map((row) =>
         invCols.map((_, colIdx) => (row[colIdx] ?? '').trim()),
       ),
+    groups: cleanedGroups,
+    mergedColumn: cleanedMerged,
+    tierKey: data.investmentModule?.tierKey?.trim() || '',
     footnote: data.investmentModule?.footnote?.trim() || '',
     termsHighlights: (data.investmentModule?.termsHighlights || [])
       .filter((t) => t.label.trim() || t.value.trim())

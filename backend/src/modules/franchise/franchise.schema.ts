@@ -137,10 +137,37 @@ export const FranchisePageSchema = z.object({
 
   investmentModule: z
     .object({
+      layout: z.enum(["flat", "grouped"]).optional().default("flat"),
       heading: z.string().max(255).optional().nullable(),
+      accent: z.string().max(160).optional().nullable(),
       subheading: z.string().max(500).optional().nullable(),
       columns: z.array(z.string().max(200)).default([]),
       rows: z.array(z.array(z.string().max(200))).default([]),
+      groups: z
+        .array(
+          z.object({
+            label: z.string().max(120),
+            rows: z
+              .array(
+                z.object({
+                  tier: z.string().max(80),
+                  cells: z.array(z.string().max(200)).default([]),
+                }),
+              )
+              .default([]),
+          }),
+        )
+        .optional()
+        .nullable(),
+      mergedColumn: z
+        .object({
+          afterIndex: z.coerce.number().int().min(1),
+          top: z.string().max(80),
+          bottom: z.string().max(160),
+        })
+        .optional()
+        .nullable(),
+      tierKey: z.string().max(400).optional().nullable(),
       footnote: z.string().max(600).optional().nullable(),
       termsHighlights: z
         .array(
