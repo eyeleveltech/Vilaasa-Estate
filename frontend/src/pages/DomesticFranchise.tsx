@@ -7,7 +7,6 @@ import {
   Clock,
   MapPin,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
@@ -41,7 +40,7 @@ const CardSlideshow = ({
   }, [validImages.length]);
 
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0a140f]">
+    <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0a140f]">
       {validImages.map((src, i) => (
         <img
           key={`${src}-${i}`}
@@ -105,10 +104,10 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
         verticalLabel={item.verticalLabel}
       />
 
-      <div className="flex flex-1 flex-col p-6 space-y-5">
+      <div className="flex flex-1 flex-col p-5 space-y-4">
         {/* Title & Location */}
-        <div className="space-y-1.5">
-          <h3 className="font-luxia text-2xl font-light uppercase tracking-tight text-foreground group-hover:text-gold transition-colors">
+        <div className="space-y-1">
+          <h3 className="font-luxia text-xl font-light uppercase tracking-tight text-foreground group-hover:text-gold transition-colors">
             {item.name}
           </h3>
           {item.location && (
@@ -189,7 +188,7 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
                   <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                     Investment
                   </span>
-                  <span className="mt-0.5 block font-luxia text-xl font-medium text-gold">
+                  <span className="mt-0.5 block font-luxia text-lg font-medium text-gold">
                     {item.investment || "On Request"}
                   </span>
                 </div>
@@ -216,7 +215,7 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
               {/* Direct View Details CTA — ZERO OTP */}
               <Link
                 to={`/franchise/${item.id}`}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold px-5 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-gold-foreground transition-all hover:bg-gold/90"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-all hover:bg-gold/90"
               >
                 <span>View Details</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -342,11 +341,6 @@ const DomesticFranchise = () => {
             transition={{ duration: 0.65 }}
             className="flex flex-col items-center gap-3.5"
           >
-            <span className="inline-flex items-center gap-2 text-gold uppercase tracking-[0.26em] text-[11px] font-bold">
-              <Sparkles className="h-3.5 w-3.5" />
-              Vilaasa Franchise Desk
-            </span>
-
             <h1 className="font-luxia text-4xl font-light leading-[1.08] tracking-[-0.02em] text-foreground sm:text-5xl md:text-6xl">
               Franchise <span className="font-serif italic text-gold">Opportunities</span>
             </h1>
@@ -408,51 +402,9 @@ const DomesticFranchise = () => {
           </div>
         ) : (
           groupedSections.map((group) => (
-            <section key={group.key} className="space-y-8">
-              {/* Brand Group Header (or subtle standalone divider only when named groups also exist) */}
-              {group.brandGroup ? (
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-2xl border border-gold/25 bg-gradient-to-r from-[#0a1610] via-[#09130e] to-[#0b1510] p-6 sm:p-8">
-                  <div className="space-y-2 max-w-3xl">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
-                      Brand Portfolio
-                    </span>
-                    <h2 className="font-luxia text-2xl sm:text-3xl font-light text-foreground">
-                      {group.brandGroup}
-                    </h2>
-                    {group.intro && (
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {group.intro}
-                      </p>
-                    )}
-                  </div>
-                  {group.logo && (
-                    <div className="shrink-0 flex items-center justify-center rounded-xl border border-gold/25 bg-black/50 px-5 py-3.5">
-                      <img
-                        src={group.logo}
-                        alt={`${group.brandGroup} Logo`}
-                        className="h-12 sm:h-14 w-auto max-w-[180px] object-contain"
-                      />
-                    </div>
-                  )}
-                </div>
-              ) : groupedSections.length > 1 ? (
-                <div className="border-b border-border/60 pb-3">
-                  <h2 className="font-luxia text-2xl font-light text-foreground">
-                    More Opportunities
-                  </h2>
-                </div>
-              ) : null}
-
-              {/* Separate Vertical Cards Grid */}
-              <div
-                className={`grid gap-7 ${
-                  group.items.length === 1
-                    ? "grid-cols-1 max-w-2xl"
-                    : group.items.length === 2
-                    ? "grid-cols-1 lg:grid-cols-2"
-                    : "grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
-                }`}
-              >
+            <section key={group.key} className="space-y-6">
+              {/* Separate Vertical Cards Grid (consistent 3-col card width so 1–2 cards never stretch oversized) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {group.items.map((item) => (
                   <FranchiseHubCard key={item.propertyId} item={item} />
                 ))}

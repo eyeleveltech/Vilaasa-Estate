@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Images,
   Layers,
   MapPin,
   Sparkles,
@@ -21,7 +22,6 @@ import NotFound from "@/pages/NotFound";
 import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
 import { FranchiseInquiryModal } from "@/components/FranchiseInquiryModal";
 import { GroupedInvestmentTable } from "@/components/GroupedInvestmentTable";
-import { FranchisePeekGallery } from "@/components/FranchisePeekGallery";
 import { cdn } from "@/lib/cdn";
 import { useFranchise } from "@/hooks/useNewFranchise";
 import {
@@ -138,6 +138,13 @@ const FranchiseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const { data: franchise, isLoading, isError } = useFranchise(id);
 
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroHovered, setHeroHovered] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(
+    typeof document !== "undefined" ? document.visibilityState === "hidden" : false,
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [leadModal, setLeadModal] = useState<{
@@ -182,6 +189,51 @@ const FranchiseDetail = () => {
     }
     return [];
   }, [page?.galleryImages, franchise?.galleryImages, franchise?.heroImage, franchise?.name]);
+
+  // Respect prefers-reduced-motion & pause autoplay when browser tab is hidden
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibility = () => setIsTabHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (heroSlideIdx >= galleryPhotos.length && galleryPhotos.length > 0) {
+      setHeroSlideIdx(0);
+    }
+  }, [galleryPhotos.length, heroSlideIdx]);
+
+  useEffect(() => {
+    if (
+      galleryPhotos.length <= 1 ||
+      heroHovered ||
+      isTabHidden ||
+      prefersReducedMotion ||
+      lightboxIdx !== null
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % galleryPhotos.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [
+    galleryPhotos.length,
+    heroHovered,
+    isTabHidden,
+    prefersReducedMotion,
+    lightboxIdx,
+  ]);
 
   // Lightbox keyboard navigation
   useEffect(() => {
@@ -342,16 +394,70 @@ const FranchiseDetail = () => {
       <Navbar />
 
       {/* ================================================================== */}
-      {/* 1. TOP AUTO-FADE SLIDESHOW HERO + ATTRACTION HOOKS                 */}
+      {/* 1. FULL-BLEED HERO BACKGROUND SLIDESHOW                            */}
       {/* ================================================================== */}
       {showHero && (
-        <header className="relative pt-24 pb-12 md:pt-28 md:pb-16 border-b border-border/50 bg-[#060d09]">
-          <div className="mx-auto max-w-[1360px] px-4 md:px-8 space-y-8">
-            {/* Breadcrumb & Brand Logo Row */}
+        <header
+          id="franchise-hero-slideshow"
+          className="relative min-h-[72vh] md:min-h-[82vh] flex flex-col justify-between overflow-hidden border-b border-border/50 bg-[#070D0A] pt-24 pb-10 md:pt-28 md:pb-14"
+          onMouseEnter={() => setHeroHovered(true)}
+          onMouseLeave={() => setHeroHovered(false)}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null || galleryPhotos.length <= 1) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+            const delta = endX - touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (Math.abs(delta) < 40) return;
+            if (delta < 0) {
+              setHeroSlideIdx((prev) => (prev + 1) % galleryPhotos.length);
+            } else {
+              setHeroSlideIdx(
+                (prev) => (prev - 1 + galleryPhotos.length) % galleryPhotos.length,
+              );
+            }
+          }}
+        >
+          {/* Full-Bleed Cross-Fading Background Images */}
+          {showGallery && galleryPhotos.length > 0 && (
+            <div className="absolute inset-0 z-0">
+              {galleryPhotos.map((photo, idx) => {
+                const src800 = cdn(photo.url, 800);
+                const src1600 = cdn(photo.url, 1600);
+                const src2400 = cdn(photo.url, 2400);
+                const isCloudinary = src1600 !== photo.url;
+                return (
+                  <img
+                    key={photo.id || idx}
+                    src={src1600}
+                    srcSet={
+                      isCloudinary
+                        ? `${src800} 800w, ${src1600} 1600w, ${src2400} 2400w`
+                        : undefined
+                    }
+                    sizes="100vw"
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    alt={photo.caption?.trim() || title}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                      idx === heroSlideIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                  />
+                );
+              })}
+              {/* Calibrated Dark-Emerald Luxury Scrims */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#070D0A]/92 via-[#070D0A]/65 to-[#070D0A]/30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#070D0A] via-[#070D0A]/25 to-[#070D0A]/60" />
+            </div>
+          )}
+
+          {/* Top Bar: Breadcrumb & Optional Brand Logo */}
+          <div className="relative z-10 mx-auto w-full max-w-[1360px] px-4 md:px-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <Link
                 to="/domestic/franchise"
-                className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground hover:text-gold transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FAFAFA]/85 backdrop-blur-sm hover:border-[#DFAC2A]/60 hover:text-[#DFAC2A] transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Franchise Opportunities
@@ -361,44 +467,47 @@ const FranchiseDetail = () => {
                 <img
                   src={page.brandGroupLogo}
                   alt={page.brandGroup || title}
-                  className="h-9 sm:h-10 w-auto object-contain"
+                  className="h-9 sm:h-10 w-auto object-contain drop-shadow"
                 />
               )}
             </div>
+          </div>
 
-            {/* Compact Hero: Title + CTA (gallery below carries the imagery) */}
-            <div className="max-w-3xl space-y-5">
+          {/* Bottom Foreground Split: Hero Copy (Left) + Slideshow Controls (Right) */}
+          <div className="relative z-10 mx-auto w-full max-w-[1360px] px-4 md:px-8 mt-auto pt-12 md:pt-20 space-y-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+              <div className="max-w-2xl space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
                   {verticalBadge && (
-                    <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+                    <span className="rounded-full border border-[#DFAC2A]/45 bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#DFAC2A] backdrop-blur-sm">
                       {verticalBadge}
                     </span>
                   )}
                   {page?.cardRoiLabel && (
-                    <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
+                    <span className="rounded-full border border-[#12D363]/45 bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#12D363] backdrop-blur-sm">
                       {page.cardRoiLabel}
                     </span>
                   )}
                 </div>
 
-                <h1 className="font-luxia text-3xl sm:text-4xl xl:text-5xl font-light leading-[1.1] tracking-[-0.02em] text-foreground">
+                <h1 className="font-luxia text-3xl sm:text-5xl xl:text-6xl font-light leading-[1.08] tracking-[-0.02em] text-[#FAFAFA] drop-shadow">
                   {title}
                   {page?.heroAccent && (
-                    <span className="mt-2 block font-serif text-2xl sm:text-3xl italic font-normal tracking-normal text-primary">
+                    <span className="mt-2 block font-serif text-2xl sm:text-3xl italic font-normal tracking-normal text-[#12D363]">
                       {page.heroAccent}
                     </span>
                   )}
                 </h1>
 
                 {subtitle && (
-                  <p className="text-sm sm:text-base font-light leading-relaxed text-foreground/80">
+                  <p className="text-sm sm:text-base font-light leading-relaxed text-[#FAFAFA]/85 drop-shadow">
                     {subtitle}
                   </p>
                 )}
 
                 {locationLine && (
-                  <p className="flex items-start gap-2 text-xs text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-gold shrink-0 mt-0.5" />
+                  <p className="flex items-start gap-2 text-xs text-[#FAFAFA]/75">
+                    <MapPin className="h-4 w-4 text-[#DFAC2A] shrink-0 mt-0.5" />
                     <span>{locationLine}</span>
                   </p>
                 )}
@@ -414,7 +523,7 @@ const FranchiseDetail = () => {
                           ctaSource: "hero",
                         })
                       }
-                      className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-colors hover:bg-gold/90"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#DFAC2A] px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-black transition-colors hover:bg-[#DFAC2A]/90"
                     >
                       {page?.contactCtaLabel || "Know more details"}
                     </button>
@@ -422,23 +531,93 @@ const FranchiseDetail = () => {
                   {showInvestmentTable && (
                     <a
                       href="#investment"
-                      className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/90 transition-colors hover:border-gold/60 hover:text-gold"
+                      className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-black/45 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
                     >
                       View Investment Table
                     </a>
                   )}
                 </div>
-            </div>
+              </div>
 
-            {/* Peek Gallery (1 large + 2 peeks on desktop, 1 + peek on mobile) */}
-            {showGallery && (
-              <FranchisePeekGallery
-                photos={galleryPhotos}
-                label={page?.galleryLabel}
-                fallbackAlt={title}
-                onSelectPhoto={(idx) => setLightboxIdx(idx)}
-              />
-            )}
+              {/* Slideshow Controls & Lightbox Trigger */}
+              {showGallery && galleryPhotos.length > 0 && (
+                <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
+                  {galleryPhotos[heroSlideIdx]?.caption?.trim() && (
+                    <p className="max-w-xs truncate rounded-md bg-black/50 px-3 py-1 text-xs text-[#FAFAFA]/85 backdrop-blur-sm lg:text-right">
+                      {galleryPhotos[heroSlideIdx].caption}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {galleryPhotos.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHeroSlideIdx(
+                              (prev) =>
+                                (prev - 1 + galleryPhotos.length) %
+                                galleryPhotos.length,
+                            )
+                          }
+                          aria-label="Previous slide"
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHeroSlideIdx(
+                              (prev) => (prev + 1) % galleryPhotos.length,
+                            )
+                          }
+                          aria-label="Next slide"
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIdx(heroSlideIdx)}
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
+                    >
+                      <Images className="h-3.5 w-3.5 text-[#DFAC2A]" />
+                      <span>
+                        View Gallery ({galleryPhotos.length})
+                      </span>
+                    </button>
+                  </div>
+
+                  {galleryPhotos.length > 1 && (
+                    <div
+                      className="flex items-center gap-1.5"
+                      role="tablist"
+                      aria-label="Hero slideshow"
+                    >
+                      {galleryPhotos.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === heroSlideIdx}
+                          aria-label={`Go to slide ${idx + 1}`}
+                          onClick={() => setHeroSlideIdx(idx)}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === heroSlideIdx
+                              ? "w-6 bg-[#DFAC2A]"
+                              : "w-1.5 bg-white/40 hover:bg-white/70"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Attraction Hook Strip */}
             {attractionHooks.length > 0 && (
@@ -452,14 +631,14 @@ const FranchiseDetail = () => {
                 {attractionHooks.map((hook, idx) => (
                   <div
                     key={hook.id || idx}
-                    className="rounded-xl border border-primary/25 bg-[#0a1711] px-4 py-3.5 flex flex-col justify-center"
+                    className="rounded-xl border border-[#12D363]/25 bg-[#0B130F]/80 backdrop-blur-sm px-4 py-3.5 flex flex-col justify-center"
                   >
                     {hook.highlight && (
-                      <span className="text-sm sm:text-base font-bold text-primary">
+                      <span className="text-sm sm:text-base font-bold text-[#12D363]">
                         {hook.highlight}
                       </span>
                     )}
-                    <span className="text-xs sm:text-sm font-medium text-foreground/90 mt-0.5">
+                    <span className="text-xs sm:text-sm font-medium text-[#FAFAFA]/90 mt-0.5">
                       {hook.title}
                     </span>
                   </div>
@@ -933,7 +1112,7 @@ const FranchiseDetail = () => {
           <section id="franchise-gallery" className="space-y-7">
             <div className="space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
-                Visual Showcase
+                {page?.galleryLabel?.trim() || "Visual Showcase"}
               </span>
               <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
                 Photo Gallery
@@ -949,7 +1128,7 @@ const FranchiseDetail = () => {
                   className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border/70 bg-[#0a140f] text-left focus:outline-none focus:ring-2 focus:ring-gold"
                 >
                   <img
-                    src={photo.url}
+                    src={cdn(photo.url, 800)}
                     alt={photo.caption || `${title} photo ${idx + 1}`}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
