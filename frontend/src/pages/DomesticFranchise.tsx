@@ -276,8 +276,15 @@ const DomesticFranchise = () => {
       }
     }
 
-    // Active cards before Coming Soon within each group
-    return Array.from(groups.values()).map((g) => ({
+    // Named brand groups first, standalone (no brandGroup) always at the end;
+    // active cards before Coming Soon within each group.
+    const sortedGroups = Array.from(groups.values()).sort((a, b) => {
+      if (a.brandGroup && !b.brandGroup) return -1;
+      if (!a.brandGroup && b.brandGroup) return 1;
+      return 0;
+    });
+
+    return sortedGroups.map((g) => ({
       ...g,
       items: [...g.items].sort((a, b) => Number(a.isComingSoon) - Number(b.isComingSoon)),
     }));
@@ -345,26 +352,9 @@ const DomesticFranchise = () => {
             </h1>
 
             <p className="max-w-2xl text-sm font-light leading-relaxed text-foreground/80 sm:text-base">
-              High-return, professionally operated business opportunities with transparent
-              investment structures and direct access to full details.
+              Curated, professionally structured franchise opportunities with transparent
+              investment terms and direct access to full details.
             </p>
-
-            {/* Quick Attraction Strip */}
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              {[
-                "High Returns",
-                "Minimum Payout Protection",
-                "Your Returns Are Protected",
-                "As High As 24% Per Annum",
-              ].map((hook) => (
-                <span
-                  key={hook}
-                  className="rounded-full border border-primary/35 bg-primary/10 px-3.5 py-1 text-[11px] font-semibold text-primary backdrop-blur-sm"
-                >
-                  {hook}
-                </span>
-              ))}
-            </div>
           </motion.div>
         </div>
       </header>
@@ -419,8 +409,8 @@ const DomesticFranchise = () => {
         ) : (
           groupedSections.map((group) => (
             <section key={group.key} className="space-y-8">
-              {/* Brand Group Header (Left Intro + Right Brand Logo — matches whiteboard sketch) */}
-              {group.brandGroup && (
+              {/* Brand Group Header (or subtle standalone divider only when named groups also exist) */}
+              {group.brandGroup ? (
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-2xl border border-gold/25 bg-gradient-to-r from-[#0a1610] via-[#09130e] to-[#0b1510] p-6 sm:p-8">
                   <div className="space-y-2 max-w-3xl">
                     <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
@@ -445,7 +435,13 @@ const DomesticFranchise = () => {
                     </div>
                   )}
                 </div>
-              )}
+              ) : groupedSections.length > 1 ? (
+                <div className="border-b border-border/60 pb-3">
+                  <h2 className="font-luxia text-2xl font-light text-foreground">
+                    More Opportunities
+                  </h2>
+                </div>
+              ) : null}
 
               {/* Separate Vertical Cards Grid */}
               <div

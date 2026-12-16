@@ -291,7 +291,7 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
   const payout = prop.yieldPayoutFrequency
     ? prop.yieldPayoutFrequency.charAt(0) + prop.yieldPayoutFrequency.slice(1).toLowerCase()
     : "Monthly";
-  const model = prop.franchiseModel || "FOCO";
+  const model = prop.franchiseModel || "";
   const normalizedPage = prop.franchisePage
     ? normalizeFranchisePageData(prop.franchisePage)
     : null;
@@ -530,7 +530,7 @@ export function transformPropertyToFranchise(prop: BackendProperty): FranchiseIt
     ecosystemHeading: richSpecs?.supportEcosystem?.heading || "Support & Training",
     ecosystemIntro: richSpecs?.supportOverview || richSpecs?.supportEcosystem?.intro || undefined,
     benefitsEyebrow: richSpecs?.investorBenefits?.eyebrow || "Key Benefits",
-    benefitsHeading: richSpecs?.investorBenefits?.heading || "The FOCO Advantage",
+    benefitsHeading: richSpecs?.investorBenefits?.heading || "Key Investor Benefits",
     benefitsIntro: richSpecs?.investorBenefits?.intro || undefined,
     claimDisclaimer: richSpecs?.investorBenefits?.claimDisclaimer || undefined,
     investorDocuments,
@@ -604,7 +604,7 @@ export function transformPropertyToFranchiseListItem(
       : Array.isArray(richSpecs?.features) && richSpecs.features.length > 0
       ? richSpecs.features
       : [
-          `${prop.franchiseModel || "FOCO"} Business Model`,
+          prop.franchiseModel ? `${prop.franchiseModel} Business Model` : "Franchise Business Model",
           payoutLabel,
           "End-to-End Unit Management",
         ];
@@ -635,7 +635,7 @@ export function transformPropertyToFranchiseListItem(
     category: "Franchises",
     image: imageUrl,
     slideshowImages,
-    franchiseModel: richSpecs?.operatingModel || prop.franchiseModel || "FOCO",
+    franchiseModel: richSpecs?.operatingModel || prop.franchiseModel || "",
     payoutFrequency: prop.yieldPayoutFrequency || "MONTHLY",
     minTicketSize: minTicket,
     expectedAnnualRoi: annualRoi,

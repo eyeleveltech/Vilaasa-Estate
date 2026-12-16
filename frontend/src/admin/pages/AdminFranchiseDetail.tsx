@@ -227,7 +227,7 @@ export const AdminFranchiseDetail: React.FC = () => {
                 franchise.franchiseModel,
               )}`}
             >
-              {franchise.franchiseModel || "FOCO"} Model
+              {franchise.franchiseModel || "Standard"} Model
             </span>
             {franchisePage?.brandGroup && (
               <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
@@ -481,7 +481,7 @@ export const AdminFranchiseDetail: React.FC = () => {
                   <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-primary" />
                     <span>
-                      Key Benefits ({franchise.franchiseModel || "FOCO"} Advantage)
+                      Key Benefits{franchise.franchiseModel ? ` (${franchise.franchiseModel})` : ""}
                     </span>
                   </h3>
                   <span className="text-[11px] text-muted-foreground">

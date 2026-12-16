@@ -584,3 +584,33 @@ export const trackPropertyView = asyncHandler(
   },
 );
 
+/**
+ * @desc    Return distinct franchiseModel codes stored in Inquiry for dynamic Admin filter
+ * @route   GET /api/v1/inquiries/franchise-models
+ * @access  Protected (Super Admin & Channel Partner)
+ */
+export const getFranchiseModelOptions = asyncHandler(
+  async (req: Request, res: Response) => {
+    const isPartner = req.user?.role === Role.CHANNEL_PARTNER;
+    const where: Prisma.InquiryWhereInput = {
+      franchiseModel: { not: null },
+      ...(isPartner && req.user ? { assignedAgentId: req.user.id } : {}),
+    };
+
+    const rows = await prisma.inquiry.findMany({
+      where,
+      select: { franchiseModel: true },
+      distinct: ["franchiseModel"],
+      orderBy: { franchiseModel: "asc" },
+    });
+
+    const models = rows
+      .map((r) => r.franchiseModel)
+      .filter((m): m is string => Boolean(m && m.trim()));
+
+    return res.status(200).json(
+      ApiResponse.ok(models, "Distinct franchise models retrieved successfully"),
+    );
+  },
+);
+

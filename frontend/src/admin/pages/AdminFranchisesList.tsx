@@ -6,6 +6,7 @@ import {
   Search,
   Eye,
   Edit2,
+  Copy,
   Trash2,
   ChevronLeft,
   ChevronRight,
@@ -43,7 +44,7 @@ export const AdminFranchisesList: React.FC = () => {
   });
 
   const [filters, setFilters] = useState<{
-    franchiseModel: "FOCO" | "FOFO" | "FICO" | "";
+    franchiseModel: string;
     status: PropertyStatus | "";
     market: "DOMESTIC" | "INTERNATIONAL" | "";
     search: string;
@@ -63,6 +64,27 @@ export const AdminFranchisesList: React.FC = () => {
     null,
   );
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+
+  const handleDuplicate = async (item: Property) => {
+    setDuplicatingId(item.id);
+    const toastId = toast.loading(`Duplicating ${item.name}...`);
+    try {
+      const res = await api.post<ApiResponse<Property>>(
+        `/franchise/${item.id}/duplicate`,
+      );
+      if (res.data.success) {
+        toast.success(`Created "${res.data.data?.name || `${item.name} (copy)`}"`, {
+          id: toastId,
+        });
+        fetchFranchises();
+      }
+    } catch {
+      toast.error("Failed to duplicate franchise", { id: toastId });
+    } finally {
+      setDuplicatingId(null);
+    }
+  };
 
   const fetchFranchises = useCallback(async () => {
     setLoading(true);
@@ -413,7 +435,7 @@ export const AdminFranchisesList: React.FC = () => {
                             item.franchiseModel,
                           )}`}
                         >
-                          {item.franchiseModel || "FOCO"}
+                          {item.franchiseModel || "—"}
                         </span>
                       </td>
 
@@ -478,6 +500,15 @@ export const AdminFranchisesList: React.FC = () => {
                           >
                             <Edit2 className="h-3.5 w-3.5" />
                           </Link>
+                          <button
+                            type="button"
+                            disabled={duplicatingId === item.id}
+                            onClick={() => handleDuplicate(item)}
+                            title="Duplicate Franchise (copies content, excludes gallery)"
+                            className="rounded-md border border-border bg-secondary/30 p-1.5 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary disabled:opacity-50"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => {

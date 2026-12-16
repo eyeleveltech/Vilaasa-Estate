@@ -17,6 +17,7 @@ import {
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import NotFound from "@/pages/NotFound";
 import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
 import { FranchiseInquiryModal } from "@/components/FranchiseInquiryModal";
 import { GroupedInvestmentTable } from "@/components/GroupedInvestmentTable";
@@ -214,7 +215,10 @@ const FranchiseDetail = () => {
     );
   }
 
-  if (isError || !franchise) {
+  if (isError || !franchise || page?.isComingSoon) {
+    if (page?.isComingSoon) {
+      return <NotFound />;
+    }
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Navbar />

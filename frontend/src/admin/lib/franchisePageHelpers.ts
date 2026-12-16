@@ -307,12 +307,10 @@ export const TIER_TABLE_PRESET: Pick<
     "GOR Share",
   ],
   rows: [
-    ["Tier 1 City — Salon", "₹1 Cr", "₹1.5 Cr", "1,500+", "2.00%", "24%", "20%"],
-    ["Tier 2 City — Salon", "₹75 L", "₹1 Cr", "1,500+", "2.00%", "24%", "20%"],
-    ["Tier 1 City — Spa", "₹1 Cr", "₹1.5 Cr", "2,000+", "2.00%", "24%", "20%"],
-    ["Tier 2 City — Spa", "₹75 L", "₹1 Cr", "2,000+", "2.00%", "24%", "20%"],
-    ["Tier 1 City — Spalon (Spa & Salon)", "₹2 Cr", "₹3 Cr", "3,500+", "2.00%", "24%", "20%"],
-    ["Tier 2 City — Spalon (Spa & Salon)", "₹1.5 Cr", "₹2.5 Cr", "3,500+", "2.00%", "24%", "20%"],
+    ["Tier 1 — Format A", "₹1 Cr", "₹1.5 Cr", "1,500+", "2.00%", "24%", "20%"],
+    ["Tier 2 — Format A", "₹75 L", "₹1 Cr", "1,500+", "2.00%", "24%", "20%"],
+    ["Tier 1 — Format B", "₹2 Cr", "₹3 Cr", "3,500+", "2.00%", "24%", "20%"],
+    ["Tier 2 — Format B", "₹1.5 Cr", "₹2.5 Cr", "3,500+", "2.00%", "24%", "20%"],
   ],
   footnote:
     "Condition: Minimum payout protection (2% monthly / 24% p.a.) or 20% of gross operating revenue, whichever is higher. Terms & conditions apply.",
@@ -408,7 +406,7 @@ export const HERO_PLACEHOLDERS = [
   { label: 'e.g. INVESTMENT', value: 'e.g. ₹75 L – ₹3 Cr' },
   { label: 'e.g. ANNUAL RETURN', value: 'e.g. 24% Per Annum' },
   { label: 'e.g. ROI PERIOD', value: 'e.g. 25 Months' },
-  { label: 'e.g. MODEL', value: 'e.g. FOCO' },
+  { label: 'MODEL', value: 'Operating Model' },
 ];
 
 export const BLUEPRINT_PLACEHOLDERS = [
@@ -1203,7 +1201,7 @@ export const UNIT_TYPE_PRESETS: Preset[] = [
 
 /** Amenity presets (Section 7 — Property) */
 export const AMENITY_PRESETS: Preset[] = [
-  { label: 'Spa & Wellness Sanctuary', icon: 'spa' },
+  { label: 'Hospitality & Sanctuary', icon: 'spa' },
   { label: 'Waterfront Living & Water Body', icon: 'water' },
   { label: 'Ocean Waves & Vitality Pool', icon: 'waves' },
   { label: 'Eco & Biophilic Green Sanctuary', icon: 'eco' },

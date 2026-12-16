@@ -41,6 +41,7 @@ export const AdminInquiriesList: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | "">("");
   const [investmentTypeFilter, setInvestmentTypeFilter] = useState<string>("");
   const [franchiseModelFilter, setFranchiseModelFilter] = useState<string>("");
+  const [franchiseModelOptions, setFranchiseModelOptions] = useState<string[]>([]);
   const [ctaSourceFilter, setCtaSourceFilter] = useState<string>("");
   const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
@@ -86,6 +87,17 @@ export const AdminInquiriesList: React.FC = () => {
       }
     };
     loadProps();
+    const loadModels = async () => {
+      try {
+        const res = await api.get<ApiResponse<string[]>>("/inquiries/franchise-models");
+        if (res.data.success && Array.isArray(res.data.data)) {
+          setFranchiseModelOptions(res.data.data);
+        }
+      } catch {
+        // quiet error
+      }
+    };
+    loadModels();
   }, []);
 
   const fetchInquiries = useCallback(async () => {
@@ -512,9 +524,11 @@ export const AdminInquiriesList: React.FC = () => {
               className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All Franchise Models</option>
-              <option value="FOCO">FOCO</option>
-              <option value="FOFO">FOFO</option>
-              <option value="GENERAL">General</option>
+              {franchiseModelOptions.map((model) => (
+                <option key={model} value={model}>
+                  {model}
+                </option>
+              ))}
             </select>
             <ChevronDown className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
           </div>

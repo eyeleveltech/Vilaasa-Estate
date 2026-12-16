@@ -311,7 +311,7 @@ export interface CreatePropertyInput {
   verdictQuote?: string;
   verdictAuthor?: string;
   verdictTitle?: string;
-  franchiseModel?: "FOCO" | "FOFO" | "FICO" | "";
+  franchiseModel?: string;
   minTicketSize?: number;
   totalProjectCost?: number;
   paybackPeriodYears?: number;
@@ -333,7 +333,7 @@ export type UpdatePropertyInput = Partial<CreatePropertyInput>;
 export interface PropertyFilterQuery {
   status?: PropertyStatus;
   type?: PropertyType;
-  franchiseModel?: "FOCO" | "FOFO" | "FICO";
+  franchiseModel?: string;
   country?: string;
   city?: string;
   minPrice?: number;

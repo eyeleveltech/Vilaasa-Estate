@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Currency, InquiryStatus, LeadSource } from "@prisma/client";
 
-export const FRANCHISE_MODELS = ["FOCO", "FOFO", "GENERAL"] as const;
+export const FRANCHISE_MODEL_CODE_REGEX = /^[A-Z]{2,10}$/;
 export const FRANCHISE_CTA_SOURCES = [
   "hero",
   "fofo_card",
@@ -9,6 +9,14 @@ export const FRANCHISE_CTA_SOURCES = [
   "faq",
   "listing",
 ] as const;
+
+const FranchiseModelCodeSchema = z
+  .string()
+  .trim()
+  .regex(
+    FRANCHISE_MODEL_CODE_REGEX,
+    "Franchise model code must be 2–10 uppercase letters",
+  );
 
 export const CreateInquirySchema = z.object({
   name: z.string().min(2, "Name is required").trim(),
@@ -28,7 +36,7 @@ export const CreateInquirySchema = z.object({
   notes: z.string().optional(),
   sendEmail: z.boolean().default(true).optional(),
   intent: z.enum(["UNLOCK_VIEW", "INQUIRY"]).default("INQUIRY").optional(),
-  franchiseModel: z.enum(FRANCHISE_MODELS).optional(),
+  franchiseModel: FranchiseModelCodeSchema.optional(),
   ctaSource: z.enum(FRANCHISE_CTA_SOURCES).optional(),
 });
 
@@ -53,7 +61,7 @@ export const InquiryFilterSchema = z.object({
   propertyId: z.string().optional(),
   source: z.nativeEnum(LeadSource).optional(),
   investmentType: z.string().optional(),
-  franchiseModel: z.enum(FRANCHISE_MODELS).optional(),
+  franchiseModel: FranchiseModelCodeSchema.optional(),
   ctaSource: z.enum(FRANCHISE_CTA_SOURCES).optional(),
   search: z.string().optional(),
   page: z.coerce.number().int().positive().default(1),

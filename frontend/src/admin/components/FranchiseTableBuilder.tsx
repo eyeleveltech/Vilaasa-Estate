@@ -260,7 +260,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
           <Input
             value={value.accent || ""}
             onChange={(e) => onChange({ ...value, accent: e.target.value })}
-            placeholder="e.g. FOCO model"
+            placeholder="e.g. Primary model"
             maxLength={160}
             className="bg-background/60"
           />

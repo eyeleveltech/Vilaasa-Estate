@@ -151,9 +151,25 @@ describe("Franchise lead attribution + admin alert", async () => {
     assert.equal(adminCalls.length, 0);
   });
 
-  it("rejects values outside the allow-list", () => {
+  it("accepts any 2-10 uppercase letter model code and rejects invalid values", () => {
     assert.equal(
-      CreateInquirySchema.safeParse({ ...baseBody, franchiseModel: "XYZ" }).success,
+      CreateInquirySchema.safeParse({ ...baseBody, franchiseModel: "COCO" }).success,
+      true,
+    );
+    assert.equal(
+      CreateInquirySchema.safeParse({ ...baseBody, franchiseModel: "MASTER" }).success,
+      true,
+    );
+    assert.equal(
+      CreateInquirySchema.safeParse({ ...baseBody, franchiseModel: "A" }).success,
+      false,
+    );
+    assert.equal(
+      CreateInquirySchema.safeParse({ ...baseBody, franchiseModel: "foco" }).success,
+      false,
+    );
+    assert.equal(
+      CreateInquirySchema.safeParse({ ...baseBody, franchiseModel: "ABCDEFGHIJK" }).success,
       false,
     );
     assert.equal(
