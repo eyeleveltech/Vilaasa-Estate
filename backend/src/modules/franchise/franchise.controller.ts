@@ -19,6 +19,7 @@ const JSON_COLUMNS = new Set([
   "aboutSection",
   "productsServices",
   "faqs",
+  "statBoxes",
 ]);
 
 const sanitizeFranchisePageData = (raw: Record<string, unknown>) => {

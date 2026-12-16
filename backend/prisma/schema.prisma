@@ -801,6 +801,7 @@ model FranchisePage {
   contactCtaLabel      String?
   heroAccent           String?
   faqInitialCount      Int?
+  statBoxes            Json?
 
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt

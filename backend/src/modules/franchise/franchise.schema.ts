@@ -173,6 +173,7 @@ export const FranchisePageSchema = z.object({
       heading: z.string().max(255).optional().nullable(),
       legalEntity: z.string().max(255).optional().nullable(),
       intro: z.string().max(1500).optional().nullable(),
+      missionQuote: z.string().max(1000).optional().nullable(),
       bullets: z.array(z.string().max(400)).default([]),
     })
     .optional()
@@ -190,6 +191,8 @@ export const FranchisePageSchema = z.object({
           }),
         )
         .default([]),
+      productsLine: z.string().max(500).optional().nullable(),
+      productBrands: z.array(z.string().max(120)).default([]),
     })
     .optional()
     .nullable(),
@@ -211,6 +214,19 @@ export const FranchisePageSchema = z.object({
   contactCtaLabel: z.string().max(120).optional().nullable(),
   heroAccent: z.string().max(160).optional().nullable(),
   faqInitialCount: z.number().int().min(1).max(50).optional().nullable(),
+  statBoxes: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        value: z.string().max(80),
+        label: z.string().max(160),
+        note: z.string().max(255).optional().nullable(),
+        highlight: z.boolean().optional().nullable(),
+      }),
+    )
+    .max(4)
+    .optional()
+    .nullable(),
 });
 
 export type FranchisePageInput = z.infer<typeof FranchisePageSchema>;

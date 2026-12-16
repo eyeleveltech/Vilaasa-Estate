@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -262,9 +263,13 @@ const FranchiseDetail = () => {
   const aboutSec = page?.aboutSection;
   const psSec = page?.productsServices;
   const faqs = page?.faqs || [];
+  const statBoxes = (page?.statBoxes || []).filter(
+    (s) => s.value?.trim() || s.label?.trim(),
+  );
   const governanceCards = page?.ecosystemCards || [];
 
   const showHero = visibility["sec-hero"] !== false;
+  const showStats = visibility["sec-stats"] !== false && statBoxes.length > 0;
   const showModels =
     visibility["sec-operating-models"] !== false &&
     Boolean(opModels?.cards && opModels.cards.length > 0);
@@ -274,10 +279,17 @@ const FranchiseDetail = () => {
   const hasAboutContent = Boolean(
     aboutSec?.legalEntity ||
       aboutSec?.intro ||
+      aboutSec?.missionQuote ||
       (aboutSec?.bullets && aboutSec.bullets.length > 0) ||
       (franchise.description && franchise.description.length > 0),
   );
-  const hasPsContent = Boolean(psSec?.groups && psSec.groups.length > 0);
+  const hasProductsStrip = Boolean(
+    psSec?.productsLine?.trim() ||
+      (psSec?.productBrands && psSec.productBrands.length > 0),
+  );
+  const hasPsContent = Boolean(
+    (psSec?.groups && psSec.groups.length > 0) || hasProductsStrip,
+  );
   const showAboutPs =
     visibility["sec-about-ps"] !== false && (hasAboutContent || hasPsContent);
   const showContact = visibility["sec-contact"] !== false;
@@ -286,6 +298,26 @@ const FranchiseDetail = () => {
   const showFaqs = visibility["sec-faqs"] !== false && faqs.length > 0;
   const showGovernance =
     visibility["sec-governance"] === true && governanceCards.length > 0;
+
+  const faqJsonLd = (() => {
+    if (!showFaqs) return null;
+    const mainEntity = faqs
+      .filter((f) => f.question?.trim() && f.answer?.trim())
+      .map((f) => ({
+        "@type": "Question",
+        name: f.question.trim(),
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer.trim(),
+        },
+      }));
+    if (mainEntity.length === 0) return null;
+    return JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity,
+    }).replace(/</g, "\\u003c");
+  })();
 
   const faqPreviewCount =
     page?.faqInitialCount && page.faqInitialCount > 0 ? page.faqInitialCount : 4;
@@ -308,6 +340,11 @@ const FranchiseDetail = () => {
         }
         canonical={`https://www.vilaasaestates.com/franchise/${franchise.id}`}
       />
+      {faqJsonLd && (
+        <Helmet>
+          <script type="application/ld+json">{faqJsonLd}</script>
+        </Helmet>
+      )}
       <Navbar />
 
       {/* ================================================================== */}
@@ -499,6 +536,46 @@ const FranchiseDetail = () => {
       )}
 
       <main className="mx-auto max-w-[1360px] px-4 md:px-8 py-14 md:py-20 space-y-16 md:space-y-20">
+        {/* ================================================================== */}
+        {/* 1B. STAT BOXES (HIGHLIGHT METRICS BEFORE OPERATING MODELS)         */}
+        {/* ================================================================== */}
+        {showStats && (
+          <section id="franchise-stats" aria-label="Key figures">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {statBoxes.slice(0, 4).map((stat, idx) => (
+                <div
+                  key={stat.id || idx}
+                  className={`rounded-2xl border p-6 sm:p-7 flex flex-col justify-center transition-colors ${
+                    stat.highlight
+                      ? "border-[#DFAC2A]/70 bg-[#DFAC2A]/[0.07]"
+                      : "border-border/70 bg-[#0B130F]"
+                  }`}
+                >
+                  <p
+                    className={`font-serif font-normal text-[#DFAC2A] leading-tight ${
+                      stat.highlight
+                        ? "text-4xl sm:text-5xl"
+                        : "text-3xl sm:text-4xl"
+                    }`}
+                  >
+                    {stat.value}
+                  </p>
+                  {stat.label && (
+                    <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#81988C]">
+                      {stat.label}
+                    </p>
+                  )}
+                  {stat.note && (
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#81988C]/90">
+                      {stat.note}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* ================================================================== */}
         {/* 2. OPERATING MODELS (FOCO | FOFO — FACTUAL OVERVIEW ONLY)          */}
         {/* ================================================================== */}
@@ -761,6 +838,12 @@ const FranchiseDetail = () => {
                       </p>
                     )}
 
+                    {aboutSec?.missionQuote && (
+                      <blockquote className="border-l-2 border-[#12D363] pl-4 py-1 font-serif italic text-base sm:text-lg leading-relaxed text-[#12D363]">
+                        {aboutSec.missionQuote}
+                      </blockquote>
+                    )}
+
                     {aboutSec?.bullets && aboutSec.bullets.length > 0 ? (
                       <ul className="space-y-2.5 text-sm text-foreground/85">
                         {aboutSec.bullets.map((b, idx) => (
@@ -795,25 +878,45 @@ const FranchiseDetail = () => {
                       </h2>
                     </div>
 
-                    <div className="space-y-5">
-                      {psSec.groups.map((grp, idx) => (
-                        <div key={grp.id || idx} className="space-y-2.5">
-                          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
-                            {grp.title}
-                          </h3>
-                          <div className="flex flex-wrap gap-2">
-                            {grp.items.map((item, iIdx) => (
-                              <span
-                                key={iIdx}
-                                className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 text-xs text-foreground/90"
-                              >
-                                {item}
-                              </span>
-                            ))}
+                    {psSec.groups.length > 0 && (
+                      <div className="space-y-5">
+                        {psSec.groups.map((grp, idx) => (
+                          <div key={grp.id || idx} className="space-y-2.5">
+                            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                              {grp.title}
+                            </h3>
+                            <div className="flex flex-wrap gap-2">
+                              {grp.items.map((item, iIdx) => (
+                                <span
+                                  key={iIdx}
+                                  className="rounded-lg border border-border/70 bg-background/60 px-3 py-1.5 text-xs text-foreground/90"
+                                >
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {hasProductsStrip && (
+                      <div className="rounded-xl border border-[#DFAC2A]/45 bg-[#0C1A14] p-4 sm:p-5 space-y-2">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#DFAC2A]">
+                          Products used
+                        </h3>
+                        {psSec.productsLine && (
+                          <p className="text-sm leading-relaxed text-foreground/85">
+                            {psSec.productsLine}
+                          </p>
+                        )}
+                        {psSec.productBrands && psSec.productBrands.length > 0 && (
+                          <p className="text-sm font-medium tracking-wide text-[#FAFAFA]">
+                            {psSec.productBrands.join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

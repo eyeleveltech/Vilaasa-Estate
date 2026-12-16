@@ -85,10 +85,19 @@ export interface InvestmentModuleSection {
   estimatorConfig: ReturnsEstimatorConfig;
 }
 
+export interface StatBoxItem {
+  id?: string;
+  value: string;
+  label: string;
+  note?: string;
+  highlight?: boolean;
+}
+
 export interface AboutSectionData {
   heading: string;
   legalEntity?: string;
   intro?: string;
+  missionQuote?: string;
   bullets: string[];
 }
 
@@ -101,6 +110,8 @@ export interface ProductServiceGroup {
 export interface ProductsServicesSection {
   heading: string;
   groups: ProductServiceGroup[];
+  productsLine?: string;
+  productBrands?: string[];
 }
 
 export interface FranchiseFaqItem {
@@ -143,6 +154,7 @@ export interface FranchisePageData {
   contactCtaLabel?: string;
   heroAccent?: string;
   faqInitialCount?: number;
+  statBoxes?: StatBoxItem[];
 
   // Legacy Dynamic Array Lists (kept for backwards compatibility & optional Governance section)
   heroMetrics: MetricBadge[];
@@ -215,6 +227,7 @@ export interface FranchisePageData {
 
 export const DEFAULT_FRANCHISE_SECTION_VISIBILITY: Record<string, boolean> = {
   "sec-hero": true,
+  "sec-stats": true,
   "sec-operating-models": true,
   "sec-investment-module": true,
   "sec-about-ps": true,
@@ -298,12 +311,15 @@ export const DEFAULT_ABOUT_SECTION: AboutSectionData = {
   heading: "About the Brand",
   legalEntity: "",
   intro: "",
+  missionQuote: "",
   bullets: [],
 };
 
 export const DEFAULT_PRODUCTS_SERVICES: ProductsServicesSection = {
   heading: "Products & Services",
   groups: [],
+  productsLine: "",
+  productBrands: [],
 };
 
 export const formatInrCompact = (amount: number): string => {
@@ -441,8 +457,9 @@ export const DEFAULT_PAGE_DATA: FranchisePageData = {
     estimatorConfig: { ...DEFAULT_ESTIMATOR_CONFIG },
   },
   aboutSection: { ...DEFAULT_ABOUT_SECTION, bullets: [] },
-  productsServices: { ...DEFAULT_PRODUCTS_SERVICES, groups: [] },
+  productsServices: { ...DEFAULT_PRODUCTS_SERVICES, groups: [], productBrands: [] },
   faqs: [],
+  statBoxes: [],
   contactEmail: 'info@vilaasaestates.com',
   contactWhatsapp: '',
   contactPhone: '',
@@ -735,6 +752,7 @@ export const normalizeFranchisePageData = (
     heading: rawAbout?.heading || DEFAULT_ABOUT_SECTION.heading,
     legalEntity: rawAbout?.legalEntity || '',
     intro: rawAbout?.intro || '',
+    missionQuote: rawAbout?.missionQuote || '',
     bullets: Array.isArray(rawAbout?.bullets)
       ? rawAbout.bullets.map((b) => String(b))
       : [],
@@ -750,7 +768,21 @@ export const normalizeFranchisePageData = (
           items: Array.isArray(g?.items) ? g.items.map((item) => String(item)) : [],
         }))
       : [],
+    productsLine: rawPs?.productsLine || '',
+    productBrands: Array.isArray(rawPs?.productBrands)
+      ? rawPs.productBrands.map((b) => String(b)).filter(Boolean)
+      : [],
   };
+
+  const statBoxes: StatBoxItem[] = Array.isArray(raw.statBoxes)
+    ? raw.statBoxes.slice(0, 4).map((s, idx) => ({
+        id: s?.id || `stat-${idx}`,
+        value: s?.value ? String(s.value) : '',
+        label: s?.label ? String(s.label) : '',
+        note: s?.note ? String(s.note) : '',
+        highlight: s?.highlight === true,
+      }))
+    : [];
 
   const faqs: FranchiseFaqItem[] = Array.isArray(raw.faqs)
     ? raw.faqs.map((f, idx) => ({
@@ -786,6 +818,7 @@ export const normalizeFranchisePageData = (
     contactCtaLabel: raw.contactCtaLabel || DEFAULT_PAGE_DATA.contactCtaLabel,
     heroAccent: raw.heroAccent || '',
     faqInitialCount: typeof raw.faqInitialCount === 'number' && raw.faqInitialCount > 0 ? raw.faqInitialCount : undefined,
+    statBoxes,
     heroImage,
     heroMetrics,
     blueprintMetrics,
@@ -865,6 +898,7 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
     heading: data.aboutSection?.heading?.trim() || DEFAULT_ABOUT_SECTION.heading,
     legalEntity: data.aboutSection?.legalEntity?.trim() || '',
     intro: data.aboutSection?.intro?.trim() || '',
+    missionQuote: data.aboutSection?.missionQuote?.trim() || '',
     bullets: (data.aboutSection?.bullets || []).map((b) => b.trim()).filter(Boolean),
   };
 
@@ -877,7 +911,22 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
         title: g.title.trim(),
         items: g.items.map((i) => i.trim()).filter(Boolean),
       })),
+    productsLine: data.productsServices?.productsLine?.trim() || '',
+    productBrands: (data.productsServices?.productBrands || [])
+      .map((b) => b.trim())
+      .filter(Boolean),
   };
+
+  const cleanedStatBoxes: StatBoxItem[] = (data.statBoxes || [])
+    .slice(0, 4)
+    .filter((s) => s.value.trim() || s.label.trim())
+    .map((s, idx) => ({
+      id: s.id || `stat-${idx}`,
+      value: s.value.trim(),
+      label: s.label.trim(),
+      note: s.note?.trim() || '',
+      highlight: s.highlight === true,
+    }));
 
   const cleanedFaqs = (data.faqs || [])
     .filter((f) => f.question.trim() && f.answer.trim())
@@ -912,6 +961,7 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
     contactCtaLabel: data.contactCtaLabel?.trim() || 'Know more details',
     heroAccent: data.heroAccent?.trim() || null,
     faqInitialCount: data.faqInitialCount && data.faqInitialCount > 0 ? Math.floor(data.faqInitialCount) : null,
+    statBoxes: cleanedStatBoxes,
     heroImage,
     sectionVisibility: data.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY,
     metric1Label: data.heroMetrics[0]?.label || '',

@@ -21,6 +21,8 @@ import {
   ExternalLink,
   AlertTriangle,
   Building2,
+  BarChart3,
+  X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
@@ -37,6 +39,7 @@ import {
   AttractionHook,
   OperatingModelCard,
   ProductServiceGroup,
+  StatBoxItem,
   SupportCard,
   COMMON_ICONS,
   detectIconFromKeyword,
@@ -91,6 +94,7 @@ const MODEL_STARTER_CARDS: OperatingModelCard[] = [
 const CMS_SECTIONS = [
   { id: "sec-card", visKey: null, label: "1. Brand & Card" },
   { id: "sec-hero", visKey: "sec-hero", label: "2. Hero & Hooks" },
+  { id: "sec-stats", visKey: "sec-stats", label: "2B. Stat Boxes" },
   { id: "sec-operating-models", visKey: "sec-operating-models", label: "3. Models" },
   { id: "sec-investment-module", visKey: "sec-investment-module", label: "4. Investment Table" },
   { id: "sec-about-ps", visKey: "sec-about-ps", label: "5. About & P&S" },
@@ -110,6 +114,7 @@ export const AdminFranchiseForm: React.FC = () => {
   const [uploadingGallery, setUploadingGallery] = useState<boolean>(false);
   const [uploadingLogo, setUploadingLogo] = useState<boolean>(false);
   const [pasteImageUrl, setPasteImageUrl] = useState<string>("");
+  const [brandInput, setBrandInput] = useState<string>("");
 
   const [property, setProperty] = useState<Property | null>(null);
   const [pageData, setPageData] = useState<FranchisePageData>(DEFAULT_PAGE_DATA);
@@ -129,6 +134,7 @@ export const AdminFranchiseForm: React.FC = () => {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     "sec-card": true,
     "sec-hero": true,
+    "sec-stats": true,
     "sec-operating-models": true,
     "sec-investment-module": true,
     "sec-about-ps": true,
@@ -605,12 +611,16 @@ export const AdminFranchiseForm: React.FC = () => {
   /* --------------------------- Helper Mutators ----------------------------- */
   const cardBullets = pageData.cardBullets || [];
   const attractionHooks = pageData.attractionHooks || [];
+  const statBoxes = pageData.statBoxes || [];
   const opModels = pageData.operatingModels || DEFAULT_OPERATING_MODELS;
   const invModule = pageData.investmentModule || DEFAULT_INVESTMENT_MODULE;
   const aboutSec = pageData.aboutSection || DEFAULT_ABOUT_SECTION;
   const psSec = pageData.productsServices || DEFAULT_PRODUCTS_SERVICES;
   const faqs = pageData.faqs || [];
   const slideshowCount = pageData.galleryImages.filter((g) => g.inSlideshow).length;
+
+  const updateStatBoxes = (next: StatBoxItem[]) =>
+    setPageData((prev) => ({ ...prev, statBoxes: next.slice(0, 4) }));
 
   const updateOpModels = (next: typeof opModels) =>
     setPageData((prev) => ({ ...prev, operatingModels: next }));
@@ -1281,6 +1291,141 @@ export const AdminFranchiseForm: React.FC = () => {
         </section>
 
         {/* ================================================================ */}
+        {/* SECTION 2B: STAT BOXES (OPTIONAL, MAX 4)                         */}
+        {/* ================================================================ */}
+        <section
+          id="sec-stats"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-stats"
+            title="2B. Stat Boxes (After Gallery, Before Models)"
+            icon={<BarChart3 className="h-3.5 w-3.5" />}
+            subtitle="Up to 4 headline figure boxes (e.g. 24%, 25 months, ₹75 L – 3 Cr). Empty = hidden."
+            isExpanded={expandedSections["sec-stats"]}
+            isVisible={sectionVisibility["sec-stats"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-stats")}
+            onToggleVisibility={(v) => toggleVisibility("sec-stats", v)}
+          />
+
+          {expandedSections["sec-stats"] && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                  {statBoxes.length} / 4 stat box(es) configured
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-8 text-xs"
+                  disabled={statBoxes.length >= 4}
+                  onClick={() =>
+                    updateStatBoxes([
+                      ...statBoxes,
+                      {
+                        id: `stat-${Date.now()}`,
+                        value: "",
+                        label: "",
+                        note: "",
+                        highlight: false,
+                      },
+                    ])
+                  }
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Add Stat Box
+                </Button>
+              </div>
+
+              {statBoxes.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {statBoxes.map((stat, idx) => (
+                    <div
+                      key={stat.id || idx}
+                      className={`rounded-xl border p-4 space-y-3 ${
+                        stat.highlight
+                          ? "border-[#DFAC2A]/60 bg-[#DFAC2A]/[0.05]"
+                          : "border-border/70 bg-background/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                          Stat #{idx + 1}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <label className="flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={stat.highlight === true}
+                              onChange={(e) => {
+                                const next = statBoxes.map((s, i) =>
+                                  i === idx ? { ...s, highlight: e.target.checked } : s,
+                                );
+                                updateStatBoxes(next);
+                              }}
+                            />
+                            Highlight
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateStatBoxes(statBoxes.filter((_, i) => i !== idx))
+                            }
+                            className="p-1 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <Input
+                          value={stat.value}
+                          onChange={(e) => {
+                            const next = statBoxes.map((s, i) =>
+                              i === idx ? { ...s, value: e.target.value } : s,
+                            );
+                            updateStatBoxes(next);
+                          }}
+                          placeholder="Value (e.g. 24%)"
+                          maxLength={80}
+                          className="h-8 text-xs font-semibold"
+                        />
+                        <Input
+                          value={stat.label}
+                          onChange={(e) => {
+                            const next = statBoxes.map((s, i) =>
+                              i === idx ? { ...s, label: e.target.value } : s,
+                            );
+                            updateStatBoxes(next);
+                          }}
+                          placeholder="Label (e.g. Minimum payout protection a year)"
+                          maxLength={160}
+                          className="h-8 text-xs"
+                        />
+                      </div>
+
+                      <Input
+                        value={stat.note || ""}
+                        onChange={(e) => {
+                          const next = statBoxes.map((s, i) =>
+                            i === idx ? { ...s, note: e.target.value } : s,
+                          );
+                          updateStatBoxes(next);
+                        }}
+                        placeholder="Optional note (e.g. or 20% of gross operating revenue, whichever is higher)"
+                        maxLength={255}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
         {/* SECTION 3: OPERATING MODELS (FOCO | FOFO — FACTUAL ONLY)         */}
         {/* ================================================================ */}
         <section
@@ -1673,6 +1818,22 @@ export const AdminFranchiseForm: React.FC = () => {
                   />
                 </div>
 
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Mission Quote (Optional — italic emerald pull quote)
+                  </Label>
+                  <textarea
+                    value={aboutSec.missionQuote || ""}
+                    onChange={(e) =>
+                      updateAbout({ ...aboutSec, missionQuote: e.target.value })
+                    }
+                    rows={2}
+                    maxLength={1000}
+                    placeholder="Optional pull quote displayed inside About..."
+                    className="w-full rounded-md border border-input bg-background/70 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-semibold">About Bullet Points</Label>
@@ -1811,6 +1972,96 @@ export const AdminFranchiseForm: React.FC = () => {
                       />
                     </div>
                   ))}
+                </div>
+
+                {/* Products Used Strip (Line + Brands Tag Input) */}
+                <div className="rounded-lg border border-[#DFAC2A]/35 bg-background/60 p-3.5 space-y-3">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#DFAC2A]">
+                    Products Used Strip (Optional — hidden when both empty)
+                  </p>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Products Overview Line</Label>
+                    <textarea
+                      value={psSec.productsLine || ""}
+                      onChange={(e) =>
+                        updatePs({ ...psSec, productsLine: e.target.value })
+                      }
+                      rows={2}
+                      maxLength={500}
+                      placeholder="Short note on product quality or ranges used..."
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-semibold">Product Brands</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={brandInput}
+                        onChange={(e) => setBrandInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === ",") {
+                            e.preventDefault();
+                            const trimmed = brandInput.trim().replace(/,+$/, "");
+                            if (!trimmed) return;
+                            const current = psSec.productBrands || [];
+                            if (!current.includes(trimmed)) {
+                              updatePs({ ...psSec, productBrands: [...current, trimmed] });
+                            }
+                            setBrandInput("");
+                          }
+                        }}
+                        placeholder="Type a brand name and press Enter..."
+                        className="h-8 text-xs bg-background"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 text-xs shrink-0"
+                        onClick={() => {
+                          const trimmed = brandInput.trim().replace(/,+$/, "");
+                          if (!trimmed) return;
+                          const current = psSec.productBrands || [];
+                          if (!current.includes(trimmed)) {
+                            updatePs({ ...psSec, productBrands: [...current, trimmed] });
+                          }
+                          setBrandInput("");
+                        }}
+                      >
+                        <Plus className="h-3.5 w-3.5 mr-1" />
+                        Add
+                      </Button>
+                    </div>
+
+                    {(psSec.productBrands || []).length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {(psSec.productBrands || []).map((brand, bIdx) => (
+                          <span
+                            key={`${brand}-${bIdx}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFAC2A]/45 bg-[#DFAC2A]/10 px-2.5 py-1 text-xs text-foreground"
+                          >
+                            <span>{brand}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updatePs({
+                                  ...psSec,
+                                  productBrands: (psSec.productBrands || []).filter(
+                                    (_, i) => i !== bIdx,
+                                  ),
+                                })
+                              }
+                              className="text-muted-foreground hover:text-destructive"
+                              aria-label={`Remove ${brand}`}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
