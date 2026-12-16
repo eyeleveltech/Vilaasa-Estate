@@ -260,6 +260,8 @@ export interface Inquiry {
   utmCampaign?: string | null;
   followUpDate?: string | null;
   followUpNotes?: string | null;
+  franchiseModel?: string | null;
+  ctaSource?: string | null;
   propertyId?: string | null;
   property?: {
     id: string;

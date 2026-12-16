@@ -10,7 +10,8 @@ import {
   ScheduleFollowUpInput,
   InquiryFilterQuery,
 } from "./inquiry.schema";
-import { sendInquiryConfirmationEmail } from "../../services/email.service";
+import * as emailService from "../../services/email.service";
+const { sendInquiryConfirmationEmail } = emailService;
 
 /**
  * @desc    Submit a new property / investment inquiry
@@ -57,6 +58,8 @@ export const createInquiry = asyncHandler(
         utmSource: data.utmSource,
         utmMedium: data.utmMedium,
         utmCampaign: data.utmCampaign,
+        franchiseModel: data.franchiseModel,
+        ctaSource: data.ctaSource,
         assignedAgentId: req.user?.role === Role.CHANNEL_PARTNER ? req.user.id : undefined,
         notes: data.notes || (isViewUnlock ? "Confidential Dossier Unlocked" : undefined),
         timeline: {
@@ -92,6 +95,23 @@ export const createInquiry = asyncHandler(
       }).catch((err) => console.error("Email dispatch failed:", err));
     }
 
+    // Separate internal alert for franchise leads (never blocks the response)
+    if (data.investmentType.toLowerCase() === "franchise") {
+      Promise.resolve()
+        .then(() =>
+          emailService.franchiseLeadMailer.send({
+            name: inquiry.name,
+            email: inquiry.email,
+            phone: inquiry.phone,
+            franchiseName: propertyName || "General franchise inquiry",
+            model: inquiry.franchiseModel || "GENERAL",
+            source: inquiry.ctaSource || "contact_card",
+            createdAt: inquiry.createdAt,
+          }),
+        )
+        .catch((err) => console.error("Franchise admin alert failed:", err));
+    }
+
     const responseMessage = isViewUnlock
       ? "Dossier unlocked successfully. Enjoy exploring the portfolio asset."
       : "Inquiry submitted successfully. Our luxury advisory team will contact you shortly.";
@@ -118,6 +138,8 @@ export const getInquiries = asyncHandler(
       propertyId,
       source,
       investmentType,
+      franchiseModel,
+      ctaSource,
       search,
       page = 1,
       limit = 20,
@@ -136,6 +158,8 @@ export const getInquiries = asyncHandler(
     if (propertyId) where.propertyId = propertyId;
     if (source) where.source = source;
     if (investmentType) where.investmentType = investmentType;
+    if (franchiseModel) where.franchiseModel = franchiseModel;
+    if (ctaSource) where.ctaSource = ctaSource;
 
     if (search) {
       const searchConditions: Prisma.InquiryWhereInput[] = [
@@ -556,6 +580,36 @@ export const trackPropertyView = asyncHandler(
         { tracked: true, propertyId: property?.id || propertyId },
         "Property view tracked successfully",
       ),
+    );
+  },
+);
+
+/**
+ * @desc    Return distinct franchiseModel codes stored in Inquiry for dynamic Admin filter
+ * @route   GET /api/v1/inquiries/franchise-models
+ * @access  Protected (Super Admin & Channel Partner)
+ */
+export const getFranchiseModelOptions = asyncHandler(
+  async (req: Request, res: Response) => {
+    const isPartner = req.user?.role === Role.CHANNEL_PARTNER;
+    const where: Prisma.InquiryWhereInput = {
+      franchiseModel: { not: null },
+      ...(isPartner && req.user ? { assignedAgentId: req.user.id } : {}),
+    };
+
+    const rows = await prisma.inquiry.findMany({
+      where,
+      select: { franchiseModel: true },
+      distinct: ["franchiseModel"],
+      orderBy: { franchiseModel: "asc" },
+    });
+
+    const models = rows
+      .map((r) => r.franchiseModel)
+      .filter((m): m is string => Boolean(m && m.trim()));
+
+    return res.status(200).json(
+      ApiResponse.ok(models, "Distinct franchise models retrieved successfully"),
     );
   },
 );

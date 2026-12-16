@@ -179,7 +179,7 @@ export const FranchiseFaqManager: React.FC<FranchiseFaqManagerProps> = ({
               <Input
                 value={faq.question}
                 onChange={(e) => updateFaq(idx, "question", e.target.value)}
-                placeholder="Question (e.g. What is the FOCO operating model?)"
+                placeholder="Question (e.g. What is the operating model?)"
                 className="text-xs font-medium bg-background/80"
               />
               <textarea
@@ -222,7 +222,7 @@ export const FranchiseFaqManager: React.FC<FranchiseFaqManagerProps> = ({
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               rows={10}
-              placeholder={`Q: What is the FOCO model?\nA: Franchise Owned, Company Operated — you own the outlet while the brand runs end-to-end daily operations.\n\nQ: What is the agreement tenure?\nA: The agreement is for 5 years and is renewable.`}
+              placeholder={`Q: What is the operating model?\nA: You own the outlet while the brand runs end-to-end daily operations.\n\nQ: What is the agreement tenure?\nA: The agreement is for 5 years and is renewable.`}
               className="w-full rounded-lg border border-border bg-background/70 p-3 text-xs font-mono text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
             />
 

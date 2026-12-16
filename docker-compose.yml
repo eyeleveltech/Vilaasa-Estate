@@ -37,6 +37,8 @@ services:
     # held up by the 10s kill timeout.
     init: true
     env_file:
+      # Backend config (incl. SMTP_* and ADMIN_EMAIL for franchise lead alerts)
+      # is read from .env.production - see .env.production.example.
       - .env.production
     depends_on:
       postgres:

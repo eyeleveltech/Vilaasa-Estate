@@ -498,3 +498,76 @@ export const sendPartnerOnboardingEmail = async (partner: {
   });
 };
 
+
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+export interface FranchiseLeadAdminEmailInput {
+  name: string;
+  email: string;
+  phone: string;
+  franchiseName: string;
+  model: string;
+  source: string;
+  createdAt: Date;
+}
+
+/**
+ * Internal alert to the admin mailbox (ADMIN_EMAIL) for a new franchise lead.
+ * Skips quietly (with a warning) when ADMIN_EMAIL is not configured.
+ */
+export const sendFranchiseLeadAdminEmail = async (
+  lead: FranchiseLeadAdminEmailInput,
+): Promise<{ success: boolean }> => {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
+  if (!adminEmail) {
+    console.warn(
+      "[FranchiseLead] ADMIN_EMAIL is not set - skipping admin alert email.",
+    );
+    return { success: false };
+  }
+
+  const when = lead.createdAt.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const subject = `New franchise lead \u2013 ${lead.franchiseName} \u2013 ${lead.model}`;
+  const rows: Array<[string, string]> = [
+    ["Name", lead.name],
+    ["Email", lead.email],
+    ["Phone", lead.phone],
+    ["Franchise", lead.franchiseName],
+    ["Model", lead.model],
+    ["Source", lead.source],
+    ["Time (IST)", when],
+  ];
+
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const body = `
+    <h2 style="color:#ffffff;font-size:19px;font-weight:400;margin-top:0;">New franchise lead</h2>
+    <table class="info-table">
+      ${rows
+        .map(
+          ([k, v]) =>
+            `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`,
+        )
+        .join("")}
+    </table>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    subject,
+    text,
+    html: wrapInLuxuryTemplate("New franchise lead", body),
+  });
+};
+
+/** Mutable seam so tests can stub the admin alert without module-export patching. */
+export const franchiseLeadMailer = { send: sendFranchiseLeadAdminEmail };

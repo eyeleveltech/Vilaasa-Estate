@@ -6,6 +6,7 @@ import {
   getInquiries,
   getInquiryById,
   getInquiryStats,
+  getFranchiseModelOptions,
   updateInquiryStatus,
   scheduleFollowUp,
   getInquiryTimeline,
@@ -32,6 +33,14 @@ router.get(
   verifyJWT,
   authorizeRoles(Role.SUPER_ADMIN, Role.CHANNEL_PARTNER),
   getInquiryStats,
+);
+
+// Distinct franchise model codes from DB for dynamic Admin filter
+router.get(
+  "/franchise-models",
+  verifyJWT,
+  authorizeRoles(Role.SUPER_ADMIN, Role.CHANNEL_PARTNER),
+  getFranchiseModelOptions,
 );
 
 // Protected inquiries list (Super Admin & Channel Partners)

@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { getFranchisePage, upsertFranchisePage } from "./franchise.controller";
+import {
+  getFranchisePage,
+  upsertFranchisePage,
+  duplicateFranchise,
+} from "./franchise.controller";
 import { FranchisePageSchema } from "./franchise.schema";
 import { validate } from "../../middlewares/validate";
 import { verifyJWT } from "../../middlewares/auth";
@@ -18,6 +22,14 @@ router.put(
   authorizeRoles(Role.SUPER_ADMIN),
   validate(FranchisePageSchema),
   upsertFranchisePage,
+);
+
+// Protected: Super Admin only — duplicate franchise (no gallery copied)
+router.post(
+  "/:propertyId/duplicate",
+  verifyJWT,
+  authorizeRoles(Role.SUPER_ADMIN),
+  duplicateFranchise,
 );
 
 export default router;

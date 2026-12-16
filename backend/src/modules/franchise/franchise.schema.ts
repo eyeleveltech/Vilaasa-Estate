@@ -116,6 +116,18 @@ export const FranchisePageSchema = z.object({
             title: z.string().max(150),
             subtitle: z.string().max(255).optional().nullable(),
             points: z.array(z.string().max(350)).default([]),
+            body: z.string().max(1000).optional().nullable(),
+            tag: z.string().max(60).optional().nullable(),
+            tagTone: z.enum(["emerald", "gold"]).optional().nullable(),
+            detailsOnRequest: z.boolean().optional().nullable(),
+            ctaLabel: z.string().max(80).optional().nullable(),
+            ctaInterest: z
+              .string()
+              .regex(/^[A-Z]{2,10}$/, "Use 2-10 uppercase letters")
+              .optional()
+              .nullable()
+              .or(z.literal("")),
+            linkAnchor: z.string().max(80).optional().nullable(),
           }),
         )
         .default([]),
@@ -125,10 +137,37 @@ export const FranchisePageSchema = z.object({
 
   investmentModule: z
     .object({
+      layout: z.enum(["flat", "grouped"]).optional().default("flat"),
       heading: z.string().max(255).optional().nullable(),
+      accent: z.string().max(160).optional().nullable(),
       subheading: z.string().max(500).optional().nullable(),
       columns: z.array(z.string().max(200)).default([]),
       rows: z.array(z.array(z.string().max(200))).default([]),
+      groups: z
+        .array(
+          z.object({
+            label: z.string().max(120),
+            rows: z
+              .array(
+                z.object({
+                  tier: z.string().max(80),
+                  cells: z.array(z.string().max(200)).default([]),
+                }),
+              )
+              .default([]),
+          }),
+        )
+        .optional()
+        .nullable(),
+      mergedColumn: z
+        .object({
+          afterIndex: z.coerce.number().int().min(1),
+          top: z.string().max(80),
+          bottom: z.string().max(160),
+        })
+        .optional()
+        .nullable(),
+      tierKey: z.string().max(400).optional().nullable(),
       footnote: z.string().max(600).optional().nullable(),
       termsHighlights: z
         .array(
@@ -161,6 +200,7 @@ export const FranchisePageSchema = z.object({
       heading: z.string().max(255).optional().nullable(),
       legalEntity: z.string().max(255).optional().nullable(),
       intro: z.string().max(1500).optional().nullable(),
+      missionQuote: z.string().max(1000).optional().nullable(),
       bullets: z.array(z.string().max(400)).default([]),
     })
     .optional()
@@ -178,6 +218,8 @@ export const FranchisePageSchema = z.object({
           }),
         )
         .default([]),
+      productsLine: z.string().max(500).optional().nullable(),
+      productBrands: z.array(z.string().max(120)).default([]),
     })
     .optional()
     .nullable(),
@@ -197,6 +239,22 @@ export const FranchisePageSchema = z.object({
   contactWhatsapp: z.string().max(50).optional().nullable(),
   contactPhone: z.string().max(50).optional().nullable(),
   contactCtaLabel: z.string().max(120).optional().nullable(),
+  heroAccent: z.string().max(160).optional().nullable(),
+  faqInitialCount: z.number().int().min(1).max(50).optional().nullable(),
+  galleryLabel: z.string().max(120).optional().nullable(),
+  statBoxes: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        value: z.string().max(80),
+        label: z.string().max(160),
+        note: z.string().max(255).optional().nullable(),
+        highlight: z.boolean().optional().nullable(),
+      }),
+    )
+    .max(4)
+    .optional()
+    .nullable(),
 });
 
 export type FranchisePageInput = z.infer<typeof FranchisePageSchema>;

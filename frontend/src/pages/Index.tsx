@@ -23,7 +23,7 @@ const Index = () => {
     <div className="overflow-x-hidden">
       <SEO
         title="Ultra-Luxury Real Estate & High-Yield Franchises"
-        description="Discover exclusive residences and curated high-yield franchise opportunities across India and Dubai with guaranteed certainty."
+        description="Discover exclusive residences and curated high-yield franchise opportunities across India and Dubai with the luxury of certainty."
         canonical="https://www.vilaasaestates.com/"
       />
       <Navbar />

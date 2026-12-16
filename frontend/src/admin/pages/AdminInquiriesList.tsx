@@ -40,6 +40,9 @@ export const AdminInquiriesList: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | "">("");
   const [investmentTypeFilter, setInvestmentTypeFilter] = useState<string>("");
+  const [franchiseModelFilter, setFranchiseModelFilter] = useState<string>("");
+  const [franchiseModelOptions, setFranchiseModelOptions] = useState<string[]>([]);
+  const [ctaSourceFilter, setCtaSourceFilter] = useState<string>("");
   const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
   const [search, setSearch] = useState<string>("");
@@ -84,6 +87,17 @@ export const AdminInquiriesList: React.FC = () => {
       }
     };
     loadProps();
+    const loadModels = async () => {
+      try {
+        const res = await api.get<ApiResponse<string[]>>("/inquiries/franchise-models");
+        if (res.data.success && Array.isArray(res.data.data)) {
+          setFranchiseModelOptions(res.data.data);
+        }
+      } catch {
+        // quiet error
+      }
+    };
+    loadModels();
   }, []);
 
   const fetchInquiries = useCallback(async () => {
@@ -95,6 +109,8 @@ export const AdminInquiriesList: React.FC = () => {
       };
       if (statusFilter) params.status = statusFilter;
       if (search.trim()) params.search = search.trim();
+      if (franchiseModelFilter) params.franchiseModel = franchiseModelFilter;
+      if (ctaSourceFilter) params.ctaSource = ctaSourceFilter;
 
       const res = await api.get<ApiResponse<Inquiry[]>>("/inquiries", {
         params,
@@ -148,7 +164,7 @@ export const AdminInquiriesList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, statusFilter, investmentTypeFilter, dateFrom, dateTo, search]);
+  }, [page, limit, statusFilter, investmentTypeFilter, franchiseModelFilter, ctaSourceFilter, dateFrom, dateTo, search]);
 
   useEffect(() => {
     fetchInquiries();
@@ -157,6 +173,8 @@ export const AdminInquiriesList: React.FC = () => {
   const clearFilters = () => {
     setStatusFilter("");
     setInvestmentTypeFilter("");
+    setFranchiseModelFilter("");
+    setCtaSourceFilter("");
     setDateFrom("");
     setDateTo("");
     setSearch("");
@@ -442,7 +460,7 @@ export const AdminInquiriesList: React.FC = () => {
 
       {/* Comprehensive Filter Bar */}
       <div className="rounded-xl border border-border bg-card p-4 shadow-xl">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -466,7 +484,7 @@ export const AdminInquiriesList: React.FC = () => {
                 setStatusFilter(e.target.value as InquiryStatus | "");
                 setPage(1);
               }}
-              className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="NEW">Pending Callback</option>
@@ -484,13 +502,53 @@ export const AdminInquiriesList: React.FC = () => {
                 setInvestmentTypeFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All Types</option>
               <option value="real-estate">Real Estate</option>
               <option value="franchise">Franchise</option>
               <option value="asset-management">Asset Management</option>
               <option value="hotel-management">Hotel Management</option>
+            </select>
+            <ChevronDown className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+          </div>
+
+          {/* Franchise Model Filter */}
+          <div className="relative">
+            <select
+              value={franchiseModelFilter}
+              onChange={(e) => {
+                setFranchiseModelFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+            >
+              <option value="">All Franchise Models</option>
+              {franchiseModelOptions.map((model) => (
+                <option key={model} value={model}>
+                  {model}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+          </div>
+
+          {/* CTA Source Filter */}
+          <div className="relative">
+            <select
+              value={ctaSourceFilter}
+              onChange={(e) => {
+                setCtaSourceFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+            >
+              <option value="">All CTA Sources</option>
+              <option value="hero">Hero button</option>
+              <option value="fofo_card">FOFO card</option>
+              <option value="contact_card">Contact card</option>
+              <option value="faq">FAQ</option>
+              <option value="listing">Listing</option>
             </select>
             <ChevronDown className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
           </div>
@@ -523,6 +581,8 @@ export const AdminInquiriesList: React.FC = () => {
             />
             {(statusFilter ||
               investmentTypeFilter ||
+              franchiseModelFilter ||
+              ctaSourceFilter ||
               dateFrom ||
               dateTo ||
               search) && (
@@ -549,6 +609,8 @@ export const AdminInquiriesList: React.FC = () => {
                 <th className="py-3 px-4">Client Details</th>
                 <th className="py-3 px-4">Contact</th>
                 <th className="py-3 px-4">Category & Budget</th>
+                <th className="py-3 px-4">Franchise Model</th>
+                <th className="py-3 px-4">CTA Source</th>
                 <th className="py-3 px-4">Target Property</th>
                 <th className="py-3 px-4">Status & Follow-up</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -557,14 +619,14 @@ export const AdminInquiriesList: React.FC = () => {
             <tbody className="divide-y divide-border">
               {loading && inquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                  <td colSpan={9} className="py-12 text-center text-muted-foreground">
                     <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin text-primary" />
                     <p>Loading inquiries pipeline...</p>
                   </td>
                 </tr>
               ) : inquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                  <td colSpan={9} className="py-12 text-center text-muted-foreground">
                     No client inquiries match the specified filter criteria.
                   </td>
                 </tr>
@@ -633,6 +695,24 @@ export const AdminInquiriesList: React.FC = () => {
                           <div className="font-mono text-[11px] font-bold text-primary">
                             {inquiry.currency || "AED"} {inquiry.investmentRange || "-"}
                           </div>
+                        </td>
+
+                        {/* Franchise Model */}
+                        <td className="py-3.5 px-4 text-[11px]">
+                          {inquiry.franchiseModel ? (
+                            <span className="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 font-semibold text-gold">
+                              {inquiry.franchiseModel}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">&mdash;</span>
+                          )}
+                        </td>
+
+                        {/* CTA Source */}
+                        <td className="py-3.5 px-4 text-[11px] capitalize text-muted-foreground">
+                          {inquiry.ctaSource
+                            ? inquiry.ctaSource.replace(/_/g, " ")
+                            : "\u2014"}
                         </td>
 
                         {/* Target Property */}
@@ -729,7 +809,7 @@ export const AdminInquiriesList: React.FC = () => {
                       {isExpanded && (
                         <tr>
                           <td
-                            colSpan={7}
+                            colSpan={9}
                             className="bg-secondary/20 p-4 border-y border-border"
                           >
                             <div className="space-y-4 pl-8">

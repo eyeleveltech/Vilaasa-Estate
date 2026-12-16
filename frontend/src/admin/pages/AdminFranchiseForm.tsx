@@ -21,6 +21,8 @@ import {
   ExternalLink,
   AlertTriangle,
   Building2,
+  BarChart3,
+  X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
@@ -37,6 +39,7 @@ import {
   AttractionHook,
   OperatingModelCard,
   ProductServiceGroup,
+  StatBoxItem,
   SupportCard,
   COMMON_ICONS,
   detectIconFromKeyword,
@@ -58,39 +61,49 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
 
 const QUICK_HOOK_PRESETS: Array<{ title: string; highlight: string }> = [
   { title: "High Returns", highlight: "Up to 24% p.a." },
-  { title: "Guaranteed Payouts", highlight: "2% Monthly" },
+  { title: "Minimum Payout Protection", highlight: "2% Monthly" },
   { title: "Your Returns Are Protected", highlight: "Minimum Protection" },
   { title: "As High As 24% Per Annum", highlight: "24% p.a." },
 ];
 
+const toSlug = (text: string): string =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 const MODEL_STARTER_CARDS: OperatingModelCard[] = [
   {
-    id: "starter-foco",
-    badge: "Years 1–5",
-    title: "FOCO Model",
-    subtitle: "Franchise Owned, Company Operated",
+    id: "starter-primary",
+    badge: "Primary",
+    title: "Managed Model",
+    subtitle: "Investor-owned, operator-managed",
     points: [
       "Investor owns the business asset while the brand runs end-to-end daily operations.",
       "Staffing, SOPs, training, procurement, and quality audits are managed centrally.",
-      "Structured monthly payout protection with transparent ERP & CCTV visibility.",
+      "Structured monthly payout protection with transparent operational reporting.",
     ],
   },
   {
-    id: "starter-fofo",
-    badge: "Post Year 5 (Optional)",
-    title: "FOFO Transition",
-    subtitle: "Franchise Owned, Franchise Operated",
-    points: [
-      "Optional transition to full operational ownership after 5 years of guided learning.",
-      "Retain 90–95% of operating margins with a 5–10% brand royalty.",
-      "Take over an established, profitable outlet backed by brand systems.",
-    ],
+    id: "starter-secondary",
+    badge: "Details on request",
+    title: "Operator Model",
+    subtitle: "Investor-owned and operated under brand standards",
+    body: "Detailed commercial terms for this operating model are shared directly on request.",
+    tag: "Details on request",
+    tagTone: "gold",
+    detailsOnRequest: true,
+    ctaLabel: "Request details",
+    ctaInterest: "",
+    points: [],
   },
 ];
 
 const CMS_SECTIONS = [
   { id: "sec-card", visKey: null, label: "1. Brand & Card" },
   { id: "sec-hero", visKey: "sec-hero", label: "2. Hero & Hooks" },
+  { id: "sec-stats", visKey: "sec-stats", label: "2B. Stat Boxes" },
   { id: "sec-operating-models", visKey: "sec-operating-models", label: "3. Models" },
   { id: "sec-investment-module", visKey: "sec-investment-module", label: "4. Investment Table" },
   { id: "sec-about-ps", visKey: "sec-about-ps", label: "5. About & P&S" },
@@ -110,18 +123,22 @@ export const AdminFranchiseForm: React.FC = () => {
   const [uploadingGallery, setUploadingGallery] = useState<boolean>(false);
   const [uploadingLogo, setUploadingLogo] = useState<boolean>(false);
   const [pasteImageUrl, setPasteImageUrl] = useState<string>("");
+  const [brandInput, setBrandInput] = useState<string>("");
 
   const [property, setProperty] = useState<Property | null>(null);
   const [pageData, setPageData] = useState<FranchisePageData>(DEFAULT_PAGE_DATA);
 
   // Core Property-level commercial fields (explicit, never regex-guessed or hardcoded!)
-  const [franchiseModel, setFranchiseModel] = useState<string>("FOCO");
+  const [slug, setSlug] = useState<string>("");
+  const [slugTouched, setSlugTouched] = useState<boolean>(isEditMode);
+  const [slugError, setSlugError] = useState<string>("");
+  const [franchiseModel, setFranchiseModel] = useState<string>("");
   const [payoutFrequency, setPayoutFrequency] = useState<"MONTHLY" | "QUARTERLY" | "ANNUALLY">("MONTHLY");
-  const [startingInvestmentInr, setStartingInvestmentInr] = useState<string>("7500000");
-  const [annualRoiPercent, setAnnualRoiPercent] = useState<string>("24");
-  const [roiMonths, setRoiMonths] = useState<string>("25");
-  const [agreementYears, setAgreementYears] = useState<string>("5");
-  const [city, setCity] = useState<string>("Chennai");
+  const [startingInvestmentInr, setStartingInvestmentInr] = useState<string>("");
+  const [annualRoiPercent, setAnnualRoiPercent] = useState<string>("");
+  const [roiMonths, setRoiMonths] = useState<string>("");
+  const [agreementYears, setAgreementYears] = useState<string>("");
+  const [city, setCity] = useState<string>("");
   const [country, setCountry] = useState<string>("India");
   const [brochureUrl, setBrochureUrl] = useState<string>("");
 
@@ -129,6 +146,7 @@ export const AdminFranchiseForm: React.FC = () => {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     "sec-card": true,
     "sec-hero": true,
+    "sec-stats": true,
     "sec-operating-models": true,
     "sec-investment-module": true,
     "sec-about-ps": true,
@@ -194,7 +212,9 @@ export const AdminFranchiseForm: React.FC = () => {
 
       if (fetchedProp) {
         setProperty(fetchedProp);
-        setFranchiseModel(fetchedProp.franchiseModel || "FOCO");
+        setSlug(fetchedProp.slug || "");
+        setSlugTouched(true);
+        setFranchiseModel(fetchedProp.franchiseModel || "");
         const freq = fetchedProp.yieldPayoutFrequency;
         setPayoutFrequency(
           freq === "QUARTERLY" || freq === "ANNUALLY" ? freq : "MONTHLY",
@@ -500,12 +520,39 @@ export const AdminFranchiseForm: React.FC = () => {
       return;
     }
 
-    const numericInvestment = Number(startingInvestmentInr.replace(/,/g, "")) || 0;
-    const numericRoi = Number(annualRoiPercent) || 0;
-    const numericRoiMonths = Number(roiMonths) || 0;
+    const resolvedSlug = toSlug(slug.trim() || resolvedName);
+    if (!resolvedSlug || resolvedSlug.length < 2) {
+      setSlugError("Please enter a valid URL slug (at least 2 letters or numbers).");
+      toast.error("Please enter a valid URL slug.");
+      scrollToSection("sec-card");
+      return;
+    }
+    setSlugError("");
+
+    // Validate slug uniqueness before saving
+    try {
+      const checkRes = await api.get<ApiResponse<Property>>(`/properties/${resolvedSlug}`);
+      const existingBySlug = checkRes.data?.data;
+      if (existingBySlug && existingBySlug.id !== id) {
+        const msg = `The URL slug "${resolvedSlug}" is already in use. Please choose a unique slug.`;
+        setSlugError(msg);
+        toast.error(msg);
+        scrollToSection("sec-card");
+        return;
+      }
+    } catch {
+      // 404 = slug is available
+    }
+
+    const isComingSoon = Boolean(pageData.isComingSoon);
+    const numericInvestment = isComingSoon
+      ? 0
+      : Number(startingInvestmentInr.replace(/,/g, "")) || 0;
+    const numericRoi = isComingSoon ? 0 : Number(annualRoiPercent) || 0;
+    const numericRoiMonths = isComingSoon ? 0 : Number(roiMonths) || 0;
     const numericPaybackYears =
       numericRoiMonths > 0 ? Math.round((numericRoiMonths / 12) * 100) / 100 : null;
-    const numericAgreementYears = Number(agreementYears) || null;
+    const numericAgreementYears = isComingSoon ? null : Number(agreementYears) || null;
 
     const aboutText =
       pageData.aboutSection?.intro?.trim() ||
@@ -528,6 +575,7 @@ export const AdminFranchiseForm: React.FC = () => {
 
     const propertyPayload = {
       name: resolvedName,
+      slug: resolvedSlug,
       type: "FRANCHISE" as const,
       customType: pageData.verticalLabel?.trim() || "Franchise Opportunity",
       tagline: pageData.subheading.trim() || null,
@@ -536,7 +584,7 @@ export const AdminFranchiseForm: React.FC = () => {
       minTicketSize: numericInvestment || null,
       currency: "INR" as const,
       status: "AVAILABLE" as const,
-      franchiseModel: franchiseModel.trim() || "FOCO",
+      franchiseModel: franchiseModel.trim() || undefined,
       expectedAnnualRoi: numericRoi || null,
       rentalYieldPercent: numericRoi || null,
       paybackPeriodYears: numericPaybackYears,
@@ -545,7 +593,7 @@ export const AdminFranchiseForm: React.FC = () => {
       brochureUrl: brochureUrl.trim() || null,
       sectionVisibility: finalPagePayload.sectionVisibility,
       location: {
-        city: city.trim() || "Chennai",
+        city: city.trim() || "Multiple Locations",
         country: country.trim() || "India",
       },
       media: finalPagePayload.galleryImages.map((img, idx) => ({
@@ -605,6 +653,7 @@ export const AdminFranchiseForm: React.FC = () => {
   /* --------------------------- Helper Mutators ----------------------------- */
   const cardBullets = pageData.cardBullets || [];
   const attractionHooks = pageData.attractionHooks || [];
+  const statBoxes = pageData.statBoxes || [];
   const opModels = pageData.operatingModels || DEFAULT_OPERATING_MODELS;
   const invModule = pageData.investmentModule || DEFAULT_INVESTMENT_MODULE;
   const aboutSec = pageData.aboutSection || DEFAULT_ABOUT_SECTION;
@@ -612,8 +661,19 @@ export const AdminFranchiseForm: React.FC = () => {
   const faqs = pageData.faqs || [];
   const slideshowCount = pageData.galleryImages.filter((g) => g.inSlideshow).length;
 
+  const updateStatBoxes = (next: StatBoxItem[]) =>
+    setPageData((prev) => ({ ...prev, statBoxes: next.slice(0, 4) }));
+
   const updateOpModels = (next: typeof opModels) =>
     setPageData((prev) => ({ ...prev, operatingModels: next }));
+  const updateOpCard = (
+    idx: number,
+    patch: Partial<(typeof opModels.cards)[number]>,
+  ) =>
+    updateOpModels({
+      ...opModels,
+      cards: opModels.cards.map((c, i) => (i === idx ? { ...c, ...patch } : c)),
+    });
 
   const updateAbout = (next: typeof aboutSec) =>
     setPageData((prev) => ({ ...prev, aboutSection: next }));
@@ -766,17 +826,51 @@ export const AdminFranchiseForm: React.FC = () => {
                   </Label>
                   <Input
                     value={pageData.mainHeadline}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const nextName = e.target.value;
                       setPageData((p) => ({
                         ...p,
-                        mainHeadline: e.target.value,
-                        pageTitle: p.pageTitle || e.target.value,
-                      }))
-                    }
-                    placeholder="e.g. Carlton Wellness & Salons"
+                        mainHeadline: nextName,
+                        pageTitle: p.pageTitle || nextName,
+                      }));
+                      if (!slugTouched) {
+                        setSlug(toSlug(nextName));
+                        setSlugError("");
+                      }
+                    }}
+                    placeholder="e.g. Brand Name"
                     className="bg-background/60"
                     required
                   />
+                  <Input
+                    value={pageData.heroAccent || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, heroAccent: e.target.value }))
+                    }
+                    placeholder="Optional accent line after title (italic, emerald) e.g. Built for steady returns"
+                    className="mt-2 bg-background/60"
+                    maxLength={160}
+                  />
+                  <div className="mt-2 space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">
+                      URL Slug (auto-generated from title, editable)
+                    </Label>
+                    <Input
+                      value={slug}
+                      onChange={(e) => {
+                        setSlugTouched(true);
+                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
+                        setSlugError("");
+                      }}
+                      placeholder="e.g. brand-name"
+                      className={`h-8 text-xs font-mono bg-background/60 ${
+                        slugError ? "border-destructive" : ""
+                      }`}
+                    />
+                    {slugError && (
+                      <p className="text-[11px] text-destructive">{slugError}</p>
+                    )}
+                  </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">
@@ -787,7 +881,7 @@ export const AdminFranchiseForm: React.FC = () => {
                     onChange={(e) =>
                       setPageData((p) => ({ ...p, verticalLabel: e.target.value }))
                     }
-                    placeholder="e.g. Salon & Wellness, Hotels & Resorts"
+                    placeholder="e.g. Hospitality, Retail, Food & Beverage"
                     className="bg-background/60"
                   />
                 </div>
@@ -801,7 +895,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       Brand Group (Optional — for multi-vertical brands)
                     </p>
                     <p className="text-[11px] text-muted-foreground">
-                      Franchises with the same Brand Group Name (e.g. <em>Carlton Wellness Group</em>) display together under one shared Brand Header &amp; Logo on the listing page.
+                      Franchises with the same Brand Group Name display together under one shared Brand Header &amp; Logo on the listing page.
                     </p>
                   </div>
                 </div>
@@ -814,7 +908,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       onChange={(e) =>
                         setPageData((p) => ({ ...p, brandGroup: e.target.value }))
                       }
-                      placeholder="e.g. Carlton Wellness Group (leave blank if standalone)"
+                      placeholder="Leave blank if standalone"
                       className="bg-background/70"
                     />
                   </div>
@@ -907,7 +1001,7 @@ export const AdminFranchiseForm: React.FC = () => {
                   <Input
                     value={franchiseModel}
                     onChange={(e) => setFranchiseModel(e.target.value)}
-                    placeholder="FOCO, FOFO, LICENSING..."
+                    placeholder="e.g. Model code (2–10 uppercase letters)"
                     className="bg-background/60"
                   />
                 </div>
@@ -1039,7 +1133,7 @@ export const AdminFranchiseForm: React.FC = () => {
                     onChange={(e) =>
                       setPageData((p) => ({ ...p, pageTitle: e.target.value }))
                     }
-                    placeholder="e.g. Carlton Wellness & Salons Franchise"
+                    placeholder="e.g. Brand Name Franchise"
                     className="bg-background/60"
                   />
                 </div>
@@ -1239,7 +1333,7 @@ export const AdminFranchiseForm: React.FC = () => {
                             );
                             setPageData((p) => ({ ...p, attractionHooks: next }));
                           }}
-                          placeholder="Hook Title (e.g. Guaranteed Payouts)"
+                          placeholder="Hook Title (e.g. Minimum Payout Protection)"
                           className="h-8 text-xs"
                         />
                       </div>
@@ -1264,7 +1358,142 @@ export const AdminFranchiseForm: React.FC = () => {
         </section>
 
         {/* ================================================================ */}
-        {/* SECTION 3: OPERATING MODELS (FOCO | FOFO — FACTUAL ONLY)         */}
+        {/* SECTION 2B: STAT BOXES (OPTIONAL, MAX 4)                         */}
+        {/* ================================================================ */}
+        <section
+          id="sec-stats"
+          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+        >
+          <FormSectionHeader
+            id="sec-stats"
+            title="2B. Stat Boxes (After Gallery, Before Models)"
+            icon={<BarChart3 className="h-3.5 w-3.5" />}
+            subtitle="Up to 4 headline figure boxes (e.g. 24%, 25 months, ₹75 L – 3 Cr). Empty = hidden."
+            isExpanded={expandedSections["sec-stats"]}
+            isVisible={sectionVisibility["sec-stats"] !== false}
+            onToggleExpanded={() => toggleExpanded("sec-stats")}
+            onToggleVisibility={(v) => toggleVisibility("sec-stats", v)}
+          />
+
+          {expandedSections["sec-stats"] && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                  {statBoxes.length} / 4 stat box(es) configured
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-8 text-xs"
+                  disabled={statBoxes.length >= 4}
+                  onClick={() =>
+                    updateStatBoxes([
+                      ...statBoxes,
+                      {
+                        id: `stat-${Date.now()}`,
+                        value: "",
+                        label: "",
+                        note: "",
+                        highlight: false,
+                      },
+                    ])
+                  }
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Add Stat Box
+                </Button>
+              </div>
+
+              {statBoxes.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {statBoxes.map((stat, idx) => (
+                    <div
+                      key={stat.id || idx}
+                      className={`rounded-xl border p-4 space-y-3 ${
+                        stat.highlight
+                          ? "border-[#DFAC2A]/60 bg-[#DFAC2A]/[0.05]"
+                          : "border-border/70 bg-background/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                          Stat #{idx + 1}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <label className="flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={stat.highlight === true}
+                              onChange={(e) => {
+                                const next = statBoxes.map((s, i) =>
+                                  i === idx ? { ...s, highlight: e.target.checked } : s,
+                                );
+                                updateStatBoxes(next);
+                              }}
+                            />
+                            Highlight
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateStatBoxes(statBoxes.filter((_, i) => i !== idx))
+                            }
+                            className="p-1 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <Input
+                          value={stat.value}
+                          onChange={(e) => {
+                            const next = statBoxes.map((s, i) =>
+                              i === idx ? { ...s, value: e.target.value } : s,
+                            );
+                            updateStatBoxes(next);
+                          }}
+                          placeholder="Value (e.g. 24%)"
+                          maxLength={80}
+                          className="h-8 text-xs font-semibold"
+                        />
+                        <Input
+                          value={stat.label}
+                          onChange={(e) => {
+                            const next = statBoxes.map((s, i) =>
+                              i === idx ? { ...s, label: e.target.value } : s,
+                            );
+                            updateStatBoxes(next);
+                          }}
+                          placeholder="Label (e.g. Minimum payout protection a year)"
+                          maxLength={160}
+                          className="h-8 text-xs"
+                        />
+                      </div>
+
+                      <Input
+                        value={stat.note || ""}
+                        onChange={(e) => {
+                          const next = statBoxes.map((s, i) =>
+                            i === idx ? { ...s, note: e.target.value } : s,
+                          );
+                          updateStatBoxes(next);
+                        }}
+                        placeholder="Optional note (e.g. or 20% of gross operating revenue, whichever is higher)"
+                        maxLength={255}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================ */}
+        {/* SECTION 3: OPERATING MODELS (FACTUAL ONLY)                       */}
         {/* ================================================================ */}
         <section
           id="sec-operating-models"
@@ -1272,7 +1501,7 @@ export const AdminFranchiseForm: React.FC = () => {
         >
           <FormSectionHeader
             id="sec-operating-models"
-            title="3. Operating Models (e.g. FOCO | FOFO)"
+            title="3. Operating Models"
             icon={<Layers className="h-3.5 w-3.5" />}
             subtitle="Side-by-side factual model cards (0, 1, or 2+ cards) — strictly factual overview."
             isExpanded={expandedSections["sec-operating-models"]}
@@ -1286,8 +1515,7 @@ export const AdminFranchiseForm: React.FC = () => {
               <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 text-xs text-amber-200/90">
                 <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                 <span>
-                  Keep Operating Model cards strictly factual (e.g. <strong>Years 1–5 FOCO</strong> &amp;{" "}
-                  <strong>Post Year 5 Optional FOFO</strong>). Do not include Pros &amp; Cons tables or internal strategy recommendations.
+                  Keep Operating Model cards strictly factual. Do not include Pros &amp; Cons tables or internal strategy recommendations.
                 </span>
               </div>
 
@@ -1338,7 +1566,7 @@ export const AdminFranchiseForm: React.FC = () => {
                     }
                   >
                     <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                    Load FOCO / FOFO Starter
+                    Load Model Cards Starter
                   </Button>
                   <Button
                     type="button"
@@ -1410,7 +1638,7 @@ export const AdminFranchiseForm: React.FC = () => {
                           );
                           updateOpModels({ ...opModels, cards: next });
                         }}
-                        placeholder="Title (e.g. FOCO Model)"
+                        placeholder="Title (e.g. Managed Model)"
                         className="h-8 text-xs font-semibold"
                       />
                     </div>
@@ -1426,6 +1654,82 @@ export const AdminFranchiseForm: React.FC = () => {
                       className="h-8 text-xs"
                     />
 
+                    <textarea
+                      value={card.body || ""}
+                      onChange={(e) => updateOpCard(cardIdx, { body: e.target.value })}
+                      placeholder="Short body text (optional)"
+                      rows={2}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <Input
+                        value={card.tag || ""}
+                        onChange={(e) => updateOpCard(cardIdx, { tag: e.target.value })}
+                        placeholder="Tag pill (e.g. Available now)"
+                        className="h-8 text-xs"
+                      />
+                      <select
+                        value={card.tagTone === "gold" ? "gold" : "emerald"}
+                        onChange={(e) =>
+                          updateOpCard(cardIdx, {
+                            tagTone: e.target.value === "gold" ? "gold" : "emerald",
+                          })
+                        }
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        <option value="emerald">Tag style: Emerald (solid)</option>
+                        <option value="gold">Tag style: Gold (outline)</option>
+                      </select>
+                    </div>
+
+                    <Input
+                      value={card.linkAnchor || ""}
+                      onChange={(e) =>
+                        updateOpCard(cardIdx, { linkAnchor: e.target.value })
+                      }
+                      placeholder="Link anchor id (optional, e.g. investment-structure)"
+                      className="h-8 text-xs"
+                    />
+
+                    <label className="flex items-center gap-2 text-xs font-medium">
+                      <input
+                        type="checkbox"
+                        checked={card.detailsOnRequest === true}
+                        onChange={(e) =>
+                          updateOpCard(cardIdx, { detailsOnRequest: e.target.checked })
+                        }
+                      />
+                      Details on request (hides bullet points, shows a lead button)
+                    </label>
+
+                    {card.detailsOnRequest && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <Input
+                          value={card.ctaLabel || ""}
+                          onChange={(e) =>
+                            updateOpCard(cardIdx, { ctaLabel: e.target.value })
+                          }
+                          placeholder="Button label (default: Request details)"
+                          className="h-8 text-xs"
+                        />
+                        <Input
+                          value={card.ctaInterest || ""}
+                          onChange={(e) =>
+                            updateOpCard(cardIdx, {
+                              ctaInterest: e.target.value
+                                .toUpperCase()
+                                .replace(/[^A-Z]/g, "")
+                                .slice(0, 10),
+                            })
+                          }
+                          placeholder="Model code (2–10 uppercase letters)"
+                          className="h-8 text-xs"
+                        />
+                      </div>
+                    )}
+
+                    {!card.detailsOnRequest && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-semibold text-muted-foreground">
@@ -1477,6 +1781,7 @@ export const AdminFranchiseForm: React.FC = () => {
                         </div>
                       ))}
                     </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1545,7 +1850,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       onChange={(e) =>
                         updateAbout({ ...aboutSec, heading: e.target.value })
                       }
-                      placeholder="e.g. About Carlton Wellness & Salons"
+                      placeholder="e.g. About the Brand"
                       className="bg-background/70"
                     />
                   </div>
@@ -1558,7 +1863,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       onChange={(e) =>
                         updateAbout({ ...aboutSec, legalEntity: e.target.value })
                       }
-                      placeholder="e.g. Carlton Wellness Centres and Wellness Salons"
+                      placeholder="e.g. Registered Legal Entity Name"
                       className="bg-background/70"
                     />
                   </div>
@@ -1575,6 +1880,22 @@ export const AdminFranchiseForm: React.FC = () => {
                     }
                     rows={2}
                     placeholder="Concise overview of heritage, mission, and credibility..."
+                    className="w-full rounded-md border border-input bg-background/70 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">
+                    Mission Quote (Optional — italic emerald pull quote)
+                  </Label>
+                  <textarea
+                    value={aboutSec.missionQuote || ""}
+                    onChange={(e) =>
+                      updateAbout({ ...aboutSec, missionQuote: e.target.value })
+                    }
+                    rows={2}
+                    maxLength={1000}
+                    placeholder="Optional pull quote displayed inside About..."
                     className="w-full rounded-md border border-input bg-background/70 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   />
                 </div>
@@ -1635,7 +1956,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       Products &amp; Services
                     </p>
                     <p className="text-[11px] text-muted-foreground">
-                      Group services cleanly (e.g. Wellness Services, Salon Services, Products Used). Enter comma-separated items per group.
+                      Group offerings cleanly by category. Enter comma-separated items per group.
                     </p>
                   </div>
                   <Button
@@ -1684,7 +2005,7 @@ export const AdminFranchiseForm: React.FC = () => {
                             );
                             updatePs({ ...psSec, groups: next });
                           }}
-                          placeholder="Group Title (e.g. Wellness Services / Salon Services / Products Used)"
+                          placeholder="Category Group Title"
                           className="h-8 text-xs font-semibold"
                         />
                         <button
@@ -1717,6 +2038,96 @@ export const AdminFranchiseForm: React.FC = () => {
                       />
                     </div>
                   ))}
+                </div>
+
+                {/* Products Used Strip (Line + Brands Tag Input) */}
+                <div className="rounded-lg border border-[#DFAC2A]/35 bg-background/60 p-3.5 space-y-3">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#DFAC2A]">
+                    Products Used Strip (Optional — hidden when both empty)
+                  </p>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Products Overview Line</Label>
+                    <textarea
+                      value={psSec.productsLine || ""}
+                      onChange={(e) =>
+                        updatePs({ ...psSec, productsLine: e.target.value })
+                      }
+                      rows={2}
+                      maxLength={500}
+                      placeholder="Short note on product quality or ranges used..."
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-semibold">Product Brands</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={brandInput}
+                        onChange={(e) => setBrandInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === ",") {
+                            e.preventDefault();
+                            const trimmed = brandInput.trim().replace(/,+$/, "");
+                            if (!trimmed) return;
+                            const current = psSec.productBrands || [];
+                            if (!current.includes(trimmed)) {
+                              updatePs({ ...psSec, productBrands: [...current, trimmed] });
+                            }
+                            setBrandInput("");
+                          }
+                        }}
+                        placeholder="Type a brand name and press Enter..."
+                        className="h-8 text-xs bg-background"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 text-xs shrink-0"
+                        onClick={() => {
+                          const trimmed = brandInput.trim().replace(/,+$/, "");
+                          if (!trimmed) return;
+                          const current = psSec.productBrands || [];
+                          if (!current.includes(trimmed)) {
+                            updatePs({ ...psSec, productBrands: [...current, trimmed] });
+                          }
+                          setBrandInput("");
+                        }}
+                      >
+                        <Plus className="h-3.5 w-3.5 mr-1" />
+                        Add
+                      </Button>
+                    </div>
+
+                    {(psSec.productBrands || []).length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {(psSec.productBrands || []).map((brand, bIdx) => (
+                          <span
+                            key={`${brand}-${bIdx}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFAC2A]/45 bg-[#DFAC2A]/10 px-2.5 py-1 text-xs text-foreground"
+                          >
+                            <span>{brand}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updatePs({
+                                  ...psSec,
+                                  productBrands: (psSec.productBrands || []).filter(
+                                    (_, i) => i !== bIdx,
+                                  ),
+                                })
+                              }
+                              className="text-muted-foreground hover:text-destructive"
+                              aria-label={`Remove ${brand}`}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1823,6 +2234,21 @@ export const AdminFranchiseForm: React.FC = () => {
 
           {expandedSections["sec-gallery"] && (
             <div className="space-y-4">
+              <div className="max-w-md space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  Gallery Label (Optional — shown above the peek gallery; empty = no label)
+                </Label>
+                <Input
+                  value={pageData.galleryLabel || ""}
+                  onChange={(e) =>
+                    setPageData((p) => ({ ...p, galleryLabel: e.target.value }))
+                  }
+                  placeholder="Optional label above gallery"
+                  maxLength={120}
+                  className="bg-background/60"
+                />
+              </div>
+
               {/* Upload dropzone + URL paste */}
               <div
                 onDragOver={(e) => {
@@ -2018,7 +2444,7 @@ export const AdminFranchiseForm: React.FC = () => {
             id="sec-faqs"
             title="8. Frequently Asked Questions (3 Upfront + More)"
             icon={<HelpCircle className="h-3.5 w-3.5" />}
-            subtitle="Supports 28+ FAQs with 1-click Bulk Paste from Word / SMERGERS."
+            subtitle="Supports 28+ FAQs with 1-click Bulk Paste from Word."
             isExpanded={expandedSections["sec-faqs"]}
             isVisible={sectionVisibility["sec-faqs"] !== false}
             onToggleExpanded={() => toggleExpanded("sec-faqs")}
@@ -2026,10 +2452,40 @@ export const AdminFranchiseForm: React.FC = () => {
           />
 
           {expandedSections["sec-faqs"] && (
-            <FranchiseFaqManager
-              faqs={faqs}
-              onChange={(next) => setPageData((p) => ({ ...p, faqs: next }))}
-            />
+            <div className="space-y-5">
+              <div className="max-w-xs space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  FAQs shown before &apos;More&apos;
+                </Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  step={1}
+                  value={pageData.faqInitialCount ?? ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const n = Math.floor(Number(raw));
+                    setPageData((p) => ({
+                      ...p,
+                      faqInitialCount:
+                        raw === "" || !Number.isFinite(n) || n < 1
+                          ? undefined
+                          : Math.min(50, n),
+                    }));
+                  }}
+                  placeholder="4"
+                  className="bg-background/60"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  1–50. Leave empty to use the default (4).
+                </p>
+              </div>
+              <FranchiseFaqManager
+                faqs={faqs}
+                onChange={(next) => setPageData((p) => ({ ...p, faqs: next }))}
+              />
+            </div>
           )}
         </section>
 
@@ -2044,7 +2500,7 @@ export const AdminFranchiseForm: React.FC = () => {
             id="sec-governance"
             title="9. Optional Handholding & Governance Cards"
             icon={<ShieldCheck className="h-3.5 w-3.5" />}
-            subtitle="Off by default for Salon & Wellness. Turn Public for Hotels & Resorts or future verticals needing SOP/Support cards."
+            subtitle="Off by default. Turn Public for franchises needing SOP or operational support cards."
             isExpanded={expandedSections["sec-governance"]}
             isVisible={sectionVisibility["sec-governance"] === true}
             onToggleExpanded={() => toggleExpanded("sec-governance")}
@@ -2195,9 +2651,9 @@ export const AdminFranchiseForm: React.FC = () => {
       </form>
 
       <UnsavedChangesDialog
-        open={showDiscardModal}
-        onStay={handleStay}
-        onDiscard={handleConfirmDiscard}
+        isOpen={showDiscardModal}
+        onClose={handleStay}
+        onConfirmDiscard={handleConfirmDiscard}
       />
     </div>
   );

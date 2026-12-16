@@ -697,7 +697,7 @@ async function main() {
       advantages: [
         "Authentic 5,000-Year Ayurvedic Lineage",
         "Full Operator-Backed Turnkey Handover",
-        "Quarterly Guaranteed Payout Framework",
+        "Minimum Payout Protection Framework",
         "High Retention European & GCC Retreat Footfall",
       ],
       locationId: locKerala.id,

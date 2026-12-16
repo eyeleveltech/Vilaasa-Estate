@@ -317,6 +317,17 @@ export const createProperty = asyncHandler(
       );
     }
 
+    if (data.slug && data.slug.trim()) {
+      const slugCandidate = slugify(data.slug.trim(), { lower: true, strict: true, trim: true });
+      const existingSlug = await prisma.property.findUnique({ where: { slug: slugCandidate } });
+      if (existingSlug) {
+        throw new ApiError(
+          409,
+          `The URL slug "${slugCandidate}" is already in use by another property.`,
+        );
+      }
+    }
+
     const slug = await generateUniqueSlug(data.name, data.slug);
 
     // Execute creation inside an atomic transaction
