@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { Currency, InquiryStatus, LeadSource } from "@prisma/client";
 
+export const FRANCHISE_MODELS = ["FOCO", "FOFO", "GENERAL"] as const;
+export const FRANCHISE_CTA_SOURCES = [
+  "hero",
+  "fofo_card",
+  "contact_card",
+  "faq",
+  "listing",
+] as const;
+
 export const CreateInquirySchema = z.object({
   name: z.string().min(2, "Name is required").trim(),
   email: z.string().email("Valid email address required").toLowerCase().trim(),
@@ -19,6 +28,8 @@ export const CreateInquirySchema = z.object({
   notes: z.string().optional(),
   sendEmail: z.boolean().default(true).optional(),
   intent: z.enum(["UNLOCK_VIEW", "INQUIRY"]).default("INQUIRY").optional(),
+  franchiseModel: z.enum(FRANCHISE_MODELS).optional(),
+  ctaSource: z.enum(FRANCHISE_CTA_SOURCES).optional(),
 });
 
 export const UpdateInquiryStatusSchema = z.object({
@@ -42,6 +53,8 @@ export const InquiryFilterSchema = z.object({
   propertyId: z.string().optional(),
   source: z.nativeEnum(LeadSource).optional(),
   investmentType: z.string().optional(),
+  franchiseModel: z.enum(FRANCHISE_MODELS).optional(),
+  ctaSource: z.enum(FRANCHISE_CTA_SOURCES).optional(),
   search: z.string().optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),

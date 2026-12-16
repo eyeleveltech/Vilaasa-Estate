@@ -27,7 +27,7 @@ describe("Generic Multi-Franchise CMS & No-OTP Lead Schemas", () => {
       ],
       attractionHooks: [
         { id: "h1", title: "High Returns", highlight: "Up to 24% p.a." },
-        { id: "h2", title: "Guaranteed Payouts", highlight: "2% Monthly" },
+        { id: "h2", title: "Minimum Payout Protection", highlight: "2% Monthly" },
       ],
       operatingModels: {
         heading: "Operating Model",
@@ -89,7 +89,7 @@ describe("Generic Multi-Franchise CMS & No-OTP Lead Schemas", () => {
         heading: "Products & Services",
         groups: [
           { id: "g1", title: "Wellness Services", items: ["Massage", "Hammam", "Sauna"] },
-          { id: "g2", title: "Salon Services", items: ["Hair Styling", "Facials", "Bridal Make Up"] },
+          { id: "g2", title: "Salon Services", items: ["Hair Styling", "Facials", "Bridal make-up"] },
         ],
       },
       faqs: [

@@ -1,0 +1,2 @@
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "heroAccent" TEXT;
+ALTER TABLE "FranchisePage" ADD COLUMN IF NOT EXISTS "faqInitialCount" INTEGER;

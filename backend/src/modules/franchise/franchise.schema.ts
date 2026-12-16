@@ -197,6 +197,8 @@ export const FranchisePageSchema = z.object({
   contactWhatsapp: z.string().max(50).optional().nullable(),
   contactPhone: z.string().max(50).optional().nullable(),
   contactCtaLabel: z.string().max(120).optional().nullable(),
+  heroAccent: z.string().max(160).optional().nullable(),
+  faqInitialCount: z.number().int().min(1).max(50).optional().nullable(),
 });
 
 export type FranchisePageInput = z.infer<typeof FranchisePageSchema>;

@@ -235,7 +235,7 @@ const CONTENT: ContentSpec[] = [
     paybackPeriodYears: 3,
     lockInPeriodYears: 5,
     expectedAnnualRoi: 24,
-    yieldPayoutFrequency: "QUARTERLY",
+    yieldPayoutFrequency: "MONTHLY",
     franchisePage: {
       pageTitle: "Wellness Resorts Kerala - Ultra-luxury healing experiences",
       mainHeadline: "Wellness Resorts",
@@ -270,7 +270,7 @@ const CONTENT: ContentSpec[] = [
       metric7Label: "LOCK-IN PERIOD",
       metric7Value: "60 Months",
       metric8Label: "YIELD PAYOUT",
-      metric8Value: "Quarterly",
+      metric8Value: "Monthly",
 
       ecosystemSubheading: "COMPREHENSIVE ECOSYSTEM",
       ecosystemHeading: "Support & Training",
@@ -354,9 +354,9 @@ const CONTENT: ContentSpec[] = [
       metric1Label: "MIN. INVESTMENT",
       metric1Value: "Rs 1 Cr",
       metric2Label: "ANNUAL ROI",
-      metric2Value: "2% Minimum Guaranteed Return OR 20% of Gross Revenue",
+      metric2Value: "2% Minimum Payout Protection OR 20% of Gross Revenue",
       metric3Label: "PAYBACK PERIOD",
-      metric3Value: "8-12 months break-even",
+      metric3Value: "ROI in 25 months",
       metric4Label: "MODEL",
       metric4Value: "FOCO",
 

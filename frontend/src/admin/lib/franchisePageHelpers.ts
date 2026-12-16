@@ -129,6 +129,8 @@ export interface FranchisePageData {
   contactWhatsapp?: string;
   contactPhone?: string;
   contactCtaLabel?: string;
+  heroAccent?: string;
+  faqInitialCount?: number;
 
   // Legacy Dynamic Array Lists (kept for backwards compatibility & optional Governance section)
   heroMetrics: MetricBadge[];
@@ -266,7 +268,7 @@ export const TIER_TABLE_PRESET: Pick<
     ["Tier 2 City — Spalon (Spa & Salon)", "₹1.5 Cr", "₹2.5 Cr", "3,500+", "2.00%", "24%", "20%"],
   ],
   footnote:
-    "Condition: Minimum Guaranteed Protection Pay (2% Monthly / 24% Annually) OR 20% on Gross Operating Revenue — whichever is higher. Terms & conditions apply.",
+    "Condition: Minimum payout protection (2% monthly / 24% p.a.) or 20% of gross operating revenue, whichever is higher. Terms & conditions apply.",
   termsHighlights: [
     { id: "term-1", label: "Brand Fee", value: "10%" },
     { id: "term-2", label: "Refundable Security Deposit", value: "90%" },
@@ -432,7 +434,8 @@ export const DEFAULT_PAGE_DATA: FranchisePageData = {
   contactEmail: 'info@vilaasaestates.com',
   contactWhatsapp: '',
   contactPhone: '',
-  contactCtaLabel: 'To Know More Details',
+  contactCtaLabel: 'Know more details',
+  heroAccent: '',
 
   heroMetrics: [],
 
@@ -762,6 +765,8 @@ export const normalizeFranchisePageData = (
     contactWhatsapp: raw.contactWhatsapp || '',
     contactPhone: raw.contactPhone || '',
     contactCtaLabel: raw.contactCtaLabel || DEFAULT_PAGE_DATA.contactCtaLabel,
+    heroAccent: raw.heroAccent || '',
+    faqInitialCount: typeof raw.faqInitialCount === 'number' && raw.faqInitialCount > 0 ? raw.faqInitialCount : undefined,
     heroImage,
     heroMetrics,
     blueprintMetrics,
@@ -878,7 +883,9 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
     contactEmail: data.contactEmail?.trim() || '',
     contactWhatsapp: data.contactWhatsapp?.trim() || '',
     contactPhone: data.contactPhone?.trim() || '',
-    contactCtaLabel: data.contactCtaLabel?.trim() || 'To Know More Details',
+    contactCtaLabel: data.contactCtaLabel?.trim() || 'Know more details',
+    heroAccent: data.heroAccent?.trim() || null,
+    faqInitialCount: data.faqInitialCount && data.faqInitialCount > 0 ? Math.floor(data.faqInitialCount) : null,
     heroImage,
     sectionVisibility: data.sectionVisibility || DEFAULT_FRANCHISE_SECTION_VISIBILITY,
     metric1Label: data.heroMetrics[0]?.label || '',

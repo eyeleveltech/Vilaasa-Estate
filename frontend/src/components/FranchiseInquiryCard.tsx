@@ -20,6 +20,8 @@ interface FranchiseInquiryCardProps {
   contactWhatsapp?: string;
   contactPhone?: string;
   ctaLabel?: string;
+  interest?: "FOCO" | "FOFO" | "GENERAL";
+  ctaSource?: "hero" | "fofo_card" | "contact_card" | "faq" | "listing";
 }
 
 const sanitizeWhatsappNumber = (raw?: string): string => {
@@ -37,7 +39,9 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
   contactEmail,
   contactWhatsapp,
   contactPhone,
-  ctaLabel = "To Know More Details",
+  ctaLabel = "Know more details",
+  interest = "GENERAL",
+  ctaSource = "contact_card",
 }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -82,7 +86,9 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
         email: cleanEmail,
         phone: cleanPhone,
         investmentType: "franchise",
-        investmentRange: "Franchise Inquiry",
+        investmentRange: `Franchise \u2013 ${interest}`,
+        franchiseModel: interest,
+        ctaSource,
         currency: "INR",
         propertyId: propertyId || undefined,
         source: "FRANCHISE_DETAIL",

@@ -4,7 +4,7 @@ const BASE_URL = 'http://localhost:8080';
 
 const property1Data = {
   name: 'Carlton Krillam Wellness Residences',
-  tagline: "Live or Lease – Your Villa, Your Choice. This isn't just a villa — it's a second home that earns for you. With guaranteed monthly rent and full property management, it offers peace of mind and steady returns.",
+  tagline: "Live or Lease – Your Villa, Your Choice. This isn't just a villa — it's a second home that earns for you. With minimum monthly rent protection and full property management, it offers peace of mind and steady returns.",
   propertyType: 'Residential Villa',
   status: 'AVAILABLE',
   visionHeadline: 'A Haven of Elegance and Tranquility',

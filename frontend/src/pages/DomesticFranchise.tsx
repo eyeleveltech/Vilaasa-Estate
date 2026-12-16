@@ -108,7 +108,7 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
       <div className="flex flex-1 flex-col p-6 space-y-5">
         {/* Title & Location */}
         <div className="space-y-1.5">
-          <h3 className="font-luxia text-2xl font-light tracking-tight text-foreground group-hover:text-gold transition-colors">
+          <h3 className="font-luxia text-2xl font-light uppercase tracking-tight text-foreground group-hover:text-gold transition-colors">
             {item.name}
           </h3>
           {item.location && (
@@ -149,7 +149,7 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
           </div>
         ) : (
           <>
-            {/* Attraction Hooks (e.g. High Returns, Guaranteed Payouts, 24% p.a.) */}
+            {/* Attraction Hooks (e.g. High Returns, Minimum Payout Protection, 24% p.a.) */}
             {item.attractionHooks.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {item.attractionHooks.slice(0, 3).map((hook, idx) => (
@@ -353,7 +353,7 @@ const DomesticFranchise = () => {
             <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
               {[
                 "High Returns",
-                "Guaranteed Payouts",
+                "Minimum Payout Protection",
                 "Your Returns Are Protected",
                 "As High As 24% Per Annum",
               ].map((hook) => (

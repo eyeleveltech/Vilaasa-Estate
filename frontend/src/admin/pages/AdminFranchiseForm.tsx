@@ -58,7 +58,7 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
 
 const QUICK_HOOK_PRESETS: Array<{ title: string; highlight: string }> = [
   { title: "High Returns", highlight: "Up to 24% p.a." },
-  { title: "Guaranteed Payouts", highlight: "2% Monthly" },
+  { title: "Minimum Payout Protection", highlight: "2% Monthly" },
   { title: "Your Returns Are Protected", highlight: "Minimum Protection" },
   { title: "As High As 24% Per Annum", highlight: "24% p.a." },
 ];
@@ -777,6 +777,15 @@ export const AdminFranchiseForm: React.FC = () => {
                     className="bg-background/60"
                     required
                   />
+                  <Input
+                    value={pageData.heroAccent || ""}
+                    onChange={(e) =>
+                      setPageData((p) => ({ ...p, heroAccent: e.target.value }))
+                    }
+                    placeholder="Optional accent line after title (italic, emerald) e.g. Built for steady returns"
+                    className="mt-2 bg-background/60"
+                    maxLength={160}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">
@@ -1239,7 +1248,7 @@ export const AdminFranchiseForm: React.FC = () => {
                             );
                             setPageData((p) => ({ ...p, attractionHooks: next }));
                           }}
-                          placeholder="Hook Title (e.g. Guaranteed Payouts)"
+                          placeholder="Hook Title (e.g. Minimum Payout Protection)"
                           className="h-8 text-xs"
                         />
                       </div>
@@ -2018,7 +2027,7 @@ export const AdminFranchiseForm: React.FC = () => {
             id="sec-faqs"
             title="8. Frequently Asked Questions (3 Upfront + More)"
             icon={<HelpCircle className="h-3.5 w-3.5" />}
-            subtitle="Supports 28+ FAQs with 1-click Bulk Paste from Word / SMERGERS."
+            subtitle="Supports 28+ FAQs with 1-click Bulk Paste from Word."
             isExpanded={expandedSections["sec-faqs"]}
             isVisible={sectionVisibility["sec-faqs"] !== false}
             onToggleExpanded={() => toggleExpanded("sec-faqs")}
@@ -2026,10 +2035,40 @@ export const AdminFranchiseForm: React.FC = () => {
           />
 
           {expandedSections["sec-faqs"] && (
-            <FranchiseFaqManager
-              faqs={faqs}
-              onChange={(next) => setPageData((p) => ({ ...p, faqs: next }))}
-            />
+            <div className="space-y-5">
+              <div className="max-w-xs space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  FAQs shown before &apos;More&apos;
+                </Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  step={1}
+                  value={pageData.faqInitialCount ?? ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const n = Math.floor(Number(raw));
+                    setPageData((p) => ({
+                      ...p,
+                      faqInitialCount:
+                        raw === "" || !Number.isFinite(n) || n < 1
+                          ? undefined
+                          : Math.min(50, n),
+                    }));
+                  }}
+                  placeholder="4"
+                  className="bg-background/60"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  1–50. Leave empty to use the default (4).
+                </p>
+              </div>
+              <FranchiseFaqManager
+                faqs={faqs}
+                onChange={(next) => setPageData((p) => ({ ...p, faqs: next }))}
+              />
+            </div>
           )}
         </section>
 
@@ -2195,9 +2234,9 @@ export const AdminFranchiseForm: React.FC = () => {
       </form>
 
       <UnsavedChangesDialog
-        open={showDiscardModal}
-        onStay={handleStay}
-        onDiscard={handleConfirmDiscard}
+        isOpen={showDiscardModal}
+        onClose={handleStay}
+        onConfirmDiscard={handleConfirmDiscard}
       />
     </div>
   );

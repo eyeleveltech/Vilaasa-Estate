@@ -136,6 +136,9 @@ const FranchiseDetail = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [leadCtaSource, setLeadCtaSource] = useState<"hero" | "contact_card">(
+    "contact_card",
+  );
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const page = franchise?.franchisePage || null;
@@ -280,8 +283,10 @@ const FranchiseDetail = () => {
   const showGovernance =
     visibility["sec-governance"] === true && governanceCards.length > 0;
 
-  const displayedFaqs = showAllFaqs ? faqs : faqs.slice(0, 3);
-  const remainingFaqCount = Math.max(0, faqs.length - 3);
+  const faqPreviewCount =
+    page?.faqInitialCount && page.faqInitialCount > 0 ? page.faqInitialCount : 4;
+  const displayedFaqs = showAllFaqs ? faqs : faqs.slice(0, faqPreviewCount);
+  const remainingFaqCount = Math.max(0, faqs.length - faqPreviewCount);
 
   const scrollToContact = () => {
     document
@@ -344,6 +349,11 @@ const FranchiseDetail = () => {
 
                 <h1 className="font-luxia text-3xl sm:text-4xl xl:text-5xl font-light leading-[1.1] tracking-[-0.02em] text-foreground">
                   {title}
+                  {page?.heroAccent && (
+                    <span className="mt-2 block font-serif text-2xl sm:text-3xl italic font-normal tracking-normal text-primary">
+                      {page.heroAccent}
+                    </span>
+                  )}
                 </h1>
 
                 {subtitle && (
@@ -363,10 +373,13 @@ const FranchiseDetail = () => {
                   {showContact && (
                     <button
                       type="button"
-                      onClick={scrollToContact}
+                      onClick={() => {
+                        setLeadCtaSource("hero");
+                        scrollToContact();
+                      }}
                       className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-colors hover:bg-gold/90"
                     >
-                      {page?.contactCtaLabel || "To Know More Details"}
+                      {page?.contactCtaLabel || "Know more details"}
                     </button>
                   )}
                   {showInvestmentTable && (
@@ -758,7 +771,9 @@ const FranchiseDetail = () => {
                   contactEmail={page?.contactEmail}
                   contactWhatsapp={page?.contactWhatsapp}
                   contactPhone={page?.contactPhone}
-                  ctaLabel={page?.contactCtaLabel || "To Know More Details"}
+                  ctaLabel={page?.contactCtaLabel || "Know more details"}
+                  interest="GENERAL"
+                  ctaSource={leadCtaSource}
                 />
               </div>
             )}

@@ -419,6 +419,8 @@ model Inquiry {
   utmCampaign     String?
   followUpDate    DateTime?
   followUpNotes   String?       @db.Text
+  franchiseModel  String?       // FOCO | FOFO | GENERAL
+  ctaSource       String?       // hero | fofo_card | contact_card | faq | listing
 
   propertyId      String?
   property        Property?     @relation(fields: [propertyId], references: [id], onDelete: SetNull)
@@ -434,6 +436,7 @@ model Inquiry {
   @@index([status, propertyId])
   @@index([email])
   @@index([followUpDate])
+  @@index([franchiseModel])
 }
 
 model InquiryTimeline {
@@ -796,6 +799,8 @@ model FranchisePage {
   contactWhatsapp      String?
   contactPhone         String?
   contactCtaLabel      String?
+  heroAccent           String?
+  faqInitialCount      Int?
 
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
