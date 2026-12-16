@@ -132,20 +132,33 @@ export const HotelBrandMarqueeSection = () => {
             <div
               key={`${brand.name}-${idx}`}
               aria-hidden={idx >= homeMarqueeBrands.length}
-              className="shrink-0 min-w-[196px] px-5 py-4 rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/45 flex flex-col items-center justify-center text-center transition-colors"
+              title={brand.name}
+              className="shrink-0 min-w-[200px] h-[86px] px-5 py-4 rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/45 flex flex-col items-center justify-center text-center transition-colors"
             >
-              <span
-                className={`text-[#FAFAFA]/60 hover:text-primary transition-colors ${
-                  brand.sansStyle
-                    ? "font-sans font-extrabold tracking-[0.11em] text-xs uppercase"
-                    : "font-serif font-semibold tracking-[0.06em] text-sm"
-                }`}
-              >
-                {brand.displayMain}
-              </span>
-              <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#81988C] mt-0.5">
-                {brand.displaySub}
-              </span>
+              {brand.logoSvg ? (
+                <img
+                  src={brand.logoSvg}
+                  alt={idx >= homeMarqueeBrands.length ? "" : brand.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="max-h-10 max-w-[152px] w-auto object-contain brightness-0 invert opacity-75 hover:opacity-100 transition-opacity"
+                />
+              ) : (
+                <>
+                  <span
+                    className={`text-[#FAFAFA]/60 hover:text-primary transition-colors ${
+                      brand.sansStyle
+                        ? "font-sans font-extrabold tracking-[0.11em] text-xs uppercase"
+                        : "font-serif font-semibold tracking-[0.06em] text-sm"
+                    }`}
+                  >
+                    {brand.displayMain}
+                  </span>
+                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#81988C] mt-0.5">
+                    {brand.displaySub}
+                  </span>
+                </>
+              )}
             </div>
           ))}
         </div>
