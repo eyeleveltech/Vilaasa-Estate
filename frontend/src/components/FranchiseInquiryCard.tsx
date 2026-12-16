@@ -220,21 +220,6 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
       {/* Direct Office WhatsApp & Email */}
       {(waHref || contactEmail || telHref) && (
         <div className="space-y-3 border-t border-border/60 pt-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            Or Connect Directly
-          </p>
-
-          {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" />
-              <span>Chat on Office WhatsApp</span>
-            </a>
-          )}
 
           <div className="space-y-2 pt-1 text-xs text-muted-foreground">
             {contactEmail && (
