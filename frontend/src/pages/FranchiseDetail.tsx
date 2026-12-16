@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  HelpCircle,
   Images,
   Layers,
   MapPin,
@@ -22,6 +23,13 @@ import NotFound from "@/pages/NotFound";
 import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
 import { FranchiseInquiryModal } from "@/components/FranchiseInquiryModal";
 import { GroupedInvestmentTable } from "@/components/GroupedInvestmentTable";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cdn } from "@/lib/cdn";
 import { useFranchise } from "@/hooks/useNewFranchise";
 import {
@@ -146,6 +154,7 @@ const FranchiseDetail = () => {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [modelInfoOpen, setModelInfoOpen] = useState(false);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [leadModal, setLeadModal] = useState<{
     open: boolean;
@@ -467,7 +476,7 @@ const FranchiseDetail = () => {
                 <img
                   src={page.brandGroupLogo}
                   alt={page.brandGroup || title}
-                  className="h-9 sm:h-10 w-auto object-contain drop-shadow"
+                  className="h-14 sm:h-16 w-auto object-contain drop-shadow"
                 />
               )}
             </div>
@@ -547,50 +556,6 @@ const FranchiseDetail = () => {
                       {galleryPhotos[heroSlideIdx].caption}
                     </p>
                   )}
-
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {galleryPhotos.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setHeroSlideIdx(
-                              (prev) =>
-                                (prev - 1 + galleryPhotos.length) %
-                                galleryPhotos.length,
-                            )
-                          }
-                          aria-label="Previous slide"
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
-                        >
-                          <ChevronLeft className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setHeroSlideIdx(
-                              (prev) => (prev + 1) % galleryPhotos.length,
-                            )
-                          }
-                          aria-label="Next slide"
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </button>
-                      </>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setLightboxIdx(heroSlideIdx)}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAFAFA] backdrop-blur-sm transition-colors hover:border-[#DFAC2A]/70 hover:text-[#DFAC2A]"
-                    >
-                      <Images className="h-3.5 w-3.5 text-[#DFAC2A]" />
-                      <span>
-                        View Gallery ({galleryPhotos.length})
-                      </span>
-                    </button>
-                  </div>
 
                   {galleryPhotos.length > 1 && (
                     <div
@@ -695,19 +660,30 @@ const FranchiseDetail = () => {
         {/* ================================================================== */}
         {showModels && opModels && (
           <section id="operating-models" className="space-y-7">
-            <div className="space-y-2 max-w-3xl">
-              <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
-                <Layers className="h-3.5 w-3.5" />
-                Business Model
-              </span>
-              <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
-                {opModels.heading || "Operating Model"}
-              </h2>
-              {opModels.subheading && (
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {opModels.subheading}
-                </p>
-              )}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-2 max-w-3xl">
+                <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
+                  <Layers className="h-3.5 w-3.5" />
+                  Business Model
+                </span>
+                <h2 className="font-luxia text-3xl sm:text-4xl font-light text-foreground">
+                  {opModels.heading || "Operating Model"}
+                </h2>
+                {opModels.subheading && (
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {opModels.subheading}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setModelInfoOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DFAC2A]/45 bg-[#0B130F] px-4 py-2 text-xs font-semibold text-[#DFAC2A] transition-colors hover:bg-[#DFAC2A]/10"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span>FOCO vs FOFO?</span>
+              </button>
             </div>
 
             <div
@@ -1295,6 +1271,77 @@ const FranchiseDetail = () => {
           </div>
         </div>
       )}
+
+      <Dialog open={modelInfoOpen} onOpenChange={setModelInfoOpen}>
+        <DialogContent className="max-w-lg border border-[#DFAC2A]/30 bg-[#0B130F] text-[#FAFAFA]">
+          <DialogHeader className="space-y-1.5">
+            <DialogTitle className="font-luxia text-2xl font-light text-[#FAFAFA]">
+              FOCO vs FOFO — <span className="font-serif italic text-[#12D363]">Quick Guide</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#81988C]">
+              A quick factual overview of how the two franchise operating models differ.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 pt-2">
+            <div className="rounded-xl border border-[#12D363]/30 bg-[#0C1A14] p-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-luxia text-lg text-[#FAFAFA]">FOCO</h4>
+                <span className="rounded-full bg-[#12D363] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
+                  Primary Model
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#DFAC2A]">
+                Franchise Owned · Company Operated
+              </p>
+              <p className="text-xs leading-relaxed text-[#FAFAFA]/85">
+                You own the outlet and invest the capital, while the brand manages staffing,
+                day-to-day operations, quality standards, and marketing end to end.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-dashed border-[#DFAC2A]/40 bg-[#0C1A14] p-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-luxia text-lg text-[#FAFAFA]">FOFO</h4>
+                <span className="rounded-full border border-[#DFAC2A]/60 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#DFAC2A]">
+                  Details on Request
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#DFAC2A]">
+                Franchise Owned · Franchise Operated
+              </p>
+              <p className="text-xs leading-relaxed text-[#FAFAFA]/85">
+                You own and directly operate the outlet under the brand&apos;s systems and
+                guidelines. Specific FOFO commercial terms are shared on request by our team.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setModelInfoOpen(false)}
+              className="rounded-lg border border-white/15 px-4 py-2 text-xs font-medium text-[#81988C] hover:text-[#FAFAFA]"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModelInfoOpen(false);
+                setLeadModal({
+                  open: true,
+                  interest: "FOFO",
+                  ctaSource: "fofo_card",
+                });
+              }}
+              className="rounded-lg bg-[#DFAC2A] px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-black hover:bg-[#DFAC2A]/90"
+            >
+              Request FOFO Details
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <FranchiseInquiryModal
         open={leadModal.open}
