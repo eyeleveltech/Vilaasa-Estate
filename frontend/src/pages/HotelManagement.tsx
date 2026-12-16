@@ -928,7 +928,9 @@ const HotelManagement = () => {
                     <img
                       src={brand.logoSvg}
                       alt={brand.name}
-                      className="max-h-10 w-auto opacity-60 grayscale group-hover:opacity-100 group-hover:grayscale-0 transition-all"
+                      loading="lazy"
+                      decoding="async"
+                      className="max-h-11 max-w-[160px] w-auto object-contain brightness-0 invert opacity-75 group-hover:opacity-100 transition-opacity"
                     />
                   ) : (
                     <div
