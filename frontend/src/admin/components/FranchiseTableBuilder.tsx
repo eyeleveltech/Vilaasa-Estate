@@ -586,7 +586,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
 
           {/* Live Desktop + Mobile Preview */}
           {groups.some((g) => g.rows.length > 0) && (
-            <div className="rounded-xl border border-border/70 bg-[#070D0A] p-4 space-y-3">
+            <div className="admin-dark-preview rounded-xl border border-border/70 bg-[#070D0A] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#DFAC2A]">
                   Live Preview

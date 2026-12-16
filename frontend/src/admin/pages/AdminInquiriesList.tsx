@@ -484,7 +484,7 @@ export const AdminInquiriesList: React.FC = () => {
                 setStatusFilter(e.target.value as InquiryStatus | "");
                 setPage(1);
               }}
-              className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="NEW">Pending Callback</option>
@@ -502,7 +502,7 @@ export const AdminInquiriesList: React.FC = () => {
                 setInvestmentTypeFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All Types</option>
               <option value="real-estate">Real Estate</option>
@@ -521,7 +521,7 @@ export const AdminInquiriesList: React.FC = () => {
                 setFranchiseModelFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All Franchise Models</option>
               {franchiseModelOptions.map((model) => (
@@ -541,7 +541,7 @@ export const AdminInquiriesList: React.FC = () => {
                 setCtaSourceFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full appearance-none rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-secondary/40 pl-3 pr-8 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
             >
               <option value="">All CTA Sources</option>
               <option value="hero">Hero button</option>

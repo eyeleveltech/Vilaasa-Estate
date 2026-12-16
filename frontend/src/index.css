@@ -73,12 +73,67 @@
 
   /* Scoped high-contrast surface/border/text tokens for the Admin Panel only */
   .admin-high-contrast {
+    color-scheme: dark;
     --card: 150 24% 10%;
     --secondary: 150 20% 16%;
     --muted: 150 18% 16%;
     --muted-foreground: 150 16% 72%;
     --border: 150 18% 24%;
     --input: 150 18% 26%;
+  }
+
+  /* Scoped daylight Light Theme for the Admin Panel only (public site stays dark) */
+  .admin-light {
+    color-scheme: light;
+    --background: 145 20% 96%;
+    --foreground: 150 40% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 40% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 40% 10%;
+    --primary: 148 82% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 16% 91%;
+    --secondary-foreground: 150 38% 12%;
+    --muted: 145 14% 92%;
+    --muted-foreground: 150 14% 36%;
+    --accent: 40 85% 36%;
+    --accent-foreground: 0 0% 100%;
+    --border: 148 16% 80%;
+    --input: 148 16% 76%;
+    --ring: 148 82% 28%;
+    --gold: 40 85% 36%;
+    --gold-foreground: 0 0% 100%;
+  }
+
+  /* Ensure dark-tuned pastel badge & notice text stays WCAG-readable on light Admin surfaces */
+  .admin-light :not(.admin-dark-preview) .text-emerald-300,
+  .admin-light :not(.admin-dark-preview) .text-emerald-400 {
+    color: #047857;
+  }
+
+  .admin-light :not(.admin-dark-preview) .text-amber-200,
+  .admin-light :not(.admin-dark-preview) .text-amber-200\/90,
+  .admin-light :not(.admin-dark-preview) .text-amber-300,
+  .admin-light :not(.admin-dark-preview) .text-amber-400 {
+    color: #92400e;
+  }
+
+  .admin-light :not(.admin-dark-preview) .text-blue-400,
+  .admin-light :not(.admin-dark-preview) .text-sky-400 {
+    color: #1d4ed8;
+  }
+
+  .admin-light :not(.admin-dark-preview) .text-purple-400 {
+    color: #6d28d9;
+  }
+
+  .admin-light :not(.admin-dark-preview) .text-red-400 {
+    color: #b91c1c;
+  }
+
+  .admin-light :not(.admin-dark-preview) .text-neutral-400 {
+    color: #475569;
   }
 }
 
