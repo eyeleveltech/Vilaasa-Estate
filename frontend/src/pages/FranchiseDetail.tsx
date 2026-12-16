@@ -17,6 +17,7 @@ import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FranchiseInquiryCard } from "@/components/FranchiseInquiryCard";
+import { FranchiseInquiryModal } from "@/components/FranchiseInquiryModal";
 import { useFranchise } from "@/hooks/useNewFranchise";
 import {
   DEFAULT_ESTIMATOR_CONFIG,
@@ -136,9 +137,12 @@ const FranchiseDetail = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
-  const [leadCtaSource, setLeadCtaSource] = useState<"hero" | "contact_card">(
-    "contact_card",
-  );
+  const [leadModal, setLeadModal] = useState<{
+    open: boolean;
+    interest: string;
+    ctaSource: "hero" | "fofo_card";
+    ctaLabel?: string;
+  }>({ open: false, interest: "GENERAL", ctaSource: "hero" });
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const page = franchise?.franchisePage || null;
@@ -373,10 +377,13 @@ const FranchiseDetail = () => {
                   {showContact && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setLeadCtaSource("hero");
-                        scrollToContact();
-                      }}
+                      onClick={() =>
+                        setLeadModal({
+                          open: true,
+                          interest: "GENERAL",
+                          ctaSource: "hero",
+                        })
+                      }
                       className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-colors hover:bg-gold/90"
                     >
                       {page?.contactCtaLabel || "Know more details"}
@@ -522,7 +529,11 @@ const FranchiseDetail = () => {
               {opModels.cards.map((card, idx) => (
                 <div
                   key={card.id || idx}
-                  className="rounded-2xl border border-gold/25 bg-gradient-to-b from-[#0b1711] to-[#07100c] p-6 sm:p-7 space-y-4"
+                  className={`rounded-2xl border bg-gradient-to-b from-[#0b1711] to-[#07100c] p-6 sm:p-7 space-y-4 ${
+                    card.detailsOnRequest
+                      ? "border-dashed border-gold/40"
+                      : "border-gold/25"
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-4">
                     <div>
@@ -535,14 +546,33 @@ const FranchiseDetail = () => {
                         </p>
                       )}
                     </div>
-                    {card.badge && (
-                      <span className="rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
-                        {card.badge}
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {card.badge && (
+                        <span className="rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                          {card.badge}
+                        </span>
+                      )}
+                      {card.tag && (
+                        <span
+                          className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                            card.tagTone === "gold"
+                              ? "border border-gold/60 text-gold"
+                              : "bg-primary text-primary-foreground"
+                          }`}
+                        >
+                          {card.tag}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  {card.points.length > 0 && (
+                  {card.body && (
+                    <p className="text-sm leading-relaxed text-foreground/80">
+                      {card.body}
+                    </p>
+                  )}
+
+                  {!card.detailsOnRequest && card.points.length > 0 && (
                     <ul className="space-y-2.5 text-sm text-foreground/85">
                       {card.points.map((pt, pIdx) => (
                         <li key={pIdx} className="flex items-start gap-2.5">
@@ -551,6 +581,37 @@ const FranchiseDetail = () => {
                         </li>
                       ))}
                     </ul>
+                  )}
+
+                  {card.detailsOnRequest && (
+                    <div className="space-y-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLeadModal({
+                            open: true,
+                            interest: card.ctaInterest || "GENERAL",
+                            ctaSource: "fofo_card",
+                          })
+                        }
+                        className="inline-flex items-center justify-center rounded-lg bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-colors hover:bg-gold/90"
+                      >
+                        {card.ctaLabel || "Request details"}
+                      </button>
+                      <p className="text-[11px] text-muted-foreground">
+                        Opens the lead form · interest pre-set to{" "}
+                        {card.ctaInterest || "GENERAL"}
+                      </p>
+                    </div>
+                  )}
+
+                  {card.linkAnchor && (
+                    <a
+                      href={`#${card.linkAnchor.replace(/^#/, "")}`}
+                      className="inline-block text-xs font-semibold text-primary hover:underline"
+                    >
+                      See investment structure ↓
+                    </a>
                   )}
                 </div>
               ))}
@@ -773,7 +834,7 @@ const FranchiseDetail = () => {
                   contactPhone={page?.contactPhone}
                   ctaLabel={page?.contactCtaLabel || "Know more details"}
                   interest="GENERAL"
-                  ctaSource={leadCtaSource}
+                  ctaSource="contact_card"
                 />
               </div>
             )}
@@ -1008,6 +1069,18 @@ const FranchiseDetail = () => {
         </div>
       )}
 
+      <FranchiseInquiryModal
+        open={leadModal.open}
+        onOpenChange={(open) => setLeadModal((prev) => ({ ...prev, open }))}
+        franchiseName={title}
+        propertyId={franchise.propertyId}
+        interest={leadModal.interest}
+        ctaSource={leadModal.ctaSource}
+        contactEmail={page?.contactEmail}
+        contactWhatsapp={page?.contactWhatsapp}
+        contactPhone={page?.contactPhone}
+        ctaLabel={page?.contactCtaLabel || "Know more details"}
+      />
       <Footer />
     </div>
   );

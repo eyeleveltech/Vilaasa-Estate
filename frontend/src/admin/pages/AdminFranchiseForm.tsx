@@ -614,6 +614,14 @@ export const AdminFranchiseForm: React.FC = () => {
 
   const updateOpModels = (next: typeof opModels) =>
     setPageData((prev) => ({ ...prev, operatingModels: next }));
+  const updateOpCard = (
+    idx: number,
+    patch: Partial<(typeof opModels.cards)[number]>,
+  ) =>
+    updateOpModels({
+      ...opModels,
+      cards: opModels.cards.map((c, i) => (i === idx ? { ...c, ...patch } : c)),
+    });
 
   const updateAbout = (next: typeof aboutSec) =>
     setPageData((prev) => ({ ...prev, aboutSection: next }));
@@ -1435,6 +1443,82 @@ export const AdminFranchiseForm: React.FC = () => {
                       className="h-8 text-xs"
                     />
 
+                    <textarea
+                      value={card.body || ""}
+                      onChange={(e) => updateOpCard(cardIdx, { body: e.target.value })}
+                      placeholder="Short body text (optional)"
+                      rows={2}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <Input
+                        value={card.tag || ""}
+                        onChange={(e) => updateOpCard(cardIdx, { tag: e.target.value })}
+                        placeholder="Tag pill (e.g. Available now)"
+                        className="h-8 text-xs"
+                      />
+                      <select
+                        value={card.tagTone === "gold" ? "gold" : "emerald"}
+                        onChange={(e) =>
+                          updateOpCard(cardIdx, {
+                            tagTone: e.target.value === "gold" ? "gold" : "emerald",
+                          })
+                        }
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        <option value="emerald">Tag style: Emerald (solid)</option>
+                        <option value="gold">Tag style: Gold (outline)</option>
+                      </select>
+                    </div>
+
+                    <Input
+                      value={card.linkAnchor || ""}
+                      onChange={(e) =>
+                        updateOpCard(cardIdx, { linkAnchor: e.target.value })
+                      }
+                      placeholder="Link anchor id (optional, e.g. investment-structure)"
+                      className="h-8 text-xs"
+                    />
+
+                    <label className="flex items-center gap-2 text-xs font-medium">
+                      <input
+                        type="checkbox"
+                        checked={card.detailsOnRequest === true}
+                        onChange={(e) =>
+                          updateOpCard(cardIdx, { detailsOnRequest: e.target.checked })
+                        }
+                      />
+                      Details on request (hides bullet points, shows a lead button)
+                    </label>
+
+                    {card.detailsOnRequest && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <Input
+                          value={card.ctaLabel || ""}
+                          onChange={(e) =>
+                            updateOpCard(cardIdx, { ctaLabel: e.target.value })
+                          }
+                          placeholder="Button label (default: Request details)"
+                          className="h-8 text-xs"
+                        />
+                        <Input
+                          value={card.ctaInterest || ""}
+                          onChange={(e) =>
+                            updateOpCard(cardIdx, {
+                              ctaInterest: e.target.value
+                                .toUpperCase()
+                                .replace(/[^A-Z]/g, "")
+                                .slice(0, 10),
+                            })
+                          }
+                          placeholder="Model code (2-10 letters, e.g. FOFO)"
+                          className="h-8 text-xs"
+                        />
+                      </div>
+                    )}
+
+                    {!card.detailsOnRequest && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-semibold text-muted-foreground">
@@ -1486,6 +1570,7 @@ export const AdminFranchiseForm: React.FC = () => {
                         </div>
                       ))}
                     </div>
+                    )}
                   </div>
                 ))}
               </div>

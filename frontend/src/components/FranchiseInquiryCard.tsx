@@ -20,8 +20,12 @@ interface FranchiseInquiryCardProps {
   contactWhatsapp?: string;
   contactPhone?: string;
   ctaLabel?: string;
-  interest?: "FOCO" | "FOFO" | "GENERAL";
+  interest?: string;
   ctaSource?: "hero" | "fofo_card" | "contact_card" | "faq" | "listing";
+  /** Overrides the card heading (defaults to ctaLabel). */
+  heading?: string;
+  /** DOM id; override when rendered twice on a page (e.g. inside a modal). */
+  cardId?: string;
 }
 
 const sanitizeWhatsappNumber = (raw?: string): string => {
@@ -42,6 +46,8 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
   ctaLabel = "Know more details",
   interest = "GENERAL",
   ctaSource = "contact_card",
+  heading,
+  cardId = "franchise-contact-card",
 }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -109,7 +115,7 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
 
   return (
     <div
-      id="franchise-contact-card"
+      id={cardId}
       className="rounded-2xl border border-gold/25 bg-[#0a140f]/95 p-6 sm:p-7 shadow-2xl shadow-black/40 space-y-6"
     >
       <div className="space-y-2 border-b border-border/60 pb-4">
@@ -118,7 +124,7 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
           Franchise Advisory Desk
         </span>
         <h3 className="font-luxia text-2xl font-light text-foreground">
-          {ctaLabel}
+          {heading || ctaLabel}
         </h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Share your details below for a confidential callback — no OTP required.

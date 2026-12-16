@@ -39,6 +39,18 @@ export interface OperatingModelCard {
   title: string;
   subtitle?: string;
   points: string[];
+  /** Optional short paragraph shown on the card (used when terms are on request). */
+  body?: string;
+  /** Small pill shown top-right of the card. */
+  tag?: string;
+  tagTone?: 'emerald' | 'gold';
+  /** Hide points/figures and show a button that opens the lead form. */
+  detailsOnRequest?: boolean;
+  ctaLabel?: string;
+  /** Short uppercase model code (e.g. FOCO) sent with the lead. */
+  ctaInterest?: string;
+  /** Anchor id (with or without #) to link to, e.g. the investment table. */
+  linkAnchor?: string;
 }
 
 export interface OperatingModelsSection {
@@ -681,6 +693,13 @@ export const normalizeFranchisePageData = (
           title: c?.title || '',
           subtitle: c?.subtitle || '',
           points: Array.isArray(c?.points) ? c.points.map((p) => String(p)) : [],
+          body: c?.body || '',
+          tag: c?.tag || '',
+          tagTone: c?.tagTone === 'gold' ? 'gold' : 'emerald',
+          detailsOnRequest: c?.detailsOnRequest === true,
+          ctaLabel: c?.ctaLabel || '',
+          ctaInterest: c?.ctaInterest || '',
+          linkAnchor: c?.linkAnchor || '',
         }))
       : [],
   };
@@ -800,13 +819,20 @@ export const prepareFranchisePagePayload = (data: FranchisePageData): FranchiseP
     heading: data.operatingModels?.heading?.trim() || DEFAULT_OPERATING_MODELS.heading,
     subheading: data.operatingModels?.subheading?.trim() || '',
     cards: (data.operatingModels?.cards || [])
-      .filter((c) => c.title.trim() || c.points.some((p) => p.trim()))
+      .filter((c) => c.title.trim() || c.points.some((p) => p.trim()) || c.body?.trim())
       .map((c, idx) => ({
         id: c.id || `model-${idx}`,
         badge: c.badge?.trim() || '',
         title: c.title.trim(),
         subtitle: c.subtitle?.trim() || '',
         points: c.points.map((p) => p.trim()).filter(Boolean),
+        body: c.body?.trim() || '',
+        tag: c.tag?.trim() || '',
+        tagTone: c.tagTone === 'gold' ? 'gold' : 'emerald',
+        detailsOnRequest: c.detailsOnRequest === true,
+        ctaLabel: c.ctaLabel?.trim() || '',
+        ctaInterest: (c.ctaInterest || '').trim().toUpperCase(),
+        linkAnchor: c.linkAnchor?.trim() || '',
       })),
   };
 

@@ -116,6 +116,18 @@ export const FranchisePageSchema = z.object({
             title: z.string().max(150),
             subtitle: z.string().max(255).optional().nullable(),
             points: z.array(z.string().max(350)).default([]),
+            body: z.string().max(1000).optional().nullable(),
+            tag: z.string().max(60).optional().nullable(),
+            tagTone: z.enum(["emerald", "gold"]).optional().nullable(),
+            detailsOnRequest: z.boolean().optional().nullable(),
+            ctaLabel: z.string().max(80).optional().nullable(),
+            ctaInterest: z
+              .string()
+              .regex(/^[A-Z]{2,10}$/, "Use 2-10 uppercase letters")
+              .optional()
+              .nullable()
+              .or(z.literal("")),
+            linkAnchor: z.string().max(80).optional().nullable(),
           }),
         )
         .default([]),
