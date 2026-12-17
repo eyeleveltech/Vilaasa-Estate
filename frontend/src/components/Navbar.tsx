@@ -1,13 +1,29 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
 import vilaasaLogo from "@/assets/vilaasa-logo.svg";
 
+interface NavSubItem {
+  label: string;
+  href: string;
+  description?: string;
+}
+
+interface NavGroupItem {
+  id: string;
+  label: string;
+  children: NavSubItem[];
+}
+
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -20,6 +36,7 @@ export const Navbar = () => {
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setOpenDropdown(null);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -34,39 +51,82 @@ export const Navbar = () => {
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsMobileMenuOpen(false);
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        setOpenDropdown(null);
+      }
+    };
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
     };
     window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("mousedown", handleOutsideClick);
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
   }, []);
 
-  const primaryNavLinks = [
+  const managementItems: NavSubItem[] = [
     { label: "Asset Management", href: "/asset-management" },
     { label: "Property Management", href: "/property-management" },
     { label: "Hotel Management", href: "/hotel-management" },
-    { label: "Wealth Projector", href: "/wealth-projector" },
   ];
 
-  const secondaryNavLinks = [
-    { label: "Franchise Opportunities", href: "/domestic/franchise" },
+  const propertyItems: NavSubItem[] = [
     { label: "Domestic Properties", href: "/domestic/real-estate" },
     { label: "International Properties", href: "/international" },
+  ];
+
+  const dropdownGroups: NavGroupItem[] = [
+    { id: "management", label: "Management", children: managementItems },
+    { id: "properties", label: "Properties", children: propertyItems },
+  ];
+
+  const directLinks: NavSubItem[] = [
+    { label: "Franchise Opportunities", href: "/domestic/franchise" },
+    { label: "Wealth Projector", href: "/wealth-projector" },
     { label: "About Us", href: "/about" },
   ];
 
-  const isActivePath = (href: string) =>
-    location.pathname === href || location.pathname.startsWith(`${href}/`);
+  const isActivePath = (href: string) => {
+    if (
+      href === "/domestic/franchise" &&
+      (location.pathname === "/franchise" || location.pathname.startsWith("/franchise/"))
+    ) {
+      return true;
+    }
+    return location.pathname === href || location.pathname.startsWith(`${href}/`);
+  };
 
-  const renderDesktopLink = (link: { label: string; href: string }) => {
+  const handleDropdownEnter = (id: string) => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpenDropdown(id);
+  };
+
+  const handleDropdownLeave = () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenDropdown(null);
+    }, 120);
+  };
+
+  const renderDesktopLink = (link: NavSubItem) => {
     const active = isActivePath(link.href);
     return (
       <Link
         key={link.label}
         to={link.href}
-        className={`relative whitespace-nowrap text-[11px] 2xl:text-xs font-medium uppercase tracking-[0.08em] transition-colors py-1 ${
+        className={`relative whitespace-nowrap text-[11px] xl:text-xs font-medium uppercase tracking-[0.09em] transition-colors py-1.5 ${
           active
             ? "text-primary font-semibold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-primary"
-            : "text-foreground/80 hover:text-foreground"
+            : "text-foreground/85 hover:text-foreground"
         }`}
       >
         {link.label}
@@ -74,21 +134,89 @@ export const Navbar = () => {
     );
   };
 
+  const renderDropdownGroup = (group: NavGroupItem) => {
+    const isOpen = openDropdown === group.id;
+    const hasActiveChild = group.children.some((c) => isActivePath(c.href));
+
+    return (
+      <div
+        key={group.id}
+        className="relative"
+        onMouseEnter={() => handleDropdownEnter(group.id)}
+        onMouseLeave={handleDropdownLeave}
+      >
+        <button
+          type="button"
+          onClick={() => setOpenDropdown(isOpen ? null : group.id)}
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
+          className={`relative inline-flex items-center gap-1 whitespace-nowrap text-[11px] xl:text-xs font-medium uppercase tracking-[0.09em] transition-colors py-1.5 ${
+            hasActiveChild
+              ? "text-primary font-semibold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-primary"
+              : "text-foreground/85 hover:text-foreground"
+          }`}
+        >
+          <span>{group.label}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+              isOpen ? "rotate-180 text-primary" : "opacity-75"
+            }`}
+          />
+        </button>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              role="menu"
+              className="absolute left-0 top-full pt-2.5 z-50"
+            >
+              <div className="min-w-[235px] rounded-xl border border-primary/25 bg-[#0B130F]/95 p-1.5 shadow-2xl backdrop-blur-xl">
+                {group.children.map((item) => {
+                  const childActive = isActivePath(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      to={item.href}
+                      role="menuitem"
+                      onClick={() => setOpenDropdown(null)}
+                      className={`flex items-center justify-between rounded-lg px-3.5 py-2.5 text-[11px] font-medium uppercase tracking-[0.08em] transition-colors whitespace-nowrap ${
+                        childActive
+                          ? "bg-primary/15 text-primary font-semibold"
+                          : "text-foreground/85 hover:bg-white/[0.05] hover:text-primary"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
   return (
     <>
       <motion.nav
+        ref={navRef}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-background/90 py-2.5 backdrop-blur-md xl:py-3"
-            : "bg-gradient-to-b from-black/85 via-black/55 to-transparent pb-5 pt-2.5 xl:pb-6 xl:pt-3"
+            ? "bg-background/90 py-3 backdrop-blur-md xl:py-3.5"
+            : "bg-gradient-to-b from-black/85 via-black/55 to-transparent pb-5 pt-3 xl:pb-6 xl:pt-3.5"
         }`}
       >
         <div className="flex justify-center px-4 md:px-8 xl:px-10">
           <div
-            className={`flex w-full max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between border-b pb-2.5 transition-colors xl:pb-3 ${
+            className={`flex w-full max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between border-b pb-3 transition-colors ${
               isScrolled ? "border-border/20" : "border-foreground/10"
             }`}
           >
@@ -101,52 +229,14 @@ export const Navbar = () => {
               />
             </Link>
 
-            {/* Desktop Two-Row Nav (xl+ to prevent cramping at 1024px) */}
+            {/* Single-Line Desktop Nav (xl+ to prevent collision below 1280px) */}
             <nav
               aria-label="Primary Navigation"
-              className="hidden xl:flex flex-col items-center justify-center flex-1 min-w-0 px-4"
+              className="hidden xl:flex items-center justify-center gap-5 xl:gap-6 2xl:gap-8 flex-1 px-2"
             >
-              {/* Row 1 – Primary Navigation */}
-              <div className="flex items-center justify-center gap-4 2xl:gap-6 pb-1.5">
-                {primaryNavLinks.map((link, idx) => (
-                  <div key={link.label} className="flex items-center gap-4 2xl:gap-6">
-                    {renderDesktopLink(link)}
-                    {idx < primaryNavLinks.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="text-foreground/20 text-[10px] select-none"
-                      >
-                        |
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Subtle Horizontal Divider */}
-              <div
-                aria-hidden="true"
-                className={`w-full max-w-[680px] 2xl:max-w-[760px] h-px transition-colors ${
-                  isScrolled ? "bg-border/30" : "bg-foreground/10"
-                }`}
-              />
-
-              {/* Row 2 – Secondary Navigation */}
-              <div className="flex items-center justify-center gap-4 2xl:gap-6 pt-1.5">
-                {secondaryNavLinks.map((link, idx) => (
-                  <div key={link.label} className="flex items-center gap-4 2xl:gap-6">
-                    {renderDesktopLink(link)}
-                    {idx < secondaryNavLinks.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="text-foreground/20 text-[10px] select-none"
-                      >
-                        |
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
+              {renderDropdownGroup(dropdownGroups[0])}
+              {renderDropdownGroup(dropdownGroups[1])}
+              {directLinks.map((link) => renderDesktopLink(link))}
             </nav>
 
             {/* Actions */}
@@ -199,13 +289,13 @@ export const Navbar = () => {
                 <CurrencyToggle />
               </div>
 
-              {/* Group 1 – Primary Navigation */}
+              {/* Group 1 – Management */}
               <div className="mt-5 border-b border-border/60 pb-4">
                 <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Primary Navigation
+                  Management
                 </p>
                 <div className="flex flex-col gap-1">
-                  {primaryNavLinks.map((link) => (
+                  {managementItems.map((link) => (
                     <Link
                       key={link.label}
                       to={link.href}
@@ -222,13 +312,13 @@ export const Navbar = () => {
                 </div>
               </div>
 
-              {/* Group 2 – Secondary Navigation */}
+              {/* Group 2 – Properties & Franchises */}
               <div className="mt-4 pb-2">
                 <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Portfolios &amp; Franchises
+                  Properties &amp; Explore
                 </p>
                 <div className="flex flex-col gap-1">
-                  {secondaryNavLinks.map((link) => (
+                  {[...propertyItems, ...directLinks].map((link) => (
                     <Link
                       key={link.label}
                       to={link.href}
