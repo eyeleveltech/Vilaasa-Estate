@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useBlocker, Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { notifyFranchiseUpdated } from "@/hooks/useNewFranchise";
 import {
   ArrowLeft,
   ArrowUp,
@@ -117,6 +119,7 @@ export const AdminFranchiseForm: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const isEditMode = Boolean(id);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [loading, setLoading] = useState<boolean>(isEditMode);
   const [saving, setSaving] = useState<boolean>(false);
@@ -615,6 +618,7 @@ export const AdminFranchiseForm: React.FC = () => {
       if (isEditMode && id) {
         await api.put(`/properties/${id}`, propertyPayload);
         await api.put(`/franchise/${id}/page`, finalPagePayload);
+        notifyFranchiseUpdated(queryClient, { action: "update", slug: resolvedSlug });
         toast.success("Franchise CMS saved successfully!", { id: toastId });
         localStorage.removeItem(draftKey);
         isSavingSuccessRef.current = true;
@@ -626,6 +630,7 @@ export const AdminFranchiseForm: React.FC = () => {
         if (res.data.success && res.data.data) {
           const newId = res.data.data.id;
           await api.put(`/franchise/${newId}/page`, finalPagePayload);
+          notifyFranchiseUpdated(queryClient, { action: "create", slug: resolvedSlug });
           toast.success("Franchise created successfully!", { id: toastId });
           localStorage.removeItem(draftKey);
           isSavingSuccessRef.current = true;
