@@ -36,7 +36,8 @@ export interface LeadershipMember {
 // ============================================================================
 export const ABOUT_IMAGES = {
   heroSkyline: "/about/hero-about-skyline.jpg",
-  parentBoardroom: "/about/nj-macson-vilaasa-brand.jpg",
+  njMacsonLogo: "/about/nj-macson-logo-light.png",
+  vilaasaEmblem: "/vilaasa-icon.svg",
   founderPortrait: "/team/muhammad-jameel.jpg",
   groupGmPortrait: "/team/wilson-rayan.jpg",
 };
