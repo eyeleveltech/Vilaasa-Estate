@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { notifyFranchiseUpdated } from "@/hooks/useNewFranchise";
 import { motion } from "framer-motion";
 import {
   Plus,
@@ -29,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const AdminFranchisesList: React.FC = () => {
+  const queryClient = useQueryClient();
   const [franchises, setFranchises] = useState<Property[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [meta, setMeta] = useState<{
@@ -74,6 +77,10 @@ export const AdminFranchisesList: React.FC = () => {
         `/franchise/${item.id}/duplicate`,
       );
       if (res.data.success) {
+        notifyFranchiseUpdated(queryClient, {
+          action: "duplicate",
+          slug: res.data.data?.slug,
+        });
         toast.success(`Created "${res.data.data?.name || `${item.name} (copy)`}"`, {
           id: toastId,
         });
@@ -135,6 +142,7 @@ export const AdminFranchisesList: React.FC = () => {
         `/properties/${selectedFranchiseId}`,
       );
       if (res.data.success) {
+        notifyFranchiseUpdated(queryClient, { action: "delete" });
         toast.success("Franchise asset archived successfully");
         setDeleteModalOpen(false);
         setSelectedFranchiseId(null);

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/axios";
 import {
   DEFAULT_PROPERTY_IMAGE,
@@ -655,12 +656,90 @@ export function transformPropertyToFranchiseListItem(
   };
 }
 
+/* -------------------- CROSS-TAB CMS SYNCHRONIZATION -------------------- */
+
+export const VILAASA_CMS_SYNC_CHANNEL = "vilaasa-cms-sync";
+
+export interface FranchiseSyncMessage {
+  type: "franchise-updated";
+  action?: "create" | "update" | "duplicate" | "delete";
+  slug?: string;
+  timestamp: number;
+}
+
+let activeSyncChannel: BroadcastChannel | null = null;
+let syncSubscriberCount = 0;
+
+const invalidateFranchiseQueries = (queryClient: QueryClient) => {
+  void queryClient.invalidateQueries({ queryKey: ["franchise-list"] });
+  void queryClient.invalidateQueries({ queryKey: ["franchise"] });
+};
+
+/**
+ * Invalidate local React Query franchise caches and broadcast an update event
+ * to any other open tabs listening on `vilaasa-cms-sync`.
+ */
+export function notifyFranchiseUpdated(
+  queryClient: QueryClient,
+  meta?: Omit<FranchiseSyncMessage, "type" | "timestamp">,
+): void {
+  invalidateFranchiseQueries(queryClient);
+
+  if (typeof BroadcastChannel === "undefined") return;
+
+  try {
+    const channel = new BroadcastChannel(VILAASA_CMS_SYNC_CHANNEL);
+    const message: FranchiseSyncMessage = {
+      type: "franchise-updated",
+      ...meta,
+      timestamp: Date.now(),
+    };
+    channel.postMessage(message);
+    channel.close();
+  } catch (err) {
+    console.warn("[useNewFranchise] Failed to broadcast franchise update:", err);
+  }
+}
+
+/**
+ * Ref-counted singleton subscription on `vilaasa-cms-sync` so multiple mounted
+ * hooks share one BroadcastChannel listener without duplicate invalidations.
+ */
+function useFranchiseSyncSubscription(): void {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    syncSubscriberCount += 1;
+    if (!activeSyncChannel) {
+      activeSyncChannel = new BroadcastChannel(VILAASA_CMS_SYNC_CHANNEL);
+      activeSyncChannel.onmessage = (event: MessageEvent<FranchiseSyncMessage>) => {
+        if (event.data?.type === "franchise-updated") {
+          invalidateFranchiseQueries(queryClient);
+        }
+      };
+    }
+
+    return () => {
+      syncSubscriberCount = Math.max(0, syncSubscriberCount - 1);
+      if (syncSubscriberCount === 0 && activeSyncChannel) {
+        activeSyncChannel.onmessage = null;
+        activeSyncChannel.close();
+        activeSyncChannel = null;
+      }
+    };
+  }, [queryClient]);
+}
+
 /* -------------------- HOOKS -------------------- */
 
 /**
  * Fetch a single franchise opportunity by slug or ID via Express REST API
  */
 export function useFranchise(slug?: string) {
+  useFranchiseSyncSubscription();
+
   return useQuery({
     queryKey: ["franchise", slug],
     queryFn: async (): Promise<FranchiseItem> => {
@@ -678,7 +757,9 @@ export function useFranchise(slug?: string) {
       }
     },
     enabled: !!slug,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -686,6 +767,8 @@ export function useFranchise(slug?: string) {
  * Fetch all franchise opportunities via Express REST API
  */
 export function useFranchiseList() {
+  useFranchiseSyncSubscription();
+
   return useQuery({
     queryKey: ["franchise-list"],
     queryFn: async (): Promise<FranchiseListItem[]> => {
@@ -703,6 +786,8 @@ export function useFranchiseList() {
         throw err;
       }
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 }
