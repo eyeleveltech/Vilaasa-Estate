@@ -27,7 +27,7 @@ const focusPillars = [
     title: "Value Creation",
     tagline: "Capital Appreciation",
     description:
-      "Strategic architectural, interior, and amenity upgrades that elevate property prestige and appraisal valuations.",
+      "Interior, and amenity upgrades that elevate property prestige and appraisal valuations.",
   },
   {
     icon: "all_inclusive",
