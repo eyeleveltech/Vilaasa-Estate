@@ -149,13 +149,31 @@ const About = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-primary/25 bg-black aspect-[16/10] shadow-2xl flex items-center justify-center p-4 sm:p-6">
-              <img
-                src={ABOUT_IMAGES.parentBoardroom}
-                alt="NJ Macson & Associates and Vilaasa Estates brand emblem"
-                loading="lazy"
-                className="w-full h-full object-contain"
+            <div className="relative flex items-center justify-center px-6 py-8 sm:px-10 sm:py-10">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(77,185,96,0.12)_0%,transparent_70%)]"
               />
+              <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 lg:gap-12 w-full">
+                <img
+                  src={ABOUT_IMAGES.njMacsonLogo}
+                  alt="NJ Macson & Associates — Put Your Financial Trust In Us"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-11 sm:h-14 xl:h-16 w-auto max-w-[240px] sm:max-w-[280px] object-contain"
+                />
+                <span
+                  aria-hidden="true"
+                  className="w-16 h-px sm:w-px sm:h-20 bg-white/15 shrink-0"
+                />
+                <img
+                  src={ABOUT_IMAGES.vilaasaEmblem}
+                  alt="Vilaasa Estates Emblem"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-24 sm:h-28 xl:h-32 w-auto object-contain"
+                />
+              </div>
             </div>
           </div>
         </section>
