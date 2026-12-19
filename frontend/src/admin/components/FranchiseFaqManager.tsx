@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState } from "react";
 import {
   Plus,
@@ -95,7 +96,7 @@ export const FranchiseFaqManager: React.FC<FranchiseFaqManagerProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -196,7 +197,7 @@ export const FranchiseFaqManager: React.FC<FranchiseFaqManagerProps> = ({
 
       {/* Bulk Paste Modal */}
       {bulkOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <PanelDialog title="Import questions" onDismiss={() => setBulkOpen(false)}>
           <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -209,7 +210,7 @@ export const FranchiseFaqManager: React.FC<FranchiseFaqManagerProps> = ({
                   <code>1. Question</code> + answer line).
                 </p>
               </div>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setBulkOpen(false)}
                 className="p-1 text-muted-foreground hover:text-foreground"
@@ -252,7 +253,7 @@ export const FranchiseFaqManager: React.FC<FranchiseFaqManagerProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </div>
   );

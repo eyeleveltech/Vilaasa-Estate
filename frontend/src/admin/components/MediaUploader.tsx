@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { PanelDialog } from "@/components/PanelDialog";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Upload,
   Image as ImageIcon,
@@ -44,6 +45,13 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   onMediaDeleted,
   onFinish,
 }) => {
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const previews = useRef(new Set<string>());
+  useEffect(() => {
+    const urls = previews.current;
+    return () => urls.forEach(url => URL.revokeObjectURL(url));
+  }, []);
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const [uploadedMedia, setUploadedMedia] =
     useState<PropertyMedia[]>(existingMedia);
@@ -82,15 +90,29 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
-    const newQueue: QueuedFile[] = Array.from(files).map((file, idx) => {
+    const accepted = Array.from(files).filter(file => {
+      if (!["image/jpeg", "image/png", "image/webp", "image/avif", "application/pdf", "video/mp4", "video/quicktime"].includes(file.type)) {
+        toast.error("Choose a supported image, video or PDF file.");
+        return false;
+      }
+      if (file.size > 100 * 1024 * 1024) {
+        toast.error("Each file must be 100 MB or smaller.");
+        return false;
+      }
+      return true;
+    });
+    const newQueue: QueuedFile[] = accepted.map((file, idx) => {
       const isPdf = file.type === "application/pdf";
-      const isHero = uploadedMedia.length === 0 && idx === 0;
+      const isVideo = file.type.startsWith("video/");
+      const isHero = !isPdf && !isVideo && !uploadedMedia.length && !queuedFiles.length && idx === 0;
+      const previewUrl = isPdf ? "" : URL.createObjectURL(file);
+      if (previewUrl) previews.current.add(previewUrl);
 
       return {
         id: `${file.name}-${Date.now()}-${idx}`,
         file,
-        previewUrl: isPdf ? "" : URL.createObjectURL(file),
-        mediaType: isPdf ? "BROCHURE_PDF" : isHero ? "HERO_IMAGE" : "GALLERY",
+        previewUrl,
+        mediaType: isPdf ? "BROCHURE_PDF" : isVideo ? "VIDEO_MP4" : isHero ? "HERO_IMAGE" : "GALLERY",
         altText: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
         orderIndex: uploadedMedia.length + idx,
         isFeatured: isHero,
@@ -115,6 +137,11 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   };
 
   const removeQueueItem = (id: string) => {
+    const url = queuedFiles.find(item => item.id === id)?.previewUrl;
+    if (url) {
+      URL.revokeObjectURL(url);
+      previews.current.delete(url);
+    }
     setQueuedFiles((prev) => prev.filter((item) => item.id !== id));
   };
 
@@ -169,20 +196,38 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   };
 
   const handleDeleteUploaded = async (mediaId: string) => {
+    setDeleting(true);
     try {
       const res = await api.delete(`/media/${mediaId}`);
       if (res.data.success) {
         setUploadedMedia((prev) => prev.filter((m) => m.id !== mediaId));
         if (onMediaDeleted) onMediaDeleted(mediaId);
         toast.success("Media asset removed");
+        setPendingDelete(null);
       }
     } catch {
       toast.error("Failed to delete media asset");
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <div className="space-y-6">
+      {pendingDelete && (
+        <PanelDialog title="Delete media asset" onDismiss={() => { if (!deleting) setPendingDelete(null); }}>
+          <div className="w-full max-w-sm space-y-4 rounded-xl border bg-card p-5">
+            <h3 className="font-semibold">Delete media asset?</h3>
+            <p className="text-sm text-muted-foreground">This removes the selected file from the property.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" disabled={deleting} onClick={() => setPendingDelete(null)}>Cancel</Button>
+              <Button variant="destructive" disabled={deleting} onClick={() => handleDeleteUploaded(pendingDelete)}>
+                {deleting ? "Deleting..." : "Delete"}
+              </Button>
+            </div>
+          </div>
+        </PanelDialog>
+      )}
       {/* Drag & Drop Upload Zone */}
       <div
         onDragOver={(e) => {
@@ -204,17 +249,17 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           Drag and drop ultra-HD media files here
         </h4>
         <p className="mt-1 text-xs text-muted-foreground">
-          Supports JPG, PNG, WEBP, MP4, and PDF brochures (Up to 50MB per file)
+          JPG, PNG, WEBP, AVIF, MP4, MOV or PDF up to 100 MB per file
         </p>
 
-        <label className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-md bg-primary px-4 py-2 text-xs uppercase tracking-[0.1em] font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-sm">
+        <label className="mt-4 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 inline-flex cursor-pointer items-center justify-center rounded-md bg-primary px-4 py-2 text-xs uppercase tracking-[0.1em] font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-sm">
           Browse Files
           <input
             type="file"
             multiple
-            accept="image/*,video/mp4,application/pdf"
-            onChange={(e) => handleFiles(e.target.files)}
-            className="hidden"
+            accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,application/pdf"
+            onChange={(e) => { handleFiles(e.target.files); e.target.value = ""; }}
+            className="sr-only"
           />
         </label>
       </div>
@@ -222,7 +267,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
       {/* Upload Queue */}
       {queuedFiles.length > 0 && (
         <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xl">
-          <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <div>
               <h4 className="text-sm font-semibold text-foreground">
                 Upload Queue ({queuedFiles.length} files)
@@ -234,6 +279,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
             <Button
               size="sm"
               onClick={uploadAll}
+              disabled={queuedFiles.some(item => item.status === "uploading") ||
+                queuedFiles.every(item => item.status === "success")}
               className="text-xs"
             >
               Upload All Files
@@ -251,6 +298,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-secondary">
                     {item.file.type === "application/pdf" ? (
                       <FileText className="h-7 w-7 text-primary" />
+                    ) : item.file.type.startsWith("video/") ? (
+                      <video src={item.previewUrl} aria-label="Video preview" muted preload="metadata" className="h-full w-full object-cover" />
                     ) : (
                       <img
                         src={item.previewUrl}
@@ -272,7 +321,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 {/* Metadata Controls */}
                 <div className="flex flex-wrap items-center gap-3">
                   {/* Media Type */}
-                  <select
+                  <select aria-label="Media type"
                     value={item.mediaType}
                     onChange={(e) =>
                       updateQueueItem(item.id, { mediaType: e.target.value })
@@ -295,7 +344,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                     onChange={(e) =>
                       updateQueueItem(item.id, { altText: e.target.value })
                     }
-                    className="w-44 sm:w-56 bg-secondary/50 text-xs h-8"
+                    className="max-w-full w-44 sm:w-56 bg-secondary/50 text-xs h-9"
                   />
 
                   {/* Featured Toggle */}
@@ -344,7 +393,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                         <span>Error</span>
                       </span>
                     )}
-                    <button
+                    <button aria-label="Remove file from upload"
                       onClick={() => removeQueueItem(item.id)}
                       disabled={item.status === "uploading"}
                       className="rounded p-1 text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
@@ -385,6 +434,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                         {media.altText || "PDF Brochure"}
                       </span>
                     </div>
+                  ) : media.mediaType === "VIDEO_MP4" && !media.thumbnailUrl ? (
+                    <video src={media.url} aria-label={media.altText || "Property video"} controls preload="metadata" className="h-full w-full object-cover" />
                   ) : (
                     <img
                       src={media.thumbnailUrl || media.url}
@@ -404,7 +455,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 {/* Editable Caption & Asset Details */}
                 <div className="p-2.5 space-y-1.5 border-t border-border bg-secondary/30">
                   {editingCaptionId === media.id ? (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <Input
                         autoFocus
                         value={tempCaption}
@@ -414,7 +465,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                           if (e.key === "Escape") setEditingCaptionId(null);
                         }}
                         placeholder="Caption / Alt text..."
-                        className="h-7 text-xs bg-background flex-1"
+                        className="h-8 min-w-24 text-xs bg-background flex-1"
                       />
                       <button
                         onClick={() => handleSaveCaption(media.id!)}
@@ -433,7 +484,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-1">
-                      <div
+                      <button
+                        type="button"
                         onClick={() => handleStartEdit(media)}
                         className="flex-1 cursor-pointer group/cap flex items-center gap-1 text-xs text-foreground hover:text-primary transition-colors"
                         title="Click to edit caption"
@@ -448,10 +500,10 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                           )}
                         </span>
                         <Edit2 className="h-3 w-3 opacity-0 group-hover/cap:opacity-100 text-muted-foreground shrink-0" />
-                      </div>
+                      </button>
                       {media.id && (
                         <button
-                          onClick={() => handleDeleteUploaded(media.id!)}
+                          onClick={() => setPendingDelete(media.id!)}
                           title="Delete asset"
                           className="rounded p-1 text-muted-foreground hover:text-destructive transition-colors shrink-0"
                         >

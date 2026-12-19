@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -40,6 +40,7 @@ const International = () => {
   const { formatAmount } = useCurrency();
   const { data: properties = [], isLoading, isError } = useProperties();
   const [activeType, setActiveType] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<{
@@ -85,13 +86,17 @@ const International = () => {
 
   useEffect(() => {
     const video = videoRef.current;
+    if (reduceMotion) {
+      video?.pause();
+      return;
+    }
     if (video) {
       video.load();
       video.play().catch(() => {
         // autoplay might be blocked, ignore
       });
     }
-  }, [currentVideoIndex]);
+  }, [currentVideoIndex, reduceMotion]);
 
   const propertyTypes = useMemo(() => {
     return Array.from(new Set(internaltional.map((p) => p.type)));
@@ -117,7 +122,7 @@ const International = () => {
           /> */}
           <video
             ref={videoRef}
-            autoPlay
+            autoPlay={!reduceMotion}
             muted
             playsInline
             preload="metadata"
@@ -208,7 +213,7 @@ const International = () => {
               <button
                 key={type}
                 onClick={() => setActiveType(activeType === type ? null : type)}
-                className={`rounded-sm px-3 py-2 text-[11px] font-bold uppercase tracking-[0.13em] transition-all sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-wider ${
+                className={`rounded-md px-3 py-2 text-[11px] font-bold uppercase tracking-[0.13em] transition-all sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-wider ${
                   activeType === type
                     ? "bg-primary text-primary-foreground"
                     : "border border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
@@ -230,6 +235,7 @@ const International = () => {
           )}
           {/* Property Grid */}
           <section id="property" className="mt-5">
+            <h2 className="sr-only">International properties</h2>
             <div className="max-w-[1280px] mx-auto">
               <div className="mb-6 flex items-center justify-between md:mb-8">
                 <p className="text-sm text-muted-foreground md:text-base">
@@ -282,7 +288,7 @@ const International = () => {
                             openInquiry({ id: property.id, name: property.name });
                           }
                         }}
-                        className="group block w-full cursor-pointer overflow-hidden rounded-sm border border-border bg-card text-left transition-all hover:border-primary/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="group block w-full cursor-pointer overflow-hidden rounded-lg border border-border bg-card text-left transition-all hover:border-primary/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="relative aspect-[4/3] overflow-hidden">
                           <div
@@ -352,16 +358,11 @@ const International = () => {
                           </div>
 
                           <div className="mt-4 w-full">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openInquiry({ id: property.id, name: property.name });
-                              }}
-                              className="inline-flex w-full justify-center bg-primary py-2 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-colors hover:bg-primary/90"
+                            <span
+                              className="inline-flex w-full min-h-10 items-center justify-center rounded-md bg-primary py-2 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-colors hover:bg-primary/90"
                             >
                               View Details
-                            </button>
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -439,11 +440,11 @@ const International = () => {
       </section>
 
       {/* Process Section */}
-      <section className="bg-background px-4 py-16 md:px-10 md:py-32">
+      <section className="overflow-hidden bg-background px-4 py-16 md:px-10 md:py-32">
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 md:gap-16 lg:grid-cols-2">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
             <span className="text-gold-accent/60 uppercase tracking-[0.2em] text-xs font-bold">
@@ -494,9 +495,9 @@ const International = () => {
                   {item.step}
                 </span>
                 <div>
-                  <h4 className="font-medium text-foreground text-sm sm:text-base">
+                  <h3 className="font-medium text-foreground text-sm sm:text-base">
                     {item.title}
-                  </h4>
+                  </h3>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed sm:text-sm">
                     {item.desc}
                   </p>

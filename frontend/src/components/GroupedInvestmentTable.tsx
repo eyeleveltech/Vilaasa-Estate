@@ -41,14 +41,14 @@ export const GroupedInvestmentTable: React.FC<GroupedInvestmentTableProps> = ({
       ? "block"
       : previewMode === "mobile"
       ? "hidden"
-      : "hidden md:block";
+      : "hidden lg:block";
 
   const showMobileClass =
     previewMode === "mobile"
       ? "block"
       : previewMode === "desktop"
       ? "hidden"
-      : "md:hidden";
+      : "lg:hidden";
 
   // Split data column indices into before/after mergedColumn.afterIndex for mobile cards
   // columns[colIdx] maps to row.cells[colIdx - 2]
@@ -63,7 +63,7 @@ export const GroupedInvestmentTable: React.FC<GroupedInvestmentTableProps> = ({
     <div className="space-y-3">
       {/* Desktop Grouped Table */}
       <div className={showDesktopClass}>
-        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0C1A14] shadow-xl shadow-black/30">
+        <div tabIndex={0} role="region" aria-label="Investment comparison table" className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0C1A14] shadow-xl shadow-black/30">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="border-b border-white/10 bg-[#0B130F]">

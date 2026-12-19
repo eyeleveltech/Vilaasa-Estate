@@ -26,6 +26,7 @@ interface FranchiseInquiryCardProps {
   heading?: string;
   /** DOM id; override when rendered twice on a page (e.g. inside a modal). */
   cardId?: string;
+  inDialog?: boolean;
 }
 
 const sanitizeWhatsappNumber = (raw?: string): string => {
@@ -48,6 +49,7 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
   ctaSource = "contact_card",
   heading,
   cardId = "franchise-contact-card",
+  inDialog = false,
 }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -116,14 +118,18 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
   return (
     <div
       id={cardId}
-      className="rounded-2xl border border-gold/25 bg-[#0a140f]/95 p-6 sm:p-7 shadow-2xl shadow-black/40 space-y-6"
+      className={inDialog
+        ? "isolate max-h-[calc(90dvh-2px)] overflow-y-auto overscroll-contain scroll-pt-14 px-4 pb-4 sm:px-6 sm:pb-6 space-y-5"
+        : "rounded-lg border border-gold/25 bg-[#0a140f]/95 p-6 sm:p-7 shadow-2xl shadow-black/40 space-y-6"}
     >
-      <div className="space-y-2 border-b border-border/60 pb-4">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
-          <ShieldCheck className="h-3.5 w-3.5" />
+      <div className={inDialog ? "sticky top-0 z-10 -mx-4 sm:-mx-6 bg-[#0a140f] pl-4 sm:pl-6 pr-12 py-4 sm:pt-6" : ""}>
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
           Franchise Advisory Desk
         </span>
-        <h3 className="font-luxia text-2xl font-light text-foreground">
+      </div>
+      <div className="space-y-2 border-b border-border/60 pb-4 !mt-2">
+        <h3 className="font-luxia text-xl sm:text-2xl font-light text-foreground break-words">
           {heading || ctaLabel}
         </h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
@@ -132,7 +138,7 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
       </div>
 
       {submitted ? (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center space-y-3">
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-5 text-center space-y-3">
           <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto" />
           <h4 className="text-base font-semibold text-foreground">
             Request Received
@@ -159,11 +165,11 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="fr-lead-name" className="text-xs font-medium text-foreground/90">
+            <Label htmlFor={`${cardId}-name`} className="text-xs font-medium text-foreground/90">
               Full Name <span className="text-gold">*</span>
             </Label>
             <Input
-              id="fr-lead-name"
+              id={`${cardId}-name`}
               type="text"
               required
               autoComplete="name"
@@ -175,11 +181,11 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="fr-lead-email" className="text-xs font-medium text-foreground/90">
+            <Label htmlFor={`${cardId}-email`} className="text-xs font-medium text-foreground/90">
               Email Address <span className="text-gold">*</span>
             </Label>
             <Input
-              id="fr-lead-email"
+              id={`${cardId}-email`}
               type="email"
               required
               autoComplete="email"
@@ -191,11 +197,11 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="fr-lead-phone" className="text-xs font-medium text-foreground/90">
+            <Label htmlFor={`${cardId}-phone`} className="text-xs font-medium text-foreground/90">
               Mobile Number <span className="text-gold">*</span>
             </Label>
             <Input
-              id="fr-lead-phone"
+              id={`${cardId}-phone`}
               type="tel"
               required
               autoComplete="tel"
@@ -209,7 +215,7 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
           <Button
             type="submit"
             disabled={submitting}
-            className="w-full h-11 bg-gold text-gold-foreground hover:bg-gold/90 font-semibold uppercase tracking-[0.14em] text-xs"
+            className="w-full h-auto min-h-11 whitespace-normal bg-gold text-gold-foreground hover:bg-gold/90 font-semibold uppercase tracking-[0.14em] text-xs"
           >
             <Send className="h-3.5 w-3.5 mr-2" />
             {submitting ? "Submitting..." : ctaLabel}
@@ -221,11 +227,11 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
       {(waHref || contactEmail || telHref) && (
         <div className="space-y-3 border-t border-border/60 pt-5">
 
-          <div className="space-y-2 pt-1 text-xs text-muted-foreground">
+          <div className="space-y-1 lg:space-y-2 pt-1 text-xs text-muted-foreground">
             {contactEmail && (
               <a
                 href={`mailto:${contactEmail}`}
-                className="flex items-center gap-2.5 hover:text-foreground transition-colors break-all"
+                className="flex items-center gap-2.5 min-h-[40px] py-1.5 lg:min-h-0 lg:py-0 hover:text-foreground transition-colors break-all"
               >
                 <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
                 <span>{contactEmail}</span>
@@ -234,7 +240,7 @@ export const FranchiseInquiryCard: React.FC<FranchiseInquiryCardProps> = ({
             {displayPhone && (
               <a
                 href={telHref}
-                className="flex items-center gap-2.5 hover:text-foreground transition-colors"
+                className="flex items-center gap-2.5 min-h-[40px] py-1.5 lg:min-h-0 lg:py-0 hover:text-foreground transition-colors"
               >
                 <Phone className="h-3.5 w-3.5 text-gold shrink-0" />
                 <span>{displayPhone}</span>

@@ -29,8 +29,8 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
       return (
-        <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
-          <div className="max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-lg">
+        <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center overflow-x-hidden">
+          <div className="w-full max-w-md overflow-hidden space-y-4 rounded-xl border border-border bg-card p-5 sm:p-6 shadow-lg">
             <h2 className="text-xl font-bold text-destructive">Something went wrong</h2>
             <p className="text-sm text-muted-foreground">
               An unexpected error occurred in the application. Please try refreshing the page.

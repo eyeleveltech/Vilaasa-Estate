@@ -67,7 +67,7 @@ const ReturnsEstimatorWidget = ({
   );
 
   return (
-    <div className="mt-6 rounded-2xl border border-gold/25 bg-[#09150f] p-5 sm:p-6 space-y-5">
+    <div className="mt-6 rounded-lg border border-gold/25 bg-[#09150f] p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Calculator className="h-4 w-4 text-gold" />
@@ -111,28 +111,28 @@ const ReturnsEstimatorWidget = ({
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl border border-border/60 bg-background/50 p-4">
+        <div className="rounded-lg border border-border/60 bg-background/50 p-4">
           <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Selected Investment
           </span>
-          <p className="mt-1 font-luxia text-2xl font-medium text-gold">
+          <p className="mt-1 font-display tabular-nums text-2xl font-medium text-gold">
             {formatInrCompact(capitalInr)}
           </p>
         </div>
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
           <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Est. Monthly Payout ({config.monthlyRatePercent}%)
           </span>
-          <p className="mt-1 font-luxia text-2xl font-medium text-primary">
+          <p className="mt-1 font-display tabular-nums text-2xl font-medium text-primary">
             ₹{monthlyPayout.toLocaleString("en-IN")}
             <span className="text-xs font-sans text-muted-foreground"> / mo</span>
           </p>
         </div>
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
           <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Est. Annual Payout ({config.annualRatePercent}%)
           </span>
-          <p className="mt-1 font-luxia text-2xl font-medium text-primary">
+          <p className="mt-1 font-display tabular-nums text-2xl font-medium text-primary">
             ₹{annualPayout.toLocaleString("en-IN")}
             <span className="text-xs font-sans text-muted-foreground"> / yr</span>
           </p>
@@ -596,7 +596,7 @@ const FranchiseDetail = () => {
                 {attractionHooks.map((hook, idx) => (
                   <div
                     key={hook.id || idx}
-                    className="rounded-xl border border-[#12D363]/25 bg-[#0B130F]/80 backdrop-blur-sm px-4 py-3.5 flex flex-col justify-center"
+                    className="rounded-lg border border-[#12D363]/25 bg-[#0B130F]/80 backdrop-blur-sm px-4 py-3.5 flex flex-col justify-center"
                   >
                     {hook.highlight && (
                       <span className="text-sm sm:text-base font-bold text-[#12D363]">
@@ -624,19 +624,13 @@ const FranchiseDetail = () => {
               {statBoxes.slice(0, 4).map((stat, idx) => (
                 <div
                   key={stat.id || idx}
-                  className={`rounded-2xl border p-6 sm:p-7 flex flex-col justify-center transition-colors ${
+                  className={`min-w-0 rounded-lg border p-5 lg:p-7 flex flex-col transition-colors ${
                     stat.highlight
                       ? "border-[#DFAC2A]/70 bg-[#DFAC2A]/[0.07]"
                       : "border-border/70 bg-[#0B130F]"
                   }`}
                 >
-                  <p
-                    className={`font-serif font-normal text-[#DFAC2A] leading-tight ${
-                      stat.highlight
-                        ? "text-4xl sm:text-5xl"
-                        : "text-3xl sm:text-4xl"
-                    }`}
-                  >
+                  <p className="font-display tabular-nums font-medium text-[#DFAC2A] leading-tight text-3xl md:text-[clamp(1.25rem,2.6vw,2.25rem)] [overflow-wrap:anywhere]">
                     {stat.value}
                   </p>
                   {stat.label && (
@@ -696,7 +690,7 @@ const FranchiseDetail = () => {
               {opModels.cards.map((card, idx) => (
                 <div
                   key={card.id || idx}
-                  className={`rounded-2xl border bg-gradient-to-b from-[#0b1711] to-[#07100c] p-6 sm:p-7 space-y-4 ${
+                  className={`rounded-lg border bg-gradient-to-b from-[#0b1711] to-[#07100c] p-6 sm:p-7 space-y-4 ${
                     card.detailsOnRequest
                       ? "border-dashed border-gold/40"
                       : "border-gold/25"
@@ -815,59 +809,100 @@ const FranchiseDetail = () => {
             {invModule.layout === "grouped" ? (
               <GroupedInvestmentTable invModule={invModule} />
             ) : (
-            /* Full Visible Flat Table (Horizontally Scrollable on Mobile) */
-            <div className="overflow-x-auto rounded-2xl border border-gold/30 bg-[#08120d] shadow-xl shadow-black/30">
-              <table className="w-full min-w-[720px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-gold/25 bg-[#0d1c15]">
-                    {invModule.columns.map((col, colIdx) => (
-                      <th
-                        key={colIdx}
-                        className={`px-4 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-gold ${
-                          colIdx === 0
-                            ? "sticky left-0 z-10 bg-[#0d1c15] min-w-[180px]"
-                            : "whitespace-nowrap"
-                        }`}
-                      >
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50 text-sm">
+              <>
+                {/* Mobile / Tablet Stacked Cards for Flat Investment Table */}
+                <div className="space-y-3 lg:hidden">
                   {invModule.rows.map((row, rowIdx) => (
-                    <tr
+                    <div
                       key={rowIdx}
-                      className="transition-colors hover:bg-primary/5"
+                      className="rounded-lg border border-gold/25 bg-[#08120d] p-4 space-y-2.5"
                     >
-                      {invModule.columns.map((_, colIdx) => {
-                        const cell = row[colIdx] || "—";
-                        const isPercent = cell.includes("%");
-                        return (
-                          <td
+                      <div className="text-sm font-semibold text-foreground border-b border-border/50 pb-2">
+                        {row[0] || "—"}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {invModule.columns.slice(1).map((col, idx) => {
+                          const cell = row[idx + 1] || "—";
+                          const isPercent = cell.includes("%");
+                          return (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-2 text-xs sm:block"
+                            >
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-gold/90 sm:block">
+                                {col}
+                              </span>
+                              <span
+                                className={
+                                  isPercent
+                                    ? "font-semibold text-primary"
+                                    : "text-foreground/90"
+                                }
+                              >
+                                {cell}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Flat Table */}
+                <div className="hidden lg:block overflow-x-auto rounded-lg border border-gold/30 bg-[#08120d] shadow-xl shadow-black/30">
+                  <table className="w-full min-w-[720px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-gold/25 bg-[#0d1c15]">
+                        {invModule.columns.map((col, colIdx) => (
+                          <th
                             key={colIdx}
-                            className={`px-4 py-4 ${
+                            className={`px-4 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-gold ${
                               colIdx === 0
-                                ? "sticky left-0 z-10 bg-[#08120d] font-semibold text-foreground"
-                                : isPercent
-                                ? "font-semibold text-primary whitespace-nowrap"
-                                : "text-foreground/90 whitespace-nowrap"
+                                ? "sticky left-0 z-10 bg-[#0d1c15] min-w-[180px]"
+                                : "whitespace-nowrap"
                             }`}
                           >
-                            {cell}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/50 text-sm">
+                      {invModule.rows.map((row, rowIdx) => (
+                        <tr
+                          key={rowIdx}
+                          className="transition-colors hover:bg-primary/5"
+                        >
+                          {invModule.columns.map((_, colIdx) => {
+                            const cell = row[colIdx] || "—";
+                            const isPercent = cell.includes("%");
+                            return (
+                              <td
+                                key={colIdx}
+                                className={`px-4 py-4 ${
+                                  colIdx === 0
+                                    ? "sticky left-0 z-10 bg-[#08120d] font-semibold text-foreground"
+                                    : isPercent
+                                    ? "font-semibold text-primary whitespace-nowrap"
+                                    : "text-foreground/90 whitespace-nowrap"
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
 
             {/* Clean Condition / Footnote Bar */}
             {invModule.footnote && (
-              <p className="rounded-xl border border-border/60 bg-card/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              <p className="rounded-lg border border-border/60 bg-card/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
                 {invModule.footnote}
               </p>
             )}
@@ -878,9 +913,9 @@ const FranchiseDetail = () => {
                 {invModule.termsHighlights.map((term, idx) => (
                   <div
                     key={term.id || idx}
-                    className="rounded-xl border border-gold/20 bg-[#0a1610] px-5 py-4 text-center"
+                    className="rounded-lg border border-gold/20 bg-[#0a1610] px-5 py-4 text-center"
                   >
-                    <p className="font-luxia text-2xl font-medium text-gold">
+                    <p className="font-display tabular-nums text-2xl font-medium text-gold">
                       {term.value}
                     </p>
                     <p className="mt-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -914,7 +949,7 @@ const FranchiseDetail = () => {
                       showContact ? "lg:col-span-7 flex" : "lg:col-span-12 flex"
                     }
                   >
-                    <div className="w-full rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-5 flex flex-col justify-between">
+                    <div className="w-full rounded-lg border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-5 flex flex-col justify-between">
                       <div className="space-y-5">
                         <div className="space-y-1.5">
                           <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
@@ -991,7 +1026,7 @@ const FranchiseDetail = () => {
 
             {/* Row 2: Full-Width Products & Services (2-col groups + gold Products Used strip) */}
             {showAboutPs && hasPsContent && psSec && (
-              <div className="rounded-2xl border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-6">
+              <div className="rounded-lg border border-border/70 bg-[#08120d] p-6 sm:p-8 space-y-6">
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
                     Offerings
@@ -1012,7 +1047,7 @@ const FranchiseDetail = () => {
                     {psSec.groups.map((grp, idx) => (
                       <div
                         key={grp.id || idx}
-                        className="rounded-xl border border-border/50 bg-[#0B130F] p-4 sm:p-5 space-y-3"
+                        className="rounded-lg border border-border/50 bg-[#0B130F] p-4 sm:p-5 space-y-3"
                       >
                         <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
                           {grp.title}
@@ -1033,7 +1068,7 @@ const FranchiseDetail = () => {
                 )}
 
                 {hasProductsStrip && (
-                  <div className="rounded-xl border border-[#DFAC2A]/45 bg-[#0C1A14] p-4 sm:p-5 space-y-2">
+                  <div className="rounded-lg border border-[#DFAC2A]/45 bg-[#0C1A14] p-4 sm:p-5 space-y-2">
                     <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#DFAC2A]">
                       Products used
                     </h3>
@@ -1072,7 +1107,7 @@ const FranchiseDetail = () => {
               {governanceCards.map((card, idx) => (
                 <div
                   key={card.id || idx}
-                  className="rounded-2xl border border-border/70 bg-[#08120d] p-6 space-y-2.5"
+                  className="rounded-lg border border-border/70 bg-[#08120d] p-6 space-y-2.5"
                 >
                   <span className="material-symbols-outlined text-2xl text-gold">
                     {card.icon || "verified"}
@@ -1111,7 +1146,7 @@ const FranchiseDetail = () => {
                   key={photo.id || idx}
                   type="button"
                   onClick={() => setLightboxIdx(idx)}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border/70 bg-[#0a140f] text-left focus:outline-none focus:ring-2 focus:ring-gold"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-border/70 bg-[#0a140f] text-left focus:outline-none focus:ring-2 focus:ring-gold"
                 >
                   <img
                     src={cdn(photo.url, 800)}
@@ -1157,7 +1192,7 @@ const FranchiseDetail = () => {
                 return (
                   <div
                     key={faq.id || idx}
-                    className="rounded-xl border border-border/70 bg-[#08120d] overflow-hidden"
+                    className="rounded-lg border border-border/70 bg-[#08120d] overflow-hidden"
                   >
                     <button
                       type="button"
@@ -1270,7 +1305,7 @@ const FranchiseDetail = () => {
             <img
               src={cdn(galleryPhotos[lightboxIdx].url, 1600)}
               alt={galleryPhotos[lightboxIdx].caption || title}
-              className="max-h-[78vh] w-auto rounded-xl object-contain"
+              className="max-h-[78vh] w-auto rounded-lg object-contain"
             />
             {galleryPhotos[lightboxIdx].caption && (
               <p className="text-xs text-white/85">
@@ -1283,8 +1318,8 @@ const FranchiseDetail = () => {
       )}
 
       <Dialog open={modelInfoOpen} onOpenChange={setModelInfoOpen}>
-        <DialogContent className="max-w-lg border border-[#DFAC2A]/30 bg-[#0B130F] text-[#FAFAFA]">
-          <DialogHeader className="space-y-1.5">
+        <DialogContent className="max-w-lg flex flex-col overflow-hidden border border-[#DFAC2A]/30 bg-[#0B130F] text-[#FAFAFA]">
+          <DialogHeader className="space-y-1.5 pr-8">
             <DialogTitle className="font-luxia text-2xl font-light text-[#FAFAFA]">
               FOCO vs FOFO — <span className="font-serif italic text-[#12D363]">Quick Guide</span>
             </DialogTitle>
@@ -1293,8 +1328,8 @@ const FranchiseDetail = () => {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 pt-2">
-            <div className="rounded-xl border border-[#12D363]/30 bg-[#0C1A14] p-4 space-y-1.5">
+          <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pt-2" role="region" aria-label="Franchise model comparison" tabIndex={0}>
+            <div className="rounded-lg border border-[#12D363]/30 bg-[#0C1A14] p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-luxia text-lg text-[#FAFAFA]">FOCO</h4>
                 <span className="rounded-full bg-[#12D363] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
@@ -1310,7 +1345,7 @@ const FranchiseDetail = () => {
               </p>
             </div>
 
-            <div className="rounded-xl border border-dashed border-[#DFAC2A]/40 bg-[#0C1A14] p-4 space-y-1.5">
+            <div className="rounded-lg border border-dashed border-[#DFAC2A]/40 bg-[#0C1A14] p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-luxia text-lg text-[#FAFAFA]">FOFO</h4>
                 <span className="rounded-full border border-[#DFAC2A]/60 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#DFAC2A]">
@@ -1327,7 +1362,7 @@ const FranchiseDetail = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setModelInfoOpen(false)}

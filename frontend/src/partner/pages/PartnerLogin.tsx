@@ -30,7 +30,7 @@ export const PartnerLogin: React.FC = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative w-full max-w-md space-y-6 sm:space-y-8 rounded-xl border border-border bg-card/95 p-4 sm:p-6 md:p-8 shadow-2xl backdrop-blur-xl"
+        className="relative w-full max-w-md space-y-6 sm:space-y-8 rounded-lg border border-border bg-card/95 p-4 sm:p-6 md:p-8 shadow-2xl backdrop-blur-xl"
       >
         {/* Brand Header */}
         <div className="text-center space-y-3">
@@ -47,9 +47,9 @@ export const PartnerLogin: React.FC = () => {
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold text-primary">
               Channel Partner Network
             </span>
-            <h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl mt-1">
+            <h1 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl mt-1">
               Broker <span className="font-serif italic text-primary">Concierge</span>
-            </h2>
+            </h1>
             <p className="text-xs text-muted-foreground mt-1">
               Institutional portal for certified luxury real estate partners
             </p>
@@ -95,8 +95,9 @@ export const PartnerLogin: React.FC = () => {
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                className="absolute right-2 top-1.5 p-1.5 text-muted-foreground hover:text-foreground"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />

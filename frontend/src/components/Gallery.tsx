@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import * as Dialog from "@radix-ui/react-dialog";
+import { motion } from "framer-motion";
 
 interface GalleryImage {
   name: string;
@@ -47,7 +48,7 @@ const Gallery = ({
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFullscreenIndex(null);
+      if (fullscreenIndex === null && !(e.target instanceof Element && e.target.closest("#estate-gallery"))) return;
       if (e.key === "ArrowRight" && fullscreenIndex === null) {
         setIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
       }
@@ -67,10 +68,10 @@ const Gallery = ({
   }, [fullscreenIndex, images.length, maxIndex]);
 
   return (
-    <section className="border-y border-border bg-card px-4 py-12 md:px-10 md:py-20">
+    <section id="estate-gallery" aria-label="Property gallery" className="border-y border-border bg-card px-4 py-12 md:px-10 md:py-20">
       <div className="mx-auto max-w-[1280px]">
         <div className="mb-6 flex items-center justify-between md:mb-8">
-          <span className="text-base font-bold uppercase tracking-[0.2em] text-primary/60 sm:text-xl">
+          <span className="text-base font-bold uppercase tracking-[0.2em] text-primary sm:text-xl">
             Gallery
           </span>
 
@@ -125,6 +126,7 @@ const Gallery = ({
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                           <button
+                            tabIndex={Math.floor(idx / itemsPerView) === index ? 0 : -1}
                             onClick={() => setFullscreenIndex(idx)}
                             className="absolute bottom-3 right-3 flex items-center gap-1 rounded bg-background/90 px-3 py-1.5 text-xs text-foreground backdrop-blur-sm transition-colors hover:bg-primary hover:text-primary-foreground md:bottom-4 md:right-4 md:gap-2 md:px-4 md:py-2 md:text-sm"
                           >
@@ -148,18 +150,17 @@ const Gallery = ({
             </div>
 
             {pageCount > 1 && (
-              <div className="mt-5 flex items-center justify-center gap-2 md:mt-6">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-1 md:mt-6">
                 {Array.from({ length: pageCount }).map((_, page) => (
                   <button
                     key={page}
                     onClick={() => setIndex(page)}
                     aria-label={`Go to gallery page ${page + 1}`}
-                    className={`h-2 rounded-full transition-all ${
-                      index === page
-                        ? "w-6 bg-primary"
-                        : "w-2 bg-border hover:bg-primary/60"
-                    }`}
-                  />
+                    aria-current={index === page ? "true" : undefined}
+                    className="flex h-8 w-8 items-center justify-center"
+                  >
+                    <span className={index === page ? "h-2 w-6 rounded-full bg-primary" : "h-2 w-2 rounded-full bg-border"} />
+                  </button>
                 ))}
               </div>
             )}
@@ -167,74 +168,79 @@ const Gallery = ({
         )}
       </div>
 
-      <AnimatePresence>
-        {fullscreenIndex !== null && (
-          <motion.div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setFullscreenIndex(null)}
-          >
-            <motion.img
-              src={images[fullscreenIndex].image}
-              alt={images[fullscreenIndex].name}
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
-
-            <button
-              onClick={() => setFullscreenIndex(null)}
-              className="absolute right-4 top-4 rounded border border-white/30 bg-black/40 p-2 text-white transition-colors hover:bg-white/20 md:right-6 md:top-6"
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
-
-            {fullscreenIndex > 0 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setFullscreenIndex((i) => (i as number) - 1);
-                }}
-                className="absolute left-2 rounded border border-white/30 bg-black/40 p-2 text-white transition-colors hover:bg-white/20 md:left-6"
+      <Dialog.Root open={fullscreenIndex !== null} onOpenChange={open => { if (!open) setFullscreenIndex(null); }}>
+        <Dialog.Portal>
+          {fullscreenIndex !== null && (
+            <Dialog.Content asChild aria-describedby={undefined}>
+              <motion.div
+                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setFullscreenIndex(null)}
               >
-                <span className="material-symbols-outlined text-3xl">
-                  chevron_left
-                </span>
-              </button>
-            )}
+                <Dialog.Title className="sr-only">Fullscreen gallery</Dialog.Title>
+                <motion.img
+                  src={images[fullscreenIndex].image}
+                  alt={images[fullscreenIndex].name}
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
+                  onClick={(e) => e.stopPropagation()}
+                />
 
-            {fullscreenIndex < images.length - 1 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setFullscreenIndex((i) => (i as number) + 1);
-                }}
-                className="absolute right-2 rounded border border-white/30 bg-black/40 p-2 text-white transition-colors hover:bg-white/20 md:right-6"
-              >
-                <span className="material-symbols-outlined text-3xl">
-                  chevron_right
-                </span>
-              </button>
-            )}
+                <button aria-label="Close gallery"
+                  onClick={() => setFullscreenIndex(null)}
+                  className="absolute right-4 top-4 rounded border border-white/30 bg-black/40 p-2 text-white transition-colors hover:bg-white/20 md:right-6 md:top-6"
+                >
+                  <span className="material-symbols-outlined">close</span>
+                </button>
 
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 bg-black/60 backdrop-blur-md px-4 py-2 rounded-lg text-center max-w-xl">
-              {(images[fullscreenIndex].description || images[fullscreenIndex].name) && (
-                <p className="text-sm text-white font-medium">
-                  {images[fullscreenIndex].description || images[fullscreenIndex].name}
-                </p>
-              )}
-              <span className="text-xs text-white/60">
-                {fullscreenIndex + 1} / {images.length}
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {fullscreenIndex > 0 && (
+                  <button aria-label="Previous photo"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFullscreenIndex((i) => (i as number) - 1);
+                    }}
+                    className="absolute left-2 rounded border border-white/30 bg-black/40 p-2 text-white transition-colors hover:bg-white/20 md:left-6"
+                  >
+                    <span className="material-symbols-outlined text-3xl">
+                      chevron_left
+                    </span>
+                  </button>
+                )}
+
+                {fullscreenIndex < images.length - 1 && (
+                  <button aria-label="Next photo"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFullscreenIndex((i) => (i as number) + 1);
+                    }}
+                    className="absolute right-2 rounded border border-white/30 bg-black/40 p-2 text-white transition-colors hover:bg-white/20 md:right-6"
+                  >
+                    <span className="material-symbols-outlined text-3xl">
+                      chevron_right
+                    </span>
+                  </button>
+                )}
+
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 bg-black/60 backdrop-blur-md px-4 py-2 rounded-lg text-center max-w-xl">
+                  {(images[fullscreenIndex].description || images[fullscreenIndex].name) && (
+                    <p className="text-sm text-white font-medium">
+                      {images[fullscreenIndex].description || images[fullscreenIndex].name}
+                    </p>
+                  )}
+                  <span className="text-xs text-white/60">
+                    {fullscreenIndex + 1} / {images.length}
+                  </span>
+                </div>
+              </motion.div>
+            </Dialog.Content>
+          )}
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
 };

@@ -1168,17 +1168,17 @@ export const AdminPropertyForm: React.FC = () => {
       {/* ----------------- TOP HEADER BAR ----------------- */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border bg-card shadow-sm">
         <div className="flex items-center gap-3">
-          <Button
+          <Button aria-label="Back to properties"
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => handleCancel()}
-            className="h-8 w-8 p-0"
+            className="h-9 w-9 p-0 shrink-0"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
                 {isEditMode ? "Edit Property" : "Add New Property"}
               </span>
@@ -1186,7 +1186,7 @@ export const AdminPropertyForm: React.FC = () => {
                 {marketScope === "DOMESTIC" ? "🇮🇳 Domestic" : "🇦🇪 International"}
               </span>
             </div>
-            <h1 className="text-base font-bold text-foreground truncate max-w-[160px] sm:max-w-md mt-0.5">
+            <h1 className="text-base font-bold text-foreground truncate max-w-[180px] sm:max-w-md mt-0.5">
               {name || "Untitled Luxury Estate"}
             </h1>
           </div>
@@ -1198,7 +1198,7 @@ export const AdminPropertyForm: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => handleCancel("/admin/properties")}
-            className="text-xs h-8"
+            className="text-xs h-9"
           >
             Cancel
           </Button>
@@ -1207,7 +1207,7 @@ export const AdminPropertyForm: React.FC = () => {
             onClick={handleSaveProperty}
             disabled={saving}
             size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 text-xs font-semibold h-8 px-4"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 text-xs font-semibold h-9 px-4"
           >
             {saving ? (
               <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
@@ -1229,7 +1229,7 @@ export const AdminPropertyForm: React.FC = () => {
               <a
                 key={s.id}
                 href={`#${s.id}`}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition-all font-medium text-[11px] shrink-0 ${
+                className={`flex items-center gap-1.5 min-h-[36px] px-3 py-2 lg:min-h-0 lg:py-1.5 rounded-lg whitespace-nowrap transition-all font-medium text-[11px] shrink-0 ${
                   done
                     ? "bg-secondary/40 text-foreground hover:bg-secondary/70 border border-emerald-500/30"
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/40 border border-border/50"
@@ -1254,7 +1254,7 @@ export const AdminPropertyForm: React.FC = () => {
           variant="outline"
           size="sm"
           onClick={handleToggleAllSections}
-          className="text-[11px] h-7 px-2.5 shrink-0 border-border text-muted-foreground hover:text-foreground hidden sm:flex"
+          className="text-[11px] h-9 px-3 shrink-0 border-border text-muted-foreground hover:text-foreground hidden sm:flex"
         >
           {Object.values(expandedSections).every(Boolean) ? "Collapse All" : "Expand All"}
         </Button>
@@ -1352,7 +1352,7 @@ export const AdminPropertyForm: React.FC = () => {
                 <Label className="text-xs text-muted-foreground uppercase tracking-wider">
                   Listing Status
                 </Label>
-                <select
+                <select aria-label="Property status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value as PropertyStatus)}
                   className="w-full bg-secondary/40 border border-border rounded-md px-3 h-10 text-sm text-foreground focus:outline-none focus:border-primary mt-1"
@@ -1547,7 +1547,7 @@ export const AdminPropertyForm: React.FC = () => {
                               </div>
                               <div>
                                 <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                                  Value <span className="text-[9px] text-muted-foreground/60 lowercase font-normal"></span>
+                                  Value <span className="text-[9px] text-muted-foreground lowercase font-normal"></span>
                                 </Label>
                                 <Input value={spec.value} onChange={(e) => handleUpdateSpec(spec.id, "value", e.target.value)} placeholder={ph.value} className="bg-secondary/40 h-8 text-xs text-foreground font-bold mt-1" />
                               </div>
@@ -1620,7 +1620,7 @@ export const AdminPropertyForm: React.FC = () => {
                               <span className="material-symbols-outlined text-sm">{metric.icon || "trending_up"}</span>
                             </div>
                             <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Metric #{idx + 1}</Label>
-                            <select
+                            <select aria-label="Metric icon"
                               value={metric.icon || "trending_up"}
                               onChange={(e) => handleUpdateFinancialMetric(metric.id, "icon", e.target.value)}
                               className="ml-auto bg-secondary/70 border border-border text-[10px] rounded px-1.5 h-6 text-muted-foreground max-w-[130px]"
@@ -1686,7 +1686,7 @@ export const AdminPropertyForm: React.FC = () => {
                   Base Price (Auto-Currency: inr 12 cr ➔ ₹12 Cr)
                 </Label>
                 <div className="flex gap-2 mt-1">
-                  <select
+                  <select aria-label="Currency"
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value as Currency)}
                     disabled={priceOnApplication}
@@ -1791,9 +1791,9 @@ export const AdminPropertyForm: React.FC = () => {
             <div className="pt-4 border-t border-border/60 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
                     Unit Configurations &amp; Layout Breakdowns
-                  </h4>
+                  </h2>
                   <p className="text-[11px] text-muted-foreground">
                     Specify 3 BHK, 4 BHK, or custom penthouse floor plans and pricing.
                   </p>
@@ -2017,7 +2017,7 @@ export const AdminPropertyForm: React.FC = () => {
                                 onChange={(e) => handleUpdateAmenity(amenity.id, "name", e.target.value)}
                                 className="bg-secondary/40 h-8 text-xs font-semibold flex-1 min-w-0"
                               />
-                              <select
+                              <select aria-label="Amenity icon"
                                 value={amenity.iconKey || "star"}
                                 onChange={(e) => handleUpdateAmenity(amenity.id, "iconKey", e.target.value)}
                                 className="bg-secondary/70 border border-border text-[11px] rounded px-2 h-8 text-muted-foreground w-full sm:w-auto sm:max-w-[160px]"
@@ -2154,9 +2154,9 @@ export const AdminPropertyForm: React.FC = () => {
             <div className="pt-4 border-t border-border/60 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
                     Nearby Landmarks &amp; Commute Times
-                  </h4>
+                  </h2>
                   <p className="text-[11px] text-muted-foreground">
                     Airports, transit hubs, beaches, hospitals, schools, and marinas.
                   </p>
@@ -2195,7 +2195,7 @@ export const AdminPropertyForm: React.FC = () => {
                                 <Label className="text-[10px] text-muted-foreground uppercase tracking-wider hidden sm:inline">
                                   Category:
                                 </Label>
-                                <select
+                                <select aria-label="Nearby place category"
                                   value={place.category || "Transit"}
                                   onChange={(e) => handleUpdateNearbyPlace(place.id, "category", e.target.value)}
                                   className="bg-secondary/70 border border-border text-[11px] rounded-md px-2 h-7 text-foreground focus:outline-none focus:border-primary max-w-[160px]"

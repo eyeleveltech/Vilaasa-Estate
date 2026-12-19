@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -13,6 +13,7 @@ const Domestic = () => {
     "/domesticVideos/video_4.mp4",
     "/domesticVideos/video_5.mp4",
   ];
+  const reduceMotion = useReducedMotion();
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
 
   const handleVideoEnd = () => {
@@ -32,8 +33,8 @@ const Domestic = () => {
           /> */}
 
           <video
-            key={currentVideoIndex}
-            autoPlay
+            key={`${currentVideoIndex}-${reduceMotion}`}
+            autoPlay={!reduceMotion}
             muted
             playsInline
             preload="metadata"
@@ -67,20 +68,22 @@ const Domestic = () => {
           </motion.div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 0.8 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-bounce text-foreground/50"
-        >
-          <span className="material-symbols-outlined text-3xl">
-            keyboard_arrow_down
-          </span>
-        </motion.div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-10 z-20 flex justify-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.5, duration: 0.8 }}
+            className="animate-bounce text-foreground/50"
+          >
+            <span className="material-symbols-outlined text-3xl">
+              keyboard_arrow_down
+            </span>
+          </motion.div>
+        </div>
       </header>
 
       {/* Two Options Section */}
-      <section className="bg-background px-4 py-14 md:py-20">
+      <section className="overflow-hidden bg-background px-4 py-14 md:py-20">
         <div className="max-w-[1280px] mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -103,8 +106,8 @@ const Domestic = () => {
           <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2">
             {/* Real Estate Card */}
             <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}
             >
@@ -147,8 +150,8 @@ const Domestic = () => {
 
             {/* Franchise Card */}
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
               viewport={{ once: true }}
             >

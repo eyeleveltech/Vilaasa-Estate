@@ -91,25 +91,25 @@
     --card-foreground: 150 40% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 150 40% 10%;
-    --primary: 148 82% 28%;
+    --primary: 148 82% 22%;
     --primary-foreground: 0 0% 100%;
     --secondary: 145 16% 91%;
     --secondary-foreground: 150 38% 12%;
     --muted: 145 14% 92%;
-    --muted-foreground: 150 14% 36%;
-    --accent: 40 85% 36%;
+    --muted-foreground: 150 14% 31%;
+    --accent: 40 85% 28%;
     --accent-foreground: 0 0% 100%;
     --border: 148 16% 80%;
     --input: 148 16% 76%;
-    --ring: 148 82% 28%;
-    --gold: 40 85% 36%;
+    --ring: 148 82% 22%;
+    --gold: 40 85% 28%;
     --gold-foreground: 0 0% 100%;
   }
 
   /* Ensure dark-tuned pastel badge & notice text stays WCAG-readable on light Admin surfaces */
   .admin-light :not(.admin-dark-preview) .text-emerald-300,
   .admin-light :not(.admin-dark-preview) .text-emerald-400 {
-    color: #047857;
+    color: #065f46;
   }
 
   .admin-light :not(.admin-dark-preview) .text-amber-200,
@@ -142,22 +142,45 @@
     @apply border-border;
   }
 
+  /* Keep the launcher beside the menu instead of covering form fields and totals. */
+  @media (max-width: 639px) {
+    body:has(.site-nav) .concierge-launcher {
+      top: 14px;
+      right: 3.75rem;
+      bottom: auto;
+    }
+
+    body:has(.site-nav) .concierge-panel {
+      top: 4.5rem;
+      bottom: auto;
+    }
+
+    body:has(.site-nav) .concierge-launcher button {
+      width: 40px;
+      height: 40px;
+    }
+
+    body:has(.site-nav) .concierge-launcher .animate-ping {
+      display: none;
+    }
+  }
+
   input::placeholder,
   textarea::placeholder {
-    opacity: 0.6;
+    opacity: 1;
   }
 
   html,
   body {
     @apply bg-background text-foreground font-display antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100vw;
     min-height: 100vh;
   }
 
   #root {
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     min-height: 100vh;
     display: flex;
@@ -263,5 +286,49 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+
+/* Keep long management forms and their actions reachable on short screens. */
+.panel-dialog > :not(.sr-only) {
+  max-height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  .panel-dialog .flex.justify-end {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .panel-dialog button {
+    white-space: normal;
+    min-height: 2.5rem;
+    height: auto;
+  }
+}
+
+body:has(#panel-navigation[aria-modal="true"]) .concierge-launcher {
+  visibility: hidden;
+}
+
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body, * {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .animate-bounce, .animate-pulse, .animate-ping, .vilaasa-marquee-track {
+    animation: none !important;
+  }
+  :has(> .vilaasa-marquee-track) {
+    overflow-x: auto;
   }
 }

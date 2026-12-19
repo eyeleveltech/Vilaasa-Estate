@@ -3,12 +3,12 @@ import intelligenceImage from "@/assets/Intelligent.jpg";
 
 export const FilterSection = () => {
   return (
-    <section className="relative py-24 md:py-36 px-4 md:px-10 bg-card" id="estate">
+    <section className="relative overflow-hidden py-24 md:py-36 px-4 md:px-10 bg-card" id="estate">
       <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Text Content */}
         <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
           className="lg:col-span-5 flex flex-col gap-8"
@@ -38,15 +38,15 @@ export const FilterSection = () => {
 
         {/* Image */}
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           viewport={{ once: true }}
           className="lg:col-span-7 relative pl-0 lg:pl-12 mt-10 lg:mt-0"
         >
           <div className="relative overflow-hidden rounded-sm aspect-[4/3] lg:aspect-[16/10]">
             <div
-              className="w-full h-full bg-cover bg-center transform hover:scale-105 transition-transform duration-[1.5s] ease-out"
+              className="w-full h-full bg-cover bg-center transform hover:scale-105 transition-transform [transition-duration:1500ms] ease-out"
               style={{
                 backgroundImage: `url(${intelligenceImage})`,
                 filter: "contrast(1.1) brightness(0.9)",

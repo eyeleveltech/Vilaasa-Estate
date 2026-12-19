@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
@@ -69,6 +69,7 @@ const getStatusConfig = (rawStatus?: string) => {
 };
 
 const PropertyDetail = () => {
+  const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const [openCalendar, setOpenCalendar] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => isOtpVerified());
@@ -139,7 +140,7 @@ const PropertyDetail = () => {
   }
 
   return (
-    <div className="overflow-x-hidden bg-background pb-24 sm:pb-0">
+    <div className="overflow-x-clip bg-background">
       <SEO
         title={`${property.name} | Luxury Estate`}
         description={
@@ -158,7 +159,8 @@ const PropertyDetail = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent z-10" />
           {property.heroVideo ? (
             <video
-              autoPlay
+              key={String(reduceMotion)}
+              autoPlay={!reduceMotion}
               muted
               loop
               playsInline
@@ -237,7 +239,7 @@ const PropertyDetail = () => {
                   </div>
                 </div>
 
-                <div className="w-full sm:ml-auto sm:w-auto self-end pt-1 flex items-center gap-2">
+                <div className="w-full sm:ml-auto sm:w-auto self-end pt-1 flex flex-wrap items-center gap-2">
                   <Button
                     onClick={() => setContactPartnerOpen(true)}
                     variant="outline"
@@ -259,7 +261,7 @@ const PropertyDetail = () => {
 
       {/* Concept & Vision / Verdict Section */}
       {property.sectionVisibility?.["sec-vision"] !== false && (property.visionHeadline || (property.description && property.description.length > 0) || property.verdict?.quote) && (
-        <section className="border-y border-border bg-card px-4 py-14 md:px-10 md:py-20">
+        <section className="overflow-hidden border-y border-border bg-card px-4 py-14 md:px-10 md:py-20">
           <div
             className={`mx-auto max-w-[1280px] ${
               property.verdict?.quote && (property.visionHeadline || (property.description && property.description.length > 0))
@@ -271,12 +273,12 @@ const PropertyDetail = () => {
           >
             {(property.visionHeadline || (property.description && property.description.length > 0)) && (
               <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="flex flex-col gap-6"
               >
-                <span className="text-primary/60 uppercase tracking-[0.2em] text-xs font-bold">
+                <span className="text-primary uppercase tracking-[0.2em] text-xs font-bold">
                   Concept & Vision
                 </span>
                 {property.visionHeadline && (
@@ -299,8 +301,8 @@ const PropertyDetail = () => {
 
             {property.verdict?.quote && (
               <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="rounded-lg border border-primary/20 bg-background p-5 md:p-8"
               >
@@ -468,7 +470,63 @@ const PropertyDetail = () => {
               Pricing & Configurations
             </h2>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Unit Configuration Cards */}
+            <div className="space-y-3 md:hidden">
+              {property.configurations?.map((config, idx) => {
+                const isRequested = requested.includes(idx);
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-lg border border-border bg-card p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-base font-medium text-foreground">
+                        {config.type || "-"}
+                      </span>
+                      {hasPrice && (
+                        <span className="text-sm font-semibold text-primary shrink-0">
+                          {config.price && Number(config.price) > 0
+                            ? formatDynamicValue(config.price, property.currency || config.currency)
+                            : "Price on Request"}
+                        </span>
+                      )}
+                    </div>
+                    {(hasArea || hasView) && (
+                      <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-2.5 text-xs">
+                        {hasArea && (
+                          <div>
+                            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">
+                              Area
+                            </span>
+                            <span className="text-foreground/90">{config.area || "-"}</span>
+                          </div>
+                        )}
+                        {hasView && (
+                          <div>
+                            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">
+                              View
+                            </span>
+                            <span className="text-foreground/90">{config.view || "-"}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full min-h-[42px] text-primary"
+                      onClick={() => handleRequest(idx)}
+                      disabled={isRequested}
+                    >
+                      {isRequested ? "Cost Sheet Requested" : "Request Cost Sheet"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full max-w-4xl border-collapse">
                 <thead>
                   <tr className="border-b border-border text-left">
@@ -675,7 +733,7 @@ const PropertyDetail = () => {
       )}
 
       {/* Sticky Footer CTA */}
-      <div className="sticky bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md md:px-10 md:py-4">
+      <div className="sticky bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md sm:pr-28 md:pl-10 md:py-4">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4">
           <div className="flex items-center gap-3 sm:gap-4">
             <DiamondIcon className="w-8 h-10 text-gold-accent hidden sm:block" />
@@ -686,7 +744,7 @@ const PropertyDetail = () => {
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center gap-2.5 sm:w-auto">
+          <div className="flex w-full items-center gap-2.5 sm:w-auto sm:shrink-0">
             <Button
               onClick={() => setContactPartnerOpen(true)}
               variant="outline"
@@ -698,7 +756,7 @@ const PropertyDetail = () => {
             <Button
               onClick={() => setOpenCalendar(true)}
               variant="hero"
-              className="flex-1 sm:flex-none text-[10px] sm:text-sm font-bold uppercase tracking-wider py-2 sm:py-2 px-2 sm:px-4 truncate"
+              className="flex-1 sm:flex-none min-w-0 h-auto min-h-10 whitespace-normal text-[10px] sm:text-sm font-bold uppercase tracking-wider py-2 px-2 sm:px-4"
             >
               Book Inspection
             </Button>
@@ -710,83 +768,79 @@ const PropertyDetail = () => {
         onOpenChange={setOpenCalendar}
         propertyId={property.id}
         propertyName={property.name}
-        onConfirm={({ date, time, name, email, phone, notes }) => {
+        onConfirm={async ({ date, time, name, email, phone, notes }) => {
           const SITE_VISIT_WEBHOOK_URL =
             "https://automate.eyelevelstudio.in/webhook/site-visit";
 
-          void (async () => {
-            try {
-              // 1. Submit directly to Vilaasa Site Visits API (creates SiteVisit & CRM Inquiry entry)
-              await api.post("/site-visits", {
+          try {
+            // 1. Submit directly to Vilaasa Site Visits API (creates SiteVisit & CRM Inquiry entry)
+            await api.post("/site-visits", {
+              propertyId: property.id,
+              name: name.trim(),
+              email: email.trim(),
+              phone: phone.trim(),
+              scheduledDate: date.toISOString(),
+              scheduledTime: time,
+              timezone: "Asia/Kolkata",
+              visitType:
+                property.country?.toLowerCase() === "india"
+                  ? "real-estate-india"
+                  : "real-estate-international",
+              notes:
+                notes?.trim() ||
+                `Private inspection booked from property page: ${property.name}`,
+            });
+
+            // 2. Also forward to webhook if available (non-blocking)
+            void fetch(SITE_VISIT_WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
                 propertyId: property.id,
-                name: name.trim(),
-                email: email.trim(),
-                phone: phone.trim(),
-                scheduledDate: date.toISOString(),
-                scheduledTime: time,
+                propertyName: property.name,
+                date: date.toISOString(),
+                time,
                 timezone: "Asia/Kolkata",
                 visitType:
                   property.country?.toLowerCase() === "india"
                     ? "real-estate-india"
                     : "real-estate-international",
-                notes:
-                  notes?.trim() ||
-                  `Private inspection booked from property page: ${property.name}`,
-              });
+                source: "property-detail-sticky-cta",
+                name: name.trim(),
+                email: email.trim(),
+                phone: phone.trim(),
+                notes: notes?.trim() || undefined,
+              }),
+            }).catch(() => { /* The visit is already saved. */ });
 
-              // 2. Also forward to webhook if available (non-blocking)
-              try {
-                await fetch(SITE_VISIT_WEBHOOK_URL, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    propertyId: property.id,
-                    propertyName: property.name,
-                    date: date.toISOString(),
-                    time,
-                    timezone: "Asia/Kolkata",
-                    visitType:
-                      property.country?.toLowerCase() === "india"
-                        ? "real-estate-india"
-                        : "real-estate-international",
-                    source: "property-detail-sticky-cta",
-                    name: name.trim(),
-                    email: email.trim(),
-                    phone: phone.trim(),
-                    notes: notes?.trim() || undefined,
-                  }),
-                });
-              } catch {
-                // Optional webhook fallback
-              }
+            toast({
+              title: "Private Inspection Scheduled",
+              description: `Your private viewing for ${property.name} on ${date.toLocaleDateString()} at ${time} has been confirmed. Our Senior Partner will contact you shortly.`,
+            });
+            return true;
+          } catch (error: unknown) {
+            console.error("Site visit booking failed:", error);
+            const errMsg =
+              error && typeof error === "object" && "response" in error
+                ? (error as { response?: { data?: { message?: string } } })
+                    .response?.data?.message
+                : undefined;
 
-              toast({
-                title: "Private Inspection Scheduled",
-                description: `Your private viewing for ${property.name} on ${date.toLocaleDateString()} at ${time} has been confirmed. Our Senior Partner will contact you shortly.`,
-              });
-            } catch (error: unknown) {
-              console.error("Site visit booking failed:", error);
-              const errMsg =
-                error && typeof error === "object" && "response" in error
-                  ? (error as { response?: { data?: { message?: string } } })
-                      .response?.data?.message
-                  : undefined;
-
-              toast({
-                title: "Visit Request Failed",
-                description:
-                  errMsg || "Could not schedule your visit. Please try again.",
-                variant: "destructive",
-              });
-            }
-          })();
+            toast({
+              title: "Visit Request Failed",
+              description:
+                errMsg || "Could not schedule your visit. Please try again.",
+              variant: "destructive",
+            });
+            return false;
+          }
         }}
       />
 
       {/* 🔐 Locked Dossier Gate if User lands directly on URL without verifying */}
       {!isUnlocked && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-4">
-          <div className="max-w-md w-full text-center space-y-6 p-8 rounded-2xl border border-primary/30 bg-card/95 shadow-2xl">
+        <div className="fixed inset-0 z-[1000] flex overflow-y-auto overscroll-contain bg-black/90 backdrop-blur-xl p-4">
+          <div className="m-auto max-w-md w-full min-w-0 text-center space-y-5 p-5 sm:p-8 rounded-lg border border-primary/30 bg-card/95 shadow-2xl">
             <div className="h-16 w-16 mx-auto rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
               <span className="material-symbols-outlined text-3xl text-primary">
                 lock
@@ -806,14 +860,14 @@ const PropertyDetail = () => {
             <div className="flex flex-col gap-2 pt-2">
               <Button
                 onClick={() => setInquiryDialogOpen(true)}
-                className="w-full bg-primary text-primary-foreground font-bold uppercase tracking-wider py-3"
+                className="w-full h-auto min-h-11 whitespace-normal bg-primary text-primary-foreground font-bold uppercase tracking-wider px-2 py-3"
               >
                 Unlock Private Dossier (OTP)
               </Button>
               <Button
                 variant="ghost"
                 onClick={() => navigate(-1)}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 Return to Portfolio
               </Button>

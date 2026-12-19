@@ -179,12 +179,12 @@ const Contact = () => {
       </header>
 
       {/* Contact Info & Form */}
-      <section className="px-4 py-12 sm:py-14 md:px-10 md:py-16">
+      <section className="overflow-hidden px-4 py-12 sm:py-14 md:px-10 md:py-16">
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-start gap-10 md:gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Left - Contact Info */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="flex flex-col gap-8 sm:gap-10"
           >
@@ -211,9 +211,9 @@ const Contact = () => {
                 <span className="text-primary text-xs uppercase tracking-widest font-bold">
                   Chennai, India
                 </span>
-                <h3 className="text-foreground font-medium mt-3 mb-2">
+                <h2 className="text-foreground font-medium mt-3 mb-2">
                   Vilaasa Headquarters
-                </h3>
+                </h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   43, 2nd Cross Street, 2nd Main Road
                   <br />
@@ -225,7 +225,7 @@ const Contact = () => {
                   href="https://www.google.com/maps?q=13.0223297,80.2011595&z=17&hl=en"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-primary text-sm mt-4 hover:underline"
+                  className="inline-flex items-center gap-1 min-h-[40px] py-1.5 sm:min-h-0 sm:py-0 text-primary text-sm mt-3 sm:mt-4 hover:underline"
                 >
                   Get Directions
                   <span className="material-symbols-outlined text-sm">
@@ -239,9 +239,9 @@ const Contact = () => {
                 <span className="text-accent text-xs uppercase tracking-widest font-bold">
                   Dubai, UAE
                 </span>
-                <h3 className="text-foreground font-medium mt-3 mb-2">
+                <h2 className="text-foreground font-medium mt-3 mb-2">
                   HJ Group
-                </h3>
+                </h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   1104, SILVER TOWER, BUSINESS BAY
                   <br />
@@ -251,7 +251,7 @@ const Contact = () => {
                   href="https://maps.app.goo.gl/yfZJ7Y8nPWoMdNuw9"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-accent text-sm mt-4 hover:underline"
+                  className="inline-flex items-center gap-1 min-h-[40px] py-1.5 sm:min-h-0 sm:py-0 text-accent text-sm mt-3 sm:mt-4 hover:underline"
                 >
                   Get Directions
                   <span className="material-symbols-outlined text-sm">
@@ -270,7 +270,7 @@ const Contact = () => {
                 href="https://mail.google.com/mail/?view=cm&fs=1&to=info@vilaasaestates.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary text-lg hover:underline"
+                className="inline-flex items-center min-h-[40px] py-1 sm:min-h-0 sm:py-0 text-primary text-base sm:text-lg break-all hover:underline"
               >
                 info@vilaasaestates.com
               </a>
@@ -278,23 +278,22 @@ const Contact = () => {
 
             {/* Added Book a Site Visit CTA */}
             <div className="mt-8 pt-8 border-t border-border/40">
-              <Link to="/calendar">
-                <Button
-                  variant="hero"
-                  size="lg"
-                  className="w-full sm:w-auto uppercase tracking-widest font-semibold"
-                >
-                  Book a Site Visit
-                </Button>
-              </Link>
+              <Button
+                asChild
+                variant="hero"
+                size="lg"
+                className="w-full sm:w-auto min-h-[44px] uppercase tracking-widest font-semibold"
+              >
+                <Link to="/calendar">Book a Site Visit</Link>
+              </Button>
             </div>
           </motion.div>
 
           {/* Right - Contact Form */}
           <motion.div
             id="callback-form"
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="rounded-lg border border-border bg-card p-4 sm:p-6 md:p-8 lg:p-10"
           >
@@ -326,7 +325,7 @@ const Contact = () => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, name: e.target.value }))
                   }
-                  className="bg-background border border-border rounded px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors text-sm"
+                  className="bg-background border border-border rounded-md px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors text-sm"
                   placeholder="Your full name"
                   maxLength={100}
                 />
@@ -348,7 +347,7 @@ const Contact = () => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, email: e.target.value }))
                   }
-                  className="bg-background border border-border rounded px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors text-sm"
+                  className="bg-background border border-border rounded-md px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors text-sm"
                   placeholder="your.email@example.com"
                   maxLength={100}
                 />
@@ -382,7 +381,7 @@ const Contact = () => {
                         phone: e.target.value,
                       }))
                     }
-                    className="w-full rounded border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    className="w-full rounded-md border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
                     placeholder="000-0000"
                     maxLength={20}
                   />
@@ -426,7 +425,7 @@ const Contact = () => {
                   Estimated Budget
                 </label>
                 <div className="relative">
-                  <select
+                  <select aria-label="Budget"
                     id="budget"
                     value={formData.budget}
                     onChange={(e) =>
@@ -435,7 +434,7 @@ const Contact = () => {
                         budget: e.target.value,
                       }))
                     }
-                    className="w-full bg-background border border-border rounded px-4 py-3 text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors cursor-pointer"
+                    className="w-full bg-background border border-border rounded-md px-4 py-3 text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors cursor-pointer"
                   >
                     {budgetOptions.map((option) => (
                       <option key={option.value} value={option.value}>

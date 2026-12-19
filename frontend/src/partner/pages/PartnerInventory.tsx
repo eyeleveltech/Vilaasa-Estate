@@ -84,7 +84,7 @@ export const PartnerInventory: React.FC = () => {
           />
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <select
+          <select aria-label="Filter by asset type"
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none h-9"
@@ -108,7 +108,7 @@ export const PartnerInventory: React.FC = () => {
           No properties match your filter criteria.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredProperties.map((prop) => {
             const heroMedia = prop.media && prop.media[0];
             const isCopied = copiedId === prop.id;
@@ -196,12 +196,12 @@ export const PartnerInventory: React.FC = () => {
                 </div>
 
                 {/* Footer Action Buttons */}
-                <div className="border-t border-border/60 p-4 bg-secondary/20 flex items-center justify-between gap-2">
+                <div className="border-t border-border/60 p-4 bg-secondary/20 flex flex-wrap items-center justify-between gap-2">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleCopyClientLink(prop.slug, prop.id)}
-                    className="flex-1 text-[11px] gap-1.5 h-8 font-semibold"
+                    className="min-w-fit flex-1 text-[11px] gap-1.5 min-h-10 px-2 font-semibold"
                   >
                     {isCopied ? (
                       <>
@@ -216,7 +216,7 @@ export const PartnerInventory: React.FC = () => {
                     )}
                   </Button>
 
-                  <Button asChild size="sm" className="flex-1 text-[11px] gap-1.5 h-8 font-semibold">
+                  <Button asChild size="sm" className="min-w-fit flex-1 text-[11px] gap-1.5 min-h-10 px-2 font-semibold">
                     <Link to={`/property/${prop.slug || prop.id}`} target="_blank">
                       <span>View Dossier</span>
                       <ExternalLink className="h-3.5 w-3.5" />

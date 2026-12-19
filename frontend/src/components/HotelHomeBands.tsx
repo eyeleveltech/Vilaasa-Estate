@@ -39,8 +39,8 @@ export const HotelManagementTeaserSection = () => {
       <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
         {/* Left Column: Hotel Lobby Visual */}
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="lg:col-span-6"
@@ -57,8 +57,8 @@ export const HotelManagementTeaserSection = () => {
 
         {/* Right Column: Narrative, 4 Mini-Pillars & CTA */}
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="lg:col-span-6 space-y-6"
@@ -94,12 +94,15 @@ export const HotelManagementTeaserSection = () => {
           </div>
 
           <div className="pt-2">
-            <Link to="/hotel-management">
-              <Button className="gap-2 px-6 py-5 text-xs uppercase tracking-widest font-semibold">
+            <Button
+              asChild
+              className="gap-2 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-6 py-4 text-xs uppercase tracking-widest font-semibold"
+            >
+              <Link to="/hotel-management">
                 <span>Explore Hotel Management</span>
                 <span className="material-symbols-outlined text-sm">arrow_forward</span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </motion.div>
       </div>
@@ -187,7 +190,7 @@ export const BackedByNjMacsonSection = () => {
 
           <Link
             to="/about"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-primary hover:opacity-80 transition-opacity"
+            className="inline-flex items-center gap-1.5 min-h-[40px] py-2 lg:min-h-0 lg:py-0 text-xs font-bold uppercase tracking-[0.15em] text-primary hover:opacity-80 transition-opacity"
           >
             <span>About Us</span>
             <span className="material-symbols-outlined text-base">arrow_forward</span>

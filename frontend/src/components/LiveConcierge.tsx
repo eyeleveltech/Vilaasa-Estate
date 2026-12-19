@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -42,6 +42,33 @@ export const LiveConcierge = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setIsOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = trigger.current;
+    const desks = panel.current?.querySelectorAll("button");
+    desks?.[0]?.focus({ preventScroll: true });
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Tab" || !desks?.length) return;
+      if (event.shiftKey && document.activeElement === desks[0]) {
+        event.preventDefault();
+        opener?.focus();
+      } else if (!event.shiftKey && document.activeElement === opener) {
+        event.preventDefault();
+        desks[0].focus();
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
+
   // Do not render live concierge widget inside admin portal
   if (location.pathname.startsWith("/admin")) {
     return null;
@@ -74,9 +101,11 @@ export const LiveConcierge = () => {
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95, transition: { duration: 0.18 } }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-40 sm:bottom-28 right-4 sm:right-6 z-[999] w-[calc(100vw-2rem)] sm:w-[320px] bg-card rounded-xl shadow-2xl border border-border overflow-hidden"
+            ref={panel}
+            role="region" aria-label="Investment desks"
+            className="concierge-panel fixed bottom-20 sm:bottom-28 right-4 sm:right-6 z-[999] w-[calc(100vw-2rem)] sm:w-[320px] max-h-[calc(100dvh-6rem)] sm:max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-card rounded-lg shadow-2xl border border-border"
           >
             <div className="p-4 bg-[#0c1a14] border-b border-border">
               <h3 className="text-white font-medium flex items-center gap-2">
@@ -118,7 +147,7 @@ export const LiveConcierge = () => {
       </AnimatePresence>
 
       {/* Floating Button & Tooltip Container */}
-      <div className="fixed bottom-6 right-6 z-[999] flex items-center gap-4">
+      <div className="concierge-launcher fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex items-center gap-4">
         {/* Label tooltip */}
         <AnimatePresence>
           {!isOpen && (
@@ -127,7 +156,7 @@ export const LiveConcierge = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ delay: 2 }}
-              className="pointer-events-none hidden sm:block bg-[#0c1a14] text-white text-xs px-3 py-2 rounded-lg shadow-lg whitespace-nowrap"
+              className="pointer-events-none hidden lg:block bg-[#0c1a14] text-white text-xs px-3 py-2 rounded-lg shadow-lg whitespace-nowrap"
             >
               <span className="text-gold font-medium">Concierge</span> • Instant Connect
             </motion.div>
@@ -135,10 +164,12 @@ export const LiveConcierge = () => {
         </AnimatePresence>
 
         <motion.button
+          ref={trigger}
           onClick={() => setIsOpen(!isOpen)}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-gold to-[#B8860B] shadow-xl flex items-center justify-center group relative"
+          aria-expanded={isOpen}
           aria-label="Live Concierge"
         >
           <AnimatePresence mode="wait">

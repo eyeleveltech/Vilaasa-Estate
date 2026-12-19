@@ -306,7 +306,7 @@ const HotelManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
-                  className="p-7 rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:shadow-2xl hover:-translate-y-1 group"
+                  className="p-7 rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:shadow-2xl hover:-translate-y-1 group"
                 >
                   <div className="h-12 w-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-5 group-hover:scale-105 group-hover:bg-primary group-hover:text-black transition-all">
                     <span className="material-symbols-outlined text-2xl">{pillar.icon}</span>
@@ -345,19 +345,20 @@ const HotelManagement = () => {
 
             <div
               ref={h3CarouselRef}
+              tabIndex={0} role="region" aria-label="Hotel management services"
               className="flex md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0"
             >
               {whatWeManageCards.map((item) => (
                 <article
                   key={item.id}
-                  className="shrink-0 w-[82%] sm:w-[60%] md:w-auto snap-start p-5 rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:-translate-y-0.5 group flex flex-col justify-between"
+                  className="shrink-0 w-[82%] sm:w-[60%] md:w-auto snap-start p-5 rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:-translate-y-0.5 group flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition-colors">
                         <span className="material-symbols-outlined text-xl">{item.icon}</span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-[#81988C]/70 tracking-wider">
+                      <span className="text-xs font-mono font-bold text-[#81988C] tracking-wider">
                         {item.id}
                       </span>
                     </div>
@@ -415,7 +416,7 @@ const HotelManagement = () => {
               {departmentTiles.map((dept) => (
                 <div
                   key={dept.title}
-                  className="relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-[#0C1A14] select-none cursor-default group"
+                  className="relative aspect-[4/3] rounded-lg overflow-hidden border border-white/10 bg-[#0C1A14] select-none cursor-default group"
                 >
                   <img
                     src={dept.image}
@@ -461,7 +462,7 @@ const HotelManagement = () => {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="relative rounded-xl bg-gradient-to-br from-[#0F1E17] via-[#0C1A14] to-[#09130E] border border-[#DFAC2A]/30 px-6 py-5 overflow-hidden">
+                <div className="relative rounded-lg bg-gradient-to-br from-[#0F1E17] via-[#0C1A14] to-[#09130E] border border-[#DFAC2A]/30 px-6 py-5 overflow-hidden">
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#DFAC2A] via-[#DFAC2A]/60 to-transparent" />
                   <p className="font-serif italic text-xl sm:text-2xl text-[#DFAC2A] leading-snug">
                     Transparency. Accountability. Performance.
@@ -482,20 +483,20 @@ const HotelManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
-                  className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0E1E17] to-[#0B1611] border border-white/10 hover:border-[#DFAC2A]/50 p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between"
+                  className="group relative overflow-hidden rounded-lg bg-gradient-to-b from-[#0E1E17] to-[#0B1611] border border-white/10 hover:border-[#DFAC2A]/50 p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between"
                 >
                   <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#DFAC2A]/75 via-[#DFAC2A]/25 to-transparent" />
 
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-6">
-                      <div className="h-12 w-12 rounded-xl bg-[#DFAC2A]/10 border border-[#DFAC2A]/25 flex items-center justify-center text-[#DFAC2A] group-hover:bg-[#DFAC2A] group-hover:text-[#070D0A] transition-colors">
+                      <div className="h-12 w-12 rounded-lg bg-[#DFAC2A]/10 border border-[#DFAC2A]/25 flex items-center justify-center text-[#DFAC2A] group-hover:bg-[#DFAC2A] group-hover:text-[#070D0A] transition-colors">
                         <span className="material-symbols-outlined text-2xl">{card.icon}</span>
                       </div>
                       <div className="flex items-center gap-2.5">
                         <span className="px-2.5 py-1 rounded-full bg-[#DFAC2A]/10 border border-[#DFAC2A]/25 text-[#DFAC2A] text-[10px] font-bold uppercase tracking-wider">
                           {card.badge}
                         </span>
-                        <span className="text-xs font-mono font-bold text-[#81988C]/60">
+                        <span className="text-xs font-mono font-bold text-[#81988C]">
                           {card.step}
                         </span>
                       </div>
@@ -525,7 +526,7 @@ const HotelManagement = () => {
               {financialBenefits.map((benefit) => (
                 <div
                   key={benefit.title}
-                  className="rounded-xl bg-[#0C1A14]/85 border border-white/10 hover:border-[#DFAC2A]/35 p-5 transition-colors flex items-start gap-3.5"
+                  className="rounded-lg bg-[#0C1A14]/85 border border-white/10 hover:border-[#DFAC2A]/35 p-5 transition-colors flex items-start gap-3.5"
                 >
                   <div className="h-9 w-9 rounded-lg bg-[#DFAC2A]/10 border border-[#DFAC2A]/20 flex items-center justify-center text-[#DFAC2A] shrink-0">
                     <span className="material-symbols-outlined text-lg">{benefit.icon}</span>
@@ -562,7 +563,7 @@ const HotelManagement = () => {
               {capabilitiesList.map((cap) => (
                 <article
                   key={cap.title}
-                  className="p-5 rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:-translate-y-0.5 flex flex-col gap-3"
+                  className="p-5 rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:-translate-y-0.5 flex flex-col gap-3"
                 >
                   <span className="material-symbols-outlined text-primary text-2xl">{cap.icon}</span>
                   <h3 className="text-[11px] font-bold uppercase tracking-[0.1em] text-foreground leading-snug">
@@ -598,16 +599,16 @@ const HotelManagement = () => {
             </div>
 
             {/* Wilson Rayan Band */}
-            <div className="rounded-2xl bg-[#0C1A14] border border-white/10 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10">
+            <div className="rounded-lg bg-[#0C1A14] border border-white/10 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10">
               <div className="lg:col-span-3 flex justify-center">
                 {HOTEL_MGMT_IMAGES.wilsonRayanPortrait ? (
                   <img
                     src={HOTEL_MGMT_IMAGES.wilsonRayanPortrait}
                     alt="Wilson Rayan — Group General Manager"
-                    className="w-full max-w-[240px] aspect-square object-cover object-top rounded-xl border border-[#DFAC2A]/40 shadow-xl"
+                    className="w-full max-w-[240px] aspect-square object-cover object-top rounded-lg border border-[#DFAC2A]/40 shadow-xl"
                   />
                 ) : (
-                  <div className="w-full max-w-[240px] aspect-[4/5] rounded-xl border border-[#DFAC2A]/35 bg-gradient-to-br from-[#0F2119] to-[#08120D] flex flex-col items-center justify-center p-5 text-center relative">
+                  <div className="w-full max-w-[240px] aspect-[4/5] rounded-lg border border-[#DFAC2A]/35 bg-gradient-to-br from-[#0F2119] to-[#08120D] flex flex-col items-center justify-center p-5 text-center relative">
                     <div className="h-20 w-20 rounded-full border border-[#DFAC2A]/40 bg-[#DFAC2A]/10 text-[#DFAC2A] font-luxia text-3xl flex items-center justify-center mb-3.5">
                       WR
                     </div>
@@ -631,7 +632,7 @@ const HotelManagement = () => {
                   {wilsonStats.map((stat) => (
                     <div
                       key={stat.value}
-                      className="rounded-xl bg-[#070D0A]/75 border border-white/10 p-4"
+                      className="rounded-lg bg-[#070D0A]/75 border border-white/10 p-4"
                     >
                       <p className="text-sm font-bold text-[#DFAC2A] mb-1">{stat.value}</p>
                       <p className="text-xs text-[#81988C] leading-snug">{stat.label}</p>
@@ -699,6 +700,7 @@ const HotelManagement = () => {
             {/* 9-Hotel Track Record Carousel */}
             <div
               ref={h7CarouselRef}
+              tabIndex={0} role="region" aria-label="Hotel portfolio"
               className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2"
             >
               {filteredHotels.map((hotel) => {
@@ -708,7 +710,7 @@ const HotelManagement = () => {
                 return (
                   <article
                     key={hotel.name}
-                    className="group shrink-0 w-[88%] sm:w-[48%] lg:w-[calc((100%-40px)/3)] snap-start rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all overflow-hidden flex flex-col"
+                    className="group shrink-0 w-[88%] sm:w-[48%] lg:w-[calc((100%-40px)/3)] snap-start rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all overflow-hidden flex flex-col"
                   >
                     {hotel.image ? (
                       <div
@@ -922,7 +924,7 @@ const HotelManagement = () => {
                 <div
                   key={brand.name}
                   title={brand.name}
-                  className="group min-h-[92px] rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 p-4 flex items-center justify-center text-center transition-all hover:-translate-y-0.5"
+                  className="group min-h-[92px] rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 p-4 flex items-center justify-center text-center transition-all hover:-translate-y-0.5"
                 >
                   {brand.logoSvg ? (
                     <img
@@ -989,7 +991,7 @@ const HotelManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.07 }}
-                  className={`group relative overflow-hidden rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between ${
+                  className={`group relative overflow-hidden rounded-lg p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between ${
                     fee.featured
                       ? "bg-gradient-to-b from-[#11241B] via-[#0D1C15] to-[#0A1510] border border-[#DFAC2A]/45 shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
                       : "bg-gradient-to-b from-[#0E1E17] to-[#0B1611] border border-white/10 hover:border-[#DFAC2A]/50"
@@ -1048,7 +1050,7 @@ const HotelManagement = () => {
               {feeBenefits.map((benefit) => (
                 <div
                   key={benefit.label}
-                  className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-[#0C1A14]/85 border border-white/10 hover:border-primary/35 transition-colors"
+                  className="flex items-center gap-3 px-4 py-3.5 rounded-lg bg-[#0C1A14]/85 border border-white/10 hover:border-primary/35 transition-colors"
                 >
                   <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
                     <span className="material-symbols-outlined text-lg">{benefit.icon}</span>
@@ -1081,7 +1083,7 @@ const HotelManagement = () => {
                 </p>
               </div>
 
-              <div className="rounded-xl overflow-hidden border border-white/10 aspect-video">
+              <div className="rounded-lg overflow-hidden border border-white/10 aspect-video">
                 <img
                   src={HOTEL_MGMT_IMAGES.duskPool}
                   alt="Luxury resort infinity pool at dusk"
@@ -1090,25 +1092,25 @@ const HotelManagement = () => {
                 />
               </div>
 
-              <div className="pt-4 border-t border-white/10 space-y-3 text-sm text-[#81988C]">
+              <div className="pt-4 border-t border-white/10 space-y-1.5 lg:space-y-3 text-sm text-[#81988C]">
                 <a
                   href="mailto:info@vilaasaestates.com"
-                  className="flex items-center gap-2.5 hover:text-foreground transition-colors"
+                  className="flex items-center gap-2.5 min-h-[40px] py-1.5 lg:min-h-0 lg:py-0 break-all hover:text-foreground transition-colors"
                 >
-                  <span className="material-symbols-outlined text-primary text-lg">mail</span>
+                  <span className="material-symbols-outlined text-primary text-lg shrink-0">mail</span>
                   <span>info@vilaasaestates.com</span>
                 </a>
                 <a
                   href="tel:+914443570713"
-                  className="flex items-center gap-2.5 hover:text-foreground transition-colors"
+                  className="flex items-center gap-2.5 min-h-[40px] py-1.5 lg:min-h-0 lg:py-0 hover:text-foreground transition-colors"
                 >
-                  <span className="material-symbols-outlined text-primary text-lg">call</span>
+                  <span className="material-symbols-outlined text-primary text-lg shrink-0">call</span>
                   <span>044 4357 0713 · Chennai &amp; Dubai Advisory Desks</span>
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl bg-[#0C1A14] border border-white/15 p-6 sm:p-8 md:p-10">
+            <div className="lg:col-span-7 rounded-lg bg-[#0C1A14] border border-white/15 p-6 sm:p-8 md:p-10">
               <h3 className="text-xl font-light text-foreground mb-1">
                 Request a Hotel Assessment
               </h3>
@@ -1129,7 +1131,7 @@ const HotelManagement = () => {
                       value={formData.name}
                       onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
                       placeholder="Your full name"
-                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
 
@@ -1144,7 +1146,7 @@ const HotelManagement = () => {
                       value={formData.email}
                       onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
                       placeholder="name@company.com"
-                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
                 </div>
@@ -1167,7 +1169,7 @@ const HotelManagement = () => {
                       value={formData.phone}
                       onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
                       placeholder="98000 00000"
-                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
                 </div>
@@ -1184,7 +1186,7 @@ const HotelManagement = () => {
                       value={formData.hotelName}
                       onChange={(e) => setFormData((p) => ({ ...p, hotelName: e.target.value }))}
                       placeholder="Property or project name"
-                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
 
@@ -1199,7 +1201,7 @@ const HotelManagement = () => {
                       value={formData.city}
                       onChange={(e) => setFormData((p) => ({ ...p, city: e.target.value }))}
                       placeholder="e.g. Chennai, Dubai, Muscat"
-                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
                 </div>
@@ -1217,7 +1219,7 @@ const HotelManagement = () => {
                       value={formData.rooms}
                       onChange={(e) => setFormData((p) => ({ ...p, rooms: e.target.value }))}
                       placeholder="Number of keys"
-                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
 
@@ -1225,7 +1227,7 @@ const HotelManagement = () => {
                     <label htmlFor="hm-managed" className="text-xs font-medium text-foreground/90">
                       Currently Managed By
                     </label>
-                    <select
+                    <select aria-label="Current operator"
                       id="hm-managed"
                       value={formData.currentlyManagedBy}
                       onChange={(e) =>
@@ -1258,7 +1260,7 @@ const HotelManagement = () => {
                     value={formData.message}
                     onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
                     placeholder="Share property positioning, target timeline, or brand affiliation goals..."
-                    className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C]/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+                    className="w-full rounded-md border border-white/15 bg-[#070D0A] px-3.5 py-2.5 text-sm text-foreground placeholder:text-[#81988C] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
                   />
                 </div>
 
@@ -1266,7 +1268,7 @@ const HotelManagement = () => {
                   type="submit"
                   size="lg"
                   disabled={isSubmitting}
-                  className="w-full gap-2 py-6 text-xs uppercase tracking-widest font-semibold"
+                  className="w-full h-auto min-h-12 whitespace-normal gap-2 px-3 py-3 text-xs uppercase tracking-widest font-semibold"
                 >
                   <span className="material-symbols-outlined text-base">send</span>
                   <span>

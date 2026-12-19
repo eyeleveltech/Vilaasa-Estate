@@ -187,25 +187,26 @@ const PropertyManagement = () => {
                 At Vilaasa Estates, we provide comprehensive property management solutions that help property owners manage, maintain and maximise the value of their real estate assets. From day-to-day operations and tenant coordination to maintenance, leasing and asset oversight, we take care of the details so property owners can enjoy a more seamless ownership experience.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
                 <Button
                   size="lg"
                   onClick={() => setAuditOpen(true)}
-                  className="gap-2.5 px-7 py-6 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/10"
+                  className="gap-2.5 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-5 sm:px-7 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/10"
                 >
-                  <span className="material-symbols-outlined text-lg">home_work</span>
+                  <span className="material-symbols-outlined text-lg shrink-0">home_work</span>
                   <span>Connect With Our Team</span>
                 </Button>
 
-                <a href="#services">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="px-7 py-6 text-xs uppercase tracking-widest font-semibold border-border/80 hover:border-primary/50 bg-background/50 backdrop-blur-sm"
-                  >
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-5 sm:px-7 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold border-border/80 hover:border-primary/50 bg-background/50 backdrop-blur-sm"
+                >
+                  <a href="#services">
                     <span>Explore Services</span>
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               </div>
             </motion.div>
           </div>
@@ -233,14 +234,14 @@ const PropertyManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: (idx % 3) * 0.1 }}
-                  className="p-7 rounded-xl bg-card/70 backdrop-blur-md border border-border/80 hover:border-primary/50 transition-all hover:shadow-2xl flex flex-col justify-between group"
+                  className="p-7 rounded-lg bg-card/70 backdrop-blur-md border border-border/80 hover:border-primary/50 transition-all hover:shadow-2xl flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition-colors">
                         <span className="material-symbols-outlined text-xl">{srv.icon}</span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-muted-foreground/60 tracking-wider">
+                      <span className="text-xs font-mono font-bold text-muted-foreground tracking-wider">
                         {srv.id}
                       </span>
                     </div>
@@ -290,7 +291,7 @@ const PropertyManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.1 }}
-                  className="p-7 rounded-xl bg-card/70 backdrop-blur-md border border-border/70 hover:border-primary/50 transition-all hover:shadow-2xl hover:-translate-y-1 group flex flex-col justify-start"
+                  className="p-7 rounded-lg bg-card/70 backdrop-blur-md border border-border/70 hover:border-primary/50 transition-all hover:shadow-2xl hover:-translate-y-1 group flex flex-col justify-start"
                 >
                   <div className="h-12 w-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-5 group-hover:scale-110 group-hover:bg-primary group-hover:text-black transition-all">
                     <span className="material-symbols-outlined text-2xl">{pillar.icon}</span>
@@ -324,9 +325,9 @@ const PropertyManagement = () => {
               {differenceSteps.map((item, idx) => (
                 <div
                   key={item.step}
-                  className="relative p-6 rounded-xl bg-card/80 border border-border/70 flex flex-col justify-start hover:border-primary/40 transition-colors"
+                  className="relative p-6 rounded-lg bg-card/80 border border-border/70 flex flex-col justify-start hover:border-primary/40 transition-colors"
                 >
-                  <span className="text-3xl font-serif italic text-primary/40 block mb-4">
+                  <span className="text-3xl font-serif italic text-primary block mb-4">
                     {item.step}
                   </span>
                   <span className="text-[10px] uppercase tracking-widest text-primary font-bold block mb-1">

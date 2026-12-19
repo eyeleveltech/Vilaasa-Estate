@@ -70,27 +70,29 @@ const About = () => {
                 Vilaasa Estates is part of NJ Macson &amp; Associates.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <a href="#A6">
-                  <Button
-                    size="lg"
-                    className="gap-2.5 px-7 py-6 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/15"
-                  >
-                    <span className="material-symbols-outlined text-lg">groups</span>
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+                <Button
+                  asChild
+                  size="lg"
+                  className="gap-2.5 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-6 sm:px-7 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/15"
+                >
+                  <a href="#A6">
+                    <span className="material-symbols-outlined text-lg shrink-0">groups</span>
                     <span>Meet Our Leadership</span>
-                  </Button>
-                </a>
+                  </a>
+                </Button>
 
-                <Link to="/contact">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="gap-2 px-7 py-6 text-xs uppercase tracking-widest font-semibold border-border/80 hover:border-primary/50 bg-[#070D0A]/55 backdrop-blur-sm"
-                  >
-                    <span className="material-symbols-outlined text-base">mail</span>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="gap-2 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-6 sm:px-7 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold border-border/80 hover:border-primary/50 bg-[#070D0A]/55 backdrop-blur-sm"
+                >
+                  <Link to="/contact">
+                    <span className="material-symbols-outlined text-base shrink-0">mail</span>
                     <span>Contact</span>
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </motion.div>
           </div>
@@ -198,7 +200,7 @@ const About = () => {
               {coreExpertiseList.map((item) => (
                 <article
                   key={item.title}
-                  className="p-5 rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:-translate-y-0.5 flex flex-col gap-3"
+                  className="p-5 rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 transition-all hover:-translate-y-0.5 flex flex-col gap-3"
                 >
                   <span className="material-symbols-outlined text-primary text-2xl">
                     {item.icon}
@@ -239,7 +241,7 @@ const About = () => {
               {globalAllianceCards.map((card) => (
                 <article
                   key={card.title}
-                  className="rounded-xl bg-[#0C1A14] border border-white/10 hover:border-primary/40 overflow-hidden transition-all hover:-translate-y-1 group flex flex-col"
+                  className="rounded-lg bg-[#0C1A14] border border-white/10 hover:border-primary/40 overflow-hidden transition-all hover:-translate-y-1 group flex flex-col"
                 >
                   <div className="aspect-[16/10] overflow-hidden">
                     <img
@@ -275,7 +277,7 @@ const About = () => {
               {approachItems.map((item) => (
                 <div
                   key={item.title}
-                  className="flex items-start gap-3.5 p-4 rounded-xl bg-white/[0.02] border border-white/10"
+                  className="flex items-start gap-3.5 p-4 rounded-lg bg-white/[0.02] border border-white/10"
                 >
                   <span className="material-symbols-outlined text-primary text-2xl shrink-0 mt-0.5">
                     {item.icon}
@@ -295,10 +297,10 @@ const About = () => {
         {/* ================================================================ */}
         <section id="A6" className="px-4 md:px-8 xl:px-12 py-20 md:py-28 bg-[#070D0A] border-b border-border/40">
           <div className="max-w-[1440px] 2xl:max-w-[1536px] mx-auto">
-            <div className="rounded-2xl bg-[#0C1A14] border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="rounded-lg bg-[#0C1A14] border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Portrait Pedestal Column (top on mobile, right side on desktop per Slide 2) */}
               <div className="lg:col-span-4 lg:order-2 flex flex-col items-center">
-                <div className="w-full max-w-[300px] rounded-2xl overflow-hidden border border-[#DFAC2A]/40 bg-[#070D0A] shadow-2xl">
+                <div className="w-full max-w-[300px] rounded-lg overflow-hidden border border-[#DFAC2A]/40 bg-[#070D0A] shadow-2xl">
                   <div className="aspect-[8/9] overflow-hidden bg-[#070D0A]">
                     <img
                       src={ABOUT_IMAGES.founderPortrait}
@@ -318,13 +320,13 @@ const About = () => {
                 </div>
 
                 <div className="w-full max-w-[300px] grid grid-cols-2 gap-3 mt-4">
-                  <div className="rounded-xl bg-[#070D0A]/80 border border-white/10 p-3.5 text-center">
+                  <div className="rounded-lg bg-[#070D0A]/80 border border-white/10 p-3.5 text-center">
                     <p className="text-xs font-bold text-[#DFAC2A]">NJ Macson</p>
                     <p className="text-[11px] text-[#81988C] mt-0.5 leading-snug">
                       Family Office Platform
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#070D0A]/80 border border-white/10 p-3.5 text-center">
+                  <div className="rounded-lg bg-[#070D0A]/80 border border-white/10 p-3.5 text-center">
                     <p className="text-xs font-bold text-primary">HNI &amp; UHNI</p>
                     <p className="text-[11px] text-[#81988C] mt-0.5 leading-snug">
                       Bespoke Advisory
@@ -355,7 +357,7 @@ const About = () => {
                   {founderCareerHighlights.map((item) => (
                     <div
                       key={item.title}
-                      className="p-5 rounded-xl bg-[#070D0A]/75 border border-white/10 hover:border-primary/35 transition-colors flex items-start gap-4"
+                      className="p-5 rounded-lg bg-[#070D0A]/75 border border-white/10 hover:border-primary/35 transition-colors flex items-start gap-4"
                     >
                       <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-0.5">
                         <span className="material-symbols-outlined text-xl">{item.icon}</span>
@@ -387,7 +389,7 @@ const About = () => {
               {founderValues.map((val) => (
                 <div
                   key={val.title}
-                  className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/10"
+                  className="flex items-start gap-3 p-4 rounded-lg bg-white/[0.02] border border-white/10"
                 >
                   <span className="material-symbols-outlined text-primary text-2xl shrink-0 mt-0.5">
                     {val.icon}
@@ -427,13 +429,13 @@ const About = () => {
               {leadershipTeam.map((leader) => (
                 <article
                   key={leader.name}
-                  className="rounded-2xl bg-[#0C1A14] border border-white/10 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                  className="rounded-lg bg-[#0C1A14] border border-white/10 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
                 >
                   <div className="lg:col-span-3 flex justify-center">
                     <img
                       src={leader.portrait}
                       alt={`${leader.name} — ${leader.role}`}
-                      className="w-full max-w-[240px] aspect-square object-cover object-top rounded-xl border border-[#DFAC2A]/40 shadow-xl"
+                      className="w-full max-w-[240px] aspect-square object-cover object-top rounded-lg border border-[#DFAC2A]/40 shadow-xl"
                     />
                   </div>
 
@@ -449,7 +451,7 @@ const About = () => {
                       {leader.stats.map((stat) => (
                         <div
                           key={stat.value}
-                          className="rounded-xl bg-[#070D0A]/75 border border-white/10 p-4"
+                          className="rounded-lg bg-[#070D0A]/75 border border-white/10 p-4"
                         >
                           <p className="text-sm font-bold text-[#DFAC2A] mb-1">{stat.value}</p>
                           <p className="text-xs text-[#81988C] leading-snug">{stat.label}</p>
@@ -459,17 +461,18 @@ const About = () => {
 
                     {leader.ctaLabel && leader.ctaHref && (
                       <div className="mt-6">
-                        <Link to={leader.ctaHref}>
-                          <Button
-                            size="lg"
-                            className="gap-2 px-6 py-5 text-xs uppercase tracking-widest font-semibold"
-                          >
+                        <Button
+                          asChild
+                          size="lg"
+                          className="gap-2 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-6 py-4 text-xs uppercase tracking-widest font-semibold"
+                        >
+                          <Link to={leader.ctaHref}>
                             <span>{leader.ctaLabel}</span>
-                            <span className="material-symbols-outlined text-base">
+                            <span className="material-symbols-outlined text-base shrink-0">
                               arrow_forward
                             </span>
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       </div>
                     )}
                   </div>

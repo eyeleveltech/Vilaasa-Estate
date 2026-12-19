@@ -726,7 +726,7 @@ export const AdminFranchiseForm: React.FC = () => {
                 isEditMode ? `/admin/franchises/${id}` : "/admin/franchises",
               )
             }
-            className="h-8 px-2.5 text-xs"
+            className="h-9 px-2.5 text-xs shrink-0"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back
@@ -743,25 +743,25 @@ export const AdminFranchiseForm: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {isEditMode && property?.slug && (
-            <Link
-              to={`/franchise/${property.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button type="button" variant="outline" size="sm" className="h-8 text-xs">
+            <Button asChild type="button" variant="outline" size="sm" className="h-9 text-xs">
+              <Link
+                to={`/franchise/${property.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
                 Live Page
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
           <Button
             type="button"
             size="sm"
             disabled={saving}
             onClick={() => void handleSubmit()}
-            className="h-8 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
+            className="h-9 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Save className="h-3.5 w-3.5 mr-1.5" />
             {saving ? "Saving..." : isEditMode ? "Save Changes" : "Publish Franchise"}
@@ -778,7 +778,7 @@ export const AdminFranchiseForm: React.FC = () => {
               key={sec.id}
               type="button"
               onClick={() => scrollToSection(sec.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+              className={`inline-flex min-h-[36px] lg:min-h-0 items-center gap-1.5 rounded-lg border px-3 py-2 lg:px-2.5 lg:py-1.5 text-[11px] font-medium transition-colors ${
                 isOn
                   ? "border-border/80 bg-background/80 text-foreground hover:border-primary/60"
                   : "border-border/40 bg-muted/30 text-muted-foreground line-through"
@@ -795,13 +795,13 @@ export const AdminFranchiseForm: React.FC = () => {
         })}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 min-w-0 max-w-full">
         {/* ================================================================ */}
         {/* SECTION 1: BRAND GROUP, VERTICAL & LISTING CARD                  */}
         {/* ================================================================ */}
         <section
           id="sec-card"
-          className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 shadow-sm"
+          className="rounded-2xl border border-border/70 bg-card/80 p-4 sm:p-6 shadow-sm min-w-0 overflow-hidden"
         >
           <div
             className="flex items-center justify-between border-b border-border/70 pb-3 mb-5 cursor-pointer"
@@ -1012,7 +1012,7 @@ export const AdminFranchiseForm: React.FC = () => {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Payout Frequency</Label>
-                  <select
+                  <select aria-label="Payout frequency"
                     value={payoutFrequency}
                     onChange={(e) =>
                       setPayoutFrequency(
@@ -1168,7 +1168,7 @@ export const AdminFranchiseForm: React.FC = () => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 text-xs"
+                    className="h-9 text-xs"
                     onClick={() =>
                       setPageData((p) => ({
                         ...p,
@@ -1193,7 +1193,7 @@ export const AdminFranchiseForm: React.FC = () => {
                         placeholder="e.g. Monthly Payouts / End-to-End Management of the Unit"
                         className="h-8 text-xs bg-background/60"
                       />
-                      <button
+                      <button aria-label="Remove card badge"
                         type="button"
                         onClick={() =>
                           setPageData((p) => ({
@@ -1270,7 +1270,7 @@ export const AdminFranchiseForm: React.FC = () => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 text-xs"
+                    className="h-9 text-xs"
                     onClick={() =>
                       setPageData((p) => ({
                         ...p,
@@ -1305,7 +1305,7 @@ export const AdminFranchiseForm: React.FC = () => {
                           ],
                         }))
                       }
-                      className="rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-[11px] text-primary hover:bg-primary/15 transition-colors"
+                      className="min-h-[34px] rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-[11px] text-primary hover:bg-primary/15 transition-colors"
                     >
                       + {preset.title}
                     </button>
@@ -1342,7 +1342,7 @@ export const AdminFranchiseForm: React.FC = () => {
                           className="h-8 text-xs"
                         />
                       </div>
-                      <button
+                      <button aria-label="Remove attraction"
                         type="button"
                         onClick={() =>
                           setPageData((p) => ({
@@ -1438,7 +1438,7 @@ export const AdminFranchiseForm: React.FC = () => {
                             />
                             Highlight
                           </label>
-                          <button
+                          <button aria-label="Remove statistic"
                             type="button"
                             onClick={() =>
                               updateStatBoxes(statBoxes.filter((_, i) => i !== idx))
@@ -1609,7 +1609,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                         Model Card #{cardIdx + 1}
                       </span>
-                      <button
+                      <button aria-label="Remove operating model"
                         type="button"
                         onClick={() =>
                           updateOpModels({
@@ -1674,7 +1674,7 @@ export const AdminFranchiseForm: React.FC = () => {
                         placeholder="Tag pill (e.g. Available now)"
                         className="h-8 text-xs"
                       />
-                      <select
+                      <select aria-label="Tag style"
                         value={card.tagTone === "gold" ? "gold" : "emerald"}
                         onChange={(e) =>
                           updateOpCard(cardIdx, {
@@ -1748,7 +1748,7 @@ export const AdminFranchiseForm: React.FC = () => {
                             );
                             updateOpModels({ ...opModels, cards: next });
                           }}
-                          className="text-[11px] font-semibold text-primary hover:underline"
+                          className="min-h-[34px] px-2 py-1 text-[11px] font-semibold text-primary hover:underline"
                         >
                           + Add Bullet
                         </button>
@@ -1769,7 +1769,7 @@ export const AdminFranchiseForm: React.FC = () => {
                             placeholder="Concise factual bullet..."
                             className="h-8 text-xs"
                           />
-                          <button
+                          <button aria-label="Remove model feature"
                             type="button"
                             onClick={() => {
                               const next = opModels.cards.map((c, i) =>
@@ -1912,7 +1912,7 @@ export const AdminFranchiseForm: React.FC = () => {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-7 text-xs"
+                      className="h-9 text-xs"
                       onClick={() =>
                         updateAbout({
                           ...aboutSec,
@@ -1936,7 +1936,7 @@ export const AdminFranchiseForm: React.FC = () => {
                         placeholder="e.g. Established in the United Kingdom in 1992..."
                         className="h-8 text-xs bg-background/70"
                       />
-                      <button
+                      <button aria-label="Remove bullet"
                         type="button"
                         onClick={() =>
                           updateAbout({
@@ -1967,7 +1967,7 @@ export const AdminFranchiseForm: React.FC = () => {
                   <Button
                     type="button"
                     size="sm"
-                    className="h-7 text-xs"
+                    className="h-9 text-xs"
                     onClick={() =>
                       updatePs({
                         ...psSec,
@@ -2013,7 +2013,7 @@ export const AdminFranchiseForm: React.FC = () => {
                           placeholder="Category Group Title"
                           className="h-8 text-xs font-semibold"
                         />
-                        <button
+                        <button aria-label="Remove group"
                           type="button"
                           onClick={() =>
                             updatePs({
@@ -2047,7 +2047,7 @@ export const AdminFranchiseForm: React.FC = () => {
 
                 {/* Products Used Strip (Line + Brands Tag Input) */}
                 <div className="rounded-lg border border-[#DFAC2A]/35 bg-background/60 p-3.5 space-y-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#DFAC2A]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-gold">
                     Products Used Strip (Optional — hidden when both empty)
                   </p>
                   <div className="space-y-1.5">
@@ -2159,7 +2159,7 @@ export const AdminFranchiseForm: React.FC = () => {
 
           {expandedSections["sec-contact"] && (
             <div className="space-y-4">
-              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-3.5 py-2.5 text-xs text-emerald-300/90">
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-3.5 py-2.5 text-xs text-emerald-300">
                 Direct Lead Flow active: visitors submit <strong>Name, Email &amp; Mobile Number</strong> with{" "}
                 <strong>zero OTP verification</strong>. Leads save straight into Admin Inquiries.
               </div>
@@ -2359,7 +2359,7 @@ export const AdminFranchiseForm: React.FC = () => {
                                   galleryImages: updated,
                                 }));
                               }}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-semibold transition-colors ${
+                              className={`inline-flex min-h-[34px] items-center gap-1 rounded px-2.5 py-1.5 text-[10px] font-semibold transition-colors ${
                                 img.isHero
                                   ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
                                   : "bg-muted/50 text-muted-foreground hover:text-foreground"
@@ -2377,7 +2377,7 @@ export const AdminFranchiseForm: React.FC = () => {
                                 );
                                 setPageData((p) => ({ ...p, galleryImages: updated }));
                               }}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-semibold transition-colors ${
+                              className={`inline-flex min-h-[34px] items-center gap-1 rounded px-2.5 py-1.5 text-[10px] font-semibold transition-colors ${
                                 img.inSlideshow
                                   ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                                   : "bg-muted/50 text-muted-foreground hover:text-foreground"
@@ -2393,7 +2393,7 @@ export const AdminFranchiseForm: React.FC = () => {
                               type="button"
                               onClick={() => moveGalleryItem(idx, -1)}
                               disabled={idx === 0}
-                              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                              className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
                               title="Move earlier"
                             >
                               <ArrowUp className="h-3.5 w-3.5" />
@@ -2402,7 +2402,7 @@ export const AdminFranchiseForm: React.FC = () => {
                               type="button"
                               onClick={() => moveGalleryItem(idx, 1)}
                               disabled={idx === pageData.galleryImages.length - 1}
-                              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                              className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
                               title="Move later"
                             >
                               <ArrowDown className="h-3.5 w-3.5" />
@@ -2570,7 +2570,7 @@ export const AdminFranchiseForm: React.FC = () => {
                     className="rounded-xl border border-border/60 bg-background/50 p-3.5 space-y-2.5"
                   >
                     <div className="flex items-center gap-2">
-                      <select
+                      <select aria-label="Card icon"
                         value={card.icon || "verified"}
                         onChange={(e) => {
                           const next = pageData.ecosystemCards.map((c, i) =>
@@ -2599,7 +2599,7 @@ export const AdminFranchiseForm: React.FC = () => {
                         placeholder="e.g. SOP-Led Operations / CCTV & ERP Access"
                         className="h-8 text-xs font-semibold flex-1"
                       />
-                      <button
+                      <button aria-label="Remove ecosystem card"
                         type="button"
                         onClick={() =>
                           setPageData((p) => ({
@@ -2632,7 +2632,7 @@ export const AdminFranchiseForm: React.FC = () => {
         </section>
 
         {/* Sticky Bottom Save Footer */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
           <Button
             type="button"
             variant="outline"
@@ -2641,13 +2641,14 @@ export const AdminFranchiseForm: React.FC = () => {
                 isEditMode ? `/admin/franchises/${id}` : "/admin/franchises",
               )
             }
+            className="min-h-[42px] w-full sm:w-auto"
           >
             Cancel
           </Button>
           <Button
             type="submit"
             disabled={saving}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 min-w-[160px]"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 min-h-[42px] w-full sm:w-auto sm:min-w-[160px]"
           >
             <Save className="h-4 w-4 mr-2" />
             {saving ? "Saving..." : isEditMode ? "Save Franchise CMS" : "Publish Franchise"}

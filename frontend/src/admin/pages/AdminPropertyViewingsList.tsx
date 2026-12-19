@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -47,7 +48,7 @@ const STATUS_COLORS: Record<InquiryStatus, { bg: string; text: string; border: s
   QUALIFIED: { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/30" },
   SITE_VISIT_SCHEDULED: { bg: "bg-purple-500/10", text: "text-purple-400", border: "border-purple-500/30" },
   NEGOTIATING: { bg: "bg-yellow-500/10", text: "text-yellow-400", border: "border-yellow-500/30" },
-  CLOSED_WON: { bg: "bg-green-500/10", text: "text-green-400", border: "border-green-500/30" },
+  CLOSED_WON: { bg: "bg-green-500/10", text: "text-emerald-400", border: "border-green-500/30" },
   CLOSED_LOST: { bg: "bg-red-500/10", text: "text-red-400", border: "border-red-500/30" },
 };
 
@@ -351,7 +352,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
             <Download className="mr-2 h-4 w-4 text-emerald-400" />
             Export CSV
           </Button>
-          <Button
+          <Button aria-label="Refresh viewing records"
             variant="outline"
             size="sm"
             onClick={fetchViewingRecords}
@@ -429,7 +430,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
 
           {/* Property Filter */}
           <div>
-            <select
+            <select aria-label="Filter by property"
               value={selectedPropertyId}
               onChange={(e) => {
                 setSelectedPropertyId(e.target.value);
@@ -448,7 +449,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
 
           {/* Status Filter */}
           <div>
-            <select
+            <select aria-label="Filter by pipeline status"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value as InquiryStatus | "");
@@ -466,7 +467,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
           </div>
 
           {/* Date Filter */}
-          <div className="flex items-center gap-2">
+          <div className="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             <Input
               type="date"
               value={dateFrom}
@@ -513,7 +514,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
       </div>
 
       {/* Main Table (desktop) */}
-      <div className="hidden md:block rounded-xl border border-border/50 bg-card/20 backdrop-blur-md overflow-hidden font-sans">
+      <div className="hidden lg:block rounded-xl border border-border/50 bg-card/20 backdrop-blur-md overflow-hidden font-sans">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border/60 bg-muted/20 text-xs uppercase tracking-wider text-muted-foreground font-medium">
@@ -610,7 +611,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                             <Phone className="h-3 w-3" /> {viewing.phone}
                           </div>
                           {viewing.notes && (
-                            <div className="text-[10px] text-primary/90 mt-1.5 max-w-[220px] truncate bg-primary/5 border border-primary/20 rounded px-2 py-0.5" title={viewing.notes}>
+                            <div className="text-[10px] text-primary mt-1.5 max-w-[220px] truncate bg-primary/5 border border-primary/20 rounded px-2 py-0.5" title={viewing.notes}>
                               💬 {viewing.notes}
                             </div>
                           )}
@@ -686,7 +687,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
               Page {page} of {totalPages}
             </span>
             <div className="flex space-x-2">
-              <Button
+              <Button aria-label="Previous page"
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
@@ -695,7 +696,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
-              <Button
+              <Button aria-label="Next page"
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
@@ -709,8 +710,8 @@ export const AdminPropertyViewingsList: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Card View (viewing records) */}
-      <div className="md:hidden space-y-3 font-sans">
+      {/* Mobile & Tablet Card View (viewing records) */}
+      <div className="lg:hidden space-y-3 font-sans">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-10 space-y-2 text-muted-foreground">
             <RefreshCw className="h-6 w-6 animate-spin text-emerald-400" />
@@ -752,7 +753,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                       setModalFollowUpDate(viewing.followUpDate ? viewing.followUpDate.split("T")[0] : "");
                       setModalFollowUpNotes(viewing.followUpNotes || "");
                     }}
-                    className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium border ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border} hover:opacity-80`}
+                    className={`shrink-0 inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border} hover:opacity-80`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />
                     {viewing.status.replace(/_/g, " ")}
@@ -764,7 +765,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                   <div>
                     <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Client</p>
                     <p className="font-medium text-foreground mt-0.5">{viewing.name}</p>
-                    <p className="text-muted-foreground text-[10px]">{viewing.email}</p>
+                    <p className="text-muted-foreground text-[10px] [overflow-wrap:anywhere]">{viewing.email}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Budget</p>
@@ -793,7 +794,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
             <span className="font-mono">Page {page} of {totalPages}</span>
           </div>
           <div className="flex space-x-2">
-            <Button
+            <Button aria-label="Previous page"
               variant="outline"
               size="sm"
               onClick={() => setPage((p) => Math.max(p - 1, 1))}
@@ -802,7 +803,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <Button
+            <Button aria-label="Next page"
               variant="outline"
               size="sm"
               onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
@@ -818,7 +819,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
       {/* Modal 1: Update Status & Private Notes */}
       <AnimatePresence>
         {selectedViewing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <PanelDialog title="Viewing status" onDismiss={() => setSelectedViewing(null)}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -829,7 +830,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                 <h3 className="text-lg font-medium text-foreground">
                   Update Viewing Record Status
                 </h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setSelectedViewing(null)}
                   className="text-muted-foreground hover:text-foreground"
                 >
@@ -851,7 +852,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                   <Label className="text-xs uppercase tracking-wider text-muted-foreground">
                     Pipeline Stage
                   </Label>
-                  <select
+                  <select aria-label="Viewing status"
                     value={modalStatus}
                     onChange={(e) => setModalStatus(e.target.value as InquiryStatus)}
                     className="w-full mt-1.5 h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -911,14 +912,14 @@ export const AdminPropertyViewingsList: React.FC = () => {
                 </div>
               </form>
             </motion.div>
-          </div>
+          </PanelDialog>
         )}
       </AnimatePresence>
 
       {/* Modal 2: Convert to Site Visit */}
       <AnimatePresence>
         {siteVisitViewing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <PanelDialog title="Book site visit" onDismiss={() => setSiteVisitViewing(null)}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -932,7 +933,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                     Book In-Person Site Visit
                   </h3>
                 </div>
-                <button
+                <button aria-label="Close"
                   onClick={() => setSiteVisitViewing(null)}
                   className="text-muted-foreground hover:text-foreground"
                 >
@@ -968,7 +969,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                   <Label className="text-xs uppercase tracking-wider text-muted-foreground">
                     Time Slot *
                   </Label>
-                  <select
+                  <select aria-label="Visit time"
                     value={visitTime}
                     onChange={(e) => setVisitTime(e.target.value)}
                     className="w-full mt-1.5 h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -1014,7 +1015,7 @@ export const AdminPropertyViewingsList: React.FC = () => {
                 </div>
               </form>
             </motion.div>
-          </div>
+          </PanelDialog>
         )}
       </AnimatePresence>
     </div>

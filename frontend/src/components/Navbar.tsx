@@ -22,6 +22,7 @@ export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const hoverOpened = useRef(false);
   const closeTimerRef = useRef<number | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const location = useLocation();
@@ -43,8 +44,21 @@ export const Navbar = () => {
     if (!isMobileMenuOpen) return;
 
     const originalOverflow = document.body.style.overflow;
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const openedAt = window.innerWidth;
+    const closeMenu = () => {
+      // WebKit may reserve scrollbar width before updating the media query.
+      if (desktop.matches || (openedAt < 1280 && window.innerWidth >= 1280)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    closeMenu();
+    desktop.addEventListener("change", closeMenu);
+    window.addEventListener("resize", closeMenu);
     document.body.style.overflow = "hidden";
     return () => {
+      desktop.removeEventListener("change", closeMenu);
+      window.removeEventListener("resize", closeMenu);
       document.body.style.overflow = originalOverflow;
     };
   }, [isMobileMenuOpen]);
@@ -52,6 +66,7 @@ export const Navbar = () => {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        navRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
         setIsMobileMenuOpen(false);
         setOpenDropdown(null);
       }
@@ -107,6 +122,7 @@ export const Navbar = () => {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    hoverOpened.current = true;
     setOpenDropdown(id);
   };
 
@@ -142,12 +158,19 @@ export const Navbar = () => {
       <div
         key={group.id}
         className="relative"
-        onMouseEnter={() => handleDropdownEnter(group.id)}
-        onMouseLeave={handleDropdownLeave}
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") handleDropdownEnter(group.id); }}
+        onPointerLeave={(event) => { if (event.pointerType === "mouse") handleDropdownLeave(); }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOpenDropdown(null);
+        }}
       >
         <button
           type="button"
-          onClick={() => setOpenDropdown(isOpen ? null : group.id)}
+          onClick={(event) => {
+            const fromHover = event.detail > 0 && hoverOpened.current;
+            hoverOpened.current = false;
+            setOpenDropdown(isOpen && !fromHover ? null : group.id);
+          }}
           aria-expanded={isOpen}
           aria-haspopup="menu"
           className={`relative inline-flex items-center gap-1 whitespace-nowrap text-[11px] xl:text-xs font-medium uppercase tracking-[0.09em] transition-colors py-1.5 ${
@@ -208,7 +231,7 @@ export const Navbar = () => {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`site-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
             ? "bg-background/90 py-3 backdrop-blur-md xl:py-3.5"
             : "bg-gradient-to-b from-black/85 via-black/55 to-transparent pb-5 pt-3 xl:pb-6 xl:pt-3.5"
@@ -221,18 +244,18 @@ export const Navbar = () => {
             }`}
           >
             {/* Logo */}
-            <Link to="/home" className="flex shrink-0 items-center mr-4 xl:mr-8">
+            <Link to="/home" className="flex shrink-0 items-center mr-4 2xl:mr-8">
               <img
                 src={vilaasaLogo}
                 alt="Vilaasa Estates"
-                className="h-6 w-auto shrink-0 sm:h-7 md:h-8"
+                className="h-6 w-auto max-w-[calc(100vw-9rem)] object-contain shrink-0 sm:h-7 md:h-8"
               />
             </Link>
 
             {/* Single-Line Desktop Nav (xl+ to prevent collision below 1280px) */}
             <nav
               aria-label="Primary Navigation"
-              className="hidden xl:flex items-center justify-center gap-5 xl:gap-6 2xl:gap-8 flex-1 px-2"
+              className="hidden xl:flex items-center justify-center gap-4 min-[1366px]:gap-6 2xl:gap-8 flex-1 px-2"
             >
               {renderDropdownGroup(dropdownGroups[0])}
               {renderDropdownGroup(dropdownGroups[1])}
@@ -240,31 +263,32 @@ export const Navbar = () => {
             </nav>
 
             {/* Actions */}
-            <div className="flex items-center gap-2 md:gap-3 xl:gap-3.5 shrink-0 ml-4 xl:ml-8">
+            <div className="flex items-center gap-2 md:gap-3 xl:gap-3.5 shrink-0 ml-4 2xl:ml-8">
               {/* Currency Toggle - Desktop & Tablet */}
               <div className="hidden md:block">
                 <CurrencyToggle />
               </div>
 
-              <Link to="/contact">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="hidden sm:flex gap-2 rounded-full border border-foreground/15 bg-background/30 hover:bg-background/60 hover:border-primary/40 text-xs uppercase tracking-wider font-semibold px-4"
-                >
-                  <span className="material-symbols-outlined text-base">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="hidden sm:flex gap-2 rounded-full border border-foreground/15 bg-background/30 hover:bg-background/60 hover:text-foreground hover:border-primary/40 focus-visible:text-foreground text-xs uppercase tracking-wider font-semibold px-4"
+              >
+                <Link to="/contact">
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">
                     mail
                   </span>
                   <span>Contact</span>
-                </Button>
-              </Link>
+                </Link>
+              </Button>
 
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isMobileMenuOpen}
                 aria-controls="mobile-menu"
-                className="p-2 -mr-2 text-foreground transition-colors hover:text-primary xl:hidden"
+                className="p-2 text-foreground transition-colors hover:text-primary xl:hidden"
               >
                 <span className="material-symbols-outlined text-[28px]">
                   {isMobileMenuOpen ? "close" : "menu"}
@@ -282,7 +306,7 @@ export const Navbar = () => {
             animate={{ opacity: 1, y: 0 }}
             className="border-t border-border bg-background/95 backdrop-blur-md xl:hidden"
           >
-            <div className="max-h-[calc(100vh-76px)] overflow-y-auto px-4 py-6 md:px-6">
+            <div className="max-h-[calc(100dvh-76px)] overscroll-contain overflow-y-auto px-4 py-6 md:px-6">
               {/* Mobile Currency Toggle */}
               <div className="flex items-center justify-between border-b border-border pb-5">
                 <span className="text-sm font-medium text-muted-foreground">Currency</span>
@@ -335,14 +359,14 @@ export const Navbar = () => {
                 </div>
               </div>
 
-              <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button variant="ghost" className="mt-4 w-full gap-2 border border-border/60">
-                  <span className="material-symbols-outlined text-base">
+              <Button asChild variant="ghost" className="mt-4 w-full gap-2 border border-border/60 hover:border-primary/40 hover:bg-background/60 hover:text-foreground">
+                <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">
                     mail
                   </span>
                   Contact
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </motion.div>
         )}
