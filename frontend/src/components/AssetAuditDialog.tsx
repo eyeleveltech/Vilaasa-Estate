@@ -164,7 +164,7 @@ export const AssetAuditDialog = ({ open, onOpenChange }: AssetAuditDialogProps) 
         if (!val) resetForm();
       }}
     >
-      <DialogContent className="max-w-[620px] p-0 overflow-hidden border-border bg-card text-foreground max-h-[92vh] flex flex-col">
+      <DialogContent className="max-w-[620px] p-0 overflow-hidden border-border bg-card text-foreground max-h-[90dvh] flex flex-col">
         {/* Header Ribbon */}
         <div className="bg-gradient-to-r from-primary/20 via-primary/10 to-transparent p-6 pb-4 border-b border-border/50 shrink-0">
           <div className="flex items-center gap-2 text-primary text-[11px] font-bold uppercase tracking-[0.2em] mb-1">
@@ -221,7 +221,7 @@ export const AssetAuditDialog = ({ open, onOpenChange }: AssetAuditDialogProps) 
                         value={formData.propertyType}
                         onValueChange={(val) => setFormData({ ...formData, propertyType: val })}
                       >
-                        <SelectTrigger className="mt-1 h-9 bg-background border-border text-xs">
+                        <SelectTrigger aria-label="Asset category" className="mt-1 h-9 bg-background border-border text-xs">
                           <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                         <SelectContent>
@@ -244,7 +244,7 @@ export const AssetAuditDialog = ({ open, onOpenChange }: AssetAuditDialogProps) 
                         value={formData.approxValue}
                         onValueChange={(val) => setFormData({ ...formData, approxValue: val })}
                       >
-                        <SelectTrigger className="mt-1 h-9 bg-background border-border text-xs">
+                        <SelectTrigger aria-label="Investment range" className="mt-1 h-9 bg-background border-border text-xs">
                           <SelectValue placeholder="Select Range" />
                         </SelectTrigger>
                         <SelectContent>
@@ -265,7 +265,7 @@ export const AssetAuditDialog = ({ open, onOpenChange }: AssetAuditDialogProps) 
                         value={formData.currentStatus}
                         onValueChange={(val) => setFormData({ ...formData, currentStatus: val })}
                       >
-                        <SelectTrigger className="mt-1 h-9 bg-background border-border text-xs">
+                        <SelectTrigger aria-label="Asset status" className="mt-1 h-9 bg-background border-border text-xs">
                           <SelectValue placeholder="Select Status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -287,7 +287,7 @@ export const AssetAuditDialog = ({ open, onOpenChange }: AssetAuditDialogProps) 
                       value={formData.primaryGoal}
                       onValueChange={(val) => setFormData({ ...formData, primaryGoal: val })}
                     >
-                      <SelectTrigger className="mt-1 h-9 bg-background border-border text-xs">
+                      <SelectTrigger aria-label="Primary objective" className="mt-1 h-9 bg-background border-border text-xs">
                         <SelectValue placeholder="Select Primary Goal (Optional)" />
                       </SelectTrigger>
                       <SelectContent>
@@ -379,7 +379,7 @@ export const AssetAuditDialog = ({ open, onOpenChange }: AssetAuditDialogProps) 
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full gap-2 py-6 text-xs uppercase tracking-widest font-semibold"
+                    className="w-full h-auto min-h-12 whitespace-normal gap-2 px-3 py-3 text-xs uppercase tracking-widest font-semibold"
                   >
                     {isSubmitting ? (
                       <span className="inline-flex items-center gap-2">

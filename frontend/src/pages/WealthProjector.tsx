@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { SEO } from "@/components/SEO";
 import {
@@ -152,9 +152,14 @@ const AnimatedNumber = ({
   suffix?: string;
   decimals?: number;
 }) => {
+  const reduceMotion = useReducedMotion();
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
+    if (reduceMotion) {
+      setDisplayValue(value);
+      return;
+    }
     const duration = 800;
     const steps = 30;
     const stepDuration = duration / steps;
@@ -173,7 +178,7 @@ const AnimatedNumber = ({
 
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, reduceMotion]);
 
   const formatNumber = (num: number) => {
     if (num >= 10000000) return `${(num / 10000000).toFixed(decimals)} Cr`;
@@ -389,7 +394,7 @@ const WealthProjector = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold/60">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
               Private Banking Tool
             </span>
             <h1 className="mb-4 mt-4 font-serif text-3xl font-light text-foreground sm:text-4xl md:text-6xl">
@@ -403,12 +408,12 @@ const WealthProjector = () => {
         </div>
       </header>
 
-      <section className="px-4 py-12 md:px-10 md:py-16">
+      <section className="overflow-hidden px-4 py-12 md:px-10 md:py-16">
         <div className="mx-auto max-w-[1280px]">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               className="space-y-6 md:space-y-10"
             >
@@ -448,7 +453,7 @@ const WealthProjector = () => {
                     Select Region
                   </label>
                   <Select value={region} onValueChange={setRegion}>
-                    <SelectTrigger className="w-full bg-background">
+                    <SelectTrigger aria-label="Investment region" className="w-full bg-background">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-popover">
@@ -462,13 +467,14 @@ const WealthProjector = () => {
                 </div>
 
                 <div className="mt-6">
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <label className="text-sm text-muted-foreground">
                       Expected Annual Yield
                     </label>
                     <span className="font-mono text-lg font-bold text-gold">{customYield}%</span>
                   </div>
                   <Slider
+                    aria-label="Expected annual yield"
                     value={[customYield]}
                     onValueChange={(val) => setCustomYield(val[0])}
                     min={1}
@@ -491,7 +497,7 @@ const WealthProjector = () => {
                 </div>
 
                 <div className="mb-8">
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <label className="text-sm text-muted-foreground">Investment Amount</label>
                     <span className="font-mono text-lg font-bold text-gold sm:text-xl">
                       {currencySymbols[currency]}{" "}
@@ -503,6 +509,7 @@ const WealthProjector = () => {
                     </span>
                   </div>
                   <Slider
+                    aria-label="Investment amount"
                     value={[investmentAmount]}
                     onValueChange={(val) => setInvestmentAmount(val[0])}
                     min={range.min}
@@ -559,7 +566,7 @@ const WealthProjector = () => {
                         }`}
                       >
                         <span className="block font-medium">{opt.label}</span>
-                        <span className="text-xs opacity-70">{opt.percentage}</span>
+                        <span className="text-xs">{opt.percentage}</span>
                       </button>
                     ))}
                   </div>
@@ -574,7 +581,7 @@ const WealthProjector = () => {
             >
               <div className="overflow-hidden rounded-lg border border-gold/30 bg-[#FDF8F0]">
                 <div className="bg-[#0c1a14] p-5 text-white md:p-6">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm uppercase tracking-wider text-gold/80">
                         Wealth Projection
@@ -588,15 +595,15 @@ const WealthProjector = () => {
                 </div>
 
                 <div className="space-y-5 p-5 md:space-y-6 md:p-8">
-                  <div className="flex items-center justify-between border-b border-gold/20 pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 pb-4">
                     <span className="font-serif text-[#0c1a14]">Est. Annual Yield</span>
-                    <span className="font-mono text-2xl font-bold text-primary">
+                    <span className="font-mono text-2xl font-bold text-[#0c1a14]">
                       {effectiveYield.toFixed(1)}%
                     </span>
                   </div>
 
                   <div className="rounded-lg bg-[#0c1a14] p-6 text-center">
-                    <p className="mb-2 text-sm uppercase tracking-wider text-gold/70">
+                    <p className="mb-2 text-sm uppercase tracking-wider text-gold">
                       Monthly Payout
                     </p>
                     <p className="font-mono text-3xl font-bold text-white sm:text-4xl md:text-5xl">
@@ -608,7 +615,7 @@ const WealthProjector = () => {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                     <span className="font-serif text-[#0c1a14]/70">
                       Total Payout over {duration} Years
                     </span>
@@ -617,12 +624,12 @@ const WealthProjector = () => {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between border-b border-gold/20 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 py-3">
                     <div>
                       <span className="block font-serif text-[#0c1a14]/70">
                         Projected Asset Value
                       </span>
-                      <span className="text-xs text-[#0c1a14]/50">
+                      <span className="text-xs text-[#0c1a14]/70">
                         ({capitalAppreciation}% annual appreciation)
                       </span>
                     </div>
@@ -632,14 +639,14 @@ const WealthProjector = () => {
                   </div>
 
                   <div className="mt-4 rounded-lg bg-gold/10 p-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm uppercase tracking-wider text-[#0c1a14]/70">
                           Total ROI
                         </p>
-                        <p className="text-xs text-[#0c1a14]/50">(Rental + Appreciation)</p>
+                        <p className="text-xs text-[#0c1a14]/70">(Rental + Appreciation)</p>
                       </div>
-                      <span className="font-mono text-2xl font-bold text-primary sm:text-3xl md:text-4xl">
+                      <span className="font-mono text-2xl font-bold text-[#0c1a14] sm:text-3xl md:text-4xl">
                         <AnimatedNumber
                           value={totalROI}
                           prefix={currencySymbols[currency]}
@@ -649,7 +656,7 @@ const WealthProjector = () => {
                     </div>
                   </div>
 
-                  <p className="text-center text-xs italic text-[#0c1a14]/50">
+                  <p className="text-center text-xs italic text-[#0c1a14]/70">
                     *Projections based on market averages. Past performance is not
                     indicative of future results.
                   </p>
@@ -685,7 +692,7 @@ const WealthProjector = () => {
             viewport={{ once: true }}
             className="mb-10 text-center md:mb-12"
           >
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold/60">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
               The Opportunity Cost
             </span>
             <h2 className="mb-4 mt-4 font-serif text-2xl font-light text-foreground sm:text-3xl md:text-4xl">
@@ -699,10 +706,10 @@ const WealthProjector = () => {
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="h-[320px] rounded-lg border border-border bg-background p-4 sm:h-[360px] md:h-[400px] md:p-6"
+              className="min-w-0 h-[320px] rounded-lg border border-border bg-background p-4 sm:h-[360px] md:h-[400px] md:p-6"
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart

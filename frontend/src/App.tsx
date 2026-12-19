@@ -19,6 +19,7 @@ import { AdminProtectedRoute } from "./admin/components/AdminProtectedRoute";
 import { AdminLayout } from "./admin/components/AdminLayout";
 import { PartnerProtectedRoute } from "./partner/components/PartnerProtectedRoute";
 import { PartnerLayout } from "./partner/components/PartnerLayout";
+import { MotionConfig } from "framer-motion";
 import { ScrollToTop } from "./components/ScrollToTop";
 
 // Public Pages
@@ -280,7 +281,9 @@ const App = () => (
               },
             }}
           />
-          <RouterProvider router={router} />
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={router} />
+          </MotionConfig>
         </TooltipProvider>
       </CurrencyProvider>
     </QueryClientProvider>

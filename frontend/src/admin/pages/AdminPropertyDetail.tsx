@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -86,9 +87,9 @@ export const AdminPropertyDetail: React.FC = () => {
   } | null>(null);
   const [isDeletingItem, setIsDeletingItem] = useState<boolean>(false);
 
-  const fetchPropertyData = useCallback(async () => {
+  const fetchPropertyData = useCallback(async (background = false) => {
     if (!id) return;
-    setLoading(true);
+    if (!background) setLoading(true);
     try {
       const detailRes = await api.get<ApiResponse<Property>>(
         `/properties/${id}`,
@@ -99,7 +100,7 @@ export const AdminPropertyDetail: React.FC = () => {
     } catch {
       toast.error("Failed to load property details");
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   }, [id]);
 
@@ -392,12 +393,12 @@ export const AdminPropertyDetail: React.FC = () => {
         <div className="space-y-1">
           <Link
             to="/admin/properties"
-            className="inline-flex items-center space-x-1 text-xs text-muted-foreground hover:text-foreground transition-colors mb-1 uppercase tracking-wider"
+            className="inline-flex min-h-[36px] items-center space-x-1 py-1.5 lg:min-h-0 lg:py-0 text-xs text-muted-foreground hover:text-foreground transition-colors mb-1 uppercase tracking-wider"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>All Properties</span>
           </Link>
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">
               {property.name}
             </h2>
@@ -414,7 +415,7 @@ export const AdminPropertyDetail: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
             <Link to={`/property/${property.slug}`} target="_blank">
               <ExternalLink className="h-3.5 w-3.5 text-primary" />
@@ -475,7 +476,7 @@ export const AdminPropertyDetail: React.FC = () => {
               <div className="space-y-1">
                 <span className="text-muted-foreground">Status</span>
                 <p className="font-semibold text-foreground">
-                  {property.status.replace(/_/g, " ")}
+                  {(property.status || "AVAILABLE").replace(/_/g, " ")}
                 </p>
               </div>
               <div className="space-y-1">
@@ -497,7 +498,7 @@ export const AdminPropertyDetail: React.FC = () => {
               <div className="space-y-1">
                 <span className="text-muted-foreground">Furnishing</span>
                 <p className="font-semibold text-foreground">
-                  {property.furnishingStatus.replace(/_/g, " ")}
+                  {(property.furnishingStatus || "UNFURNISHED").replace(/_/g, " ")}
                 </p>
               </div>
               <div className="space-y-1">
@@ -522,7 +523,7 @@ export const AdminPropertyDetail: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowBrochureModal(true)}
-                    className="text-[10px] text-primary hover:underline uppercase tracking-wider font-semibold"
+                    className="min-h-[34px] px-2 py-1 lg:min-h-0 lg:px-0 lg:py-0 text-[10px] text-primary hover:underline uppercase tracking-wider font-semibold"
                   >
                     {property.brochureUrl ? "Change" : "+ Upload"}
                   </button>
@@ -538,7 +539,7 @@ export const AdminPropertyDetail: React.FC = () => {
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 ) : (
-                  <p className="text-muted-foreground/60">Not attached</p>
+                  <p className="text-muted-foreground">Not attached</p>
                 )}
               </div>
               <div className="space-y-1">
@@ -554,7 +555,7 @@ export const AdminPropertyDetail: React.FC = () => {
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 ) : (
-                  <p className="text-muted-foreground/60">Not attached</p>
+                  <p className="text-muted-foreground">Not attached</p>
                 )}
               </div>
             </div>
@@ -688,16 +689,16 @@ export const AdminPropertyDetail: React.FC = () => {
           <MediaUploader
             propertyId={property.id}
             existingMedia={property.media || []}
-            onMediaUploaded={() => fetchPropertyData()}
-            onMediaDeleted={() => fetchPropertyData()}
+            onMediaUploaded={() => fetchPropertyData(true)}
+            onMediaDeleted={() => fetchPropertyData(true)}
           />
         </div>
       )}
 
       {/* ================= TAB 3: CONFIGURATIONS ================= */}
       {activeTab === "configurations" && (
-        <div className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-xl">
-          <div className="flex items-center justify-between border-b border-border pb-4">
+        <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
             <div>
               <h3 className="text-sm font-semibold text-foreground">
                 Unit Configurations & Layouts
@@ -709,14 +710,70 @@ export const AdminPropertyDetail: React.FC = () => {
             <Button
               size="sm"
               onClick={() => setShowConfigModal(true)}
-              className="gap-1.5 text-xs"
+              className="gap-1.5 text-xs w-full sm:w-auto min-h-[38px]"
             >
               <Plus className="h-4 w-4" />
               <span>Add Unit Configuration</span>
             </Button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile / Tablet Cards for Configurations */}
+          <div className="space-y-3 lg:hidden">
+            {property.configurations && property.configurations.length > 0 ? (
+              property.configurations.map((config) => (
+                <div
+                  key={config.id}
+                  className="rounded-xl border border-border/70 bg-secondary/20 p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{config.unitType}</p>
+                      <p className="text-xs font-mono font-bold text-primary mt-0.5">
+                        {property.currency} {Number(config.price).toLocaleString()}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                        config.isAvailable
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                          : "bg-red-500/10 text-red-400 border-red-500/30"
+                      }`}
+                    >
+                      {config.isAvailable ? "Available" : "Sold"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-1 border-t border-border/50">
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider">Area</span>
+                      <span className="font-mono text-foreground">
+                        {config.areaSqFt > 0 ? `${config.areaSqFt.toLocaleString()} Sq.Ft.` : "-"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider">View Type</span>
+                      <span className="text-foreground">{config.viewType || "-"}</span>
+                    </div>
+                  </div>
+                  <div className="flex justify-end pt-1">
+                    <button
+                      onClick={() => config.id && handleDeleteConfiguration(config.id, config.unitType, config.areaSqFt > 0 ? `${config.areaSqFt.toLocaleString()} Sq.Ft.` : undefined)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-destructive/30 px-3 py-1.5 text-xs text-destructive hover:bg-destructive/10 transition-colors"
+                      title="Delete layout"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="py-8 text-center text-muted-foreground text-xs">
+                No unit configurations added yet.
+              </div>
+            )}
+          </div>
+
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
                 <tr>
@@ -779,7 +836,7 @@ export const AdminPropertyDetail: React.FC = () => {
 
           {/* Add Config Modal */}
           {showConfigModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <PanelDialog title="Unit configuration" onDismiss={() => setShowConfigModal(false)}>
               <form
                 onSubmit={handleAddConfiguration}
                 className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-2xl"
@@ -853,7 +910,7 @@ export const AdminPropertyDetail: React.FC = () => {
                   </Button>
                 </div>
               </form>
-            </div>
+            </PanelDialog>
           )}
         </div>
       )}
@@ -879,7 +936,8 @@ export const AdminPropertyDetail: React.FC = () => {
               <Label className="text-xs">Select Amenity</Label>
               <select
                 required
-                value={selectedAmenityId}
+                aria-label="Amenity"
+                      value={selectedAmenityId}
                 onChange={(e) => setSelectedAmenityId(e.target.value)}
                 className="w-full rounded-md border border-input bg-secondary/50 px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
               >
@@ -1028,7 +1086,7 @@ export const AdminPropertyDetail: React.FC = () => {
 
           {/* Add Nearby Modal */}
           {showNearbyModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <PanelDialog title="Nearby place" onDismiss={() => setShowNearbyModal(false)}>
               <form
                 onSubmit={handleAddNearby}
                 className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-2xl"
@@ -1077,6 +1135,7 @@ export const AdminPropertyDetail: React.FC = () => {
                   <div>
                     <Label className="text-xs">Category</Label>
                     <select
+                      aria-label="Place category"
                       value={newNearby.category}
                       onChange={(e) =>
                         setNewNearby({ ...newNearby, category: e.target.value })
@@ -1118,7 +1177,7 @@ export const AdminPropertyDetail: React.FC = () => {
                   </Button>
                 </div>
               </form>
-            </div>
+            </PanelDialog>
           )}
         </div>
       )}
@@ -1181,7 +1240,7 @@ export const AdminPropertyDetail: React.FC = () => {
 
           {/* Add Financial Metric Modal */}
           {showFinancialModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <PanelDialog title="Financial details" onDismiss={() => setShowFinancialModal(false)}>
               <form
                 onSubmit={handleAddFinancial}
                 className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-2xl"
@@ -1242,14 +1301,14 @@ export const AdminPropertyDetail: React.FC = () => {
                   </Button>
                 </div>
               </form>
-            </div>
+            </PanelDialog>
           )}
         </div>
       )}
 
           {/* Upload Brochure Modal */}
           {showBrochureModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <PanelDialog title="Property brochure" onDismiss={() => setShowBrochureModal(false)}>
               <div className="w-full max-w-lg space-y-4 rounded-xl border border-border bg-card p-6 shadow-2xl">
                 <div className="flex items-center justify-between border-b border-border pb-3">
                   <h4 className="text-sm font-semibold text-foreground">
@@ -1281,12 +1340,12 @@ export const AdminPropertyDetail: React.FC = () => {
                   </Button>
                 </div>
               </div>
-            </div>
+            </PanelDialog>
           )}
 
       {/* Sub-item Delete Confirmation Modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+        <PanelDialog title="Confirm removal" onDismiss={() => setDeleteConfirm(null)}>
           <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             <div className="flex items-center space-x-3 text-destructive">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 border border-destructive/20">
@@ -1331,7 +1390,7 @@ export const AdminPropertyDetail: React.FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

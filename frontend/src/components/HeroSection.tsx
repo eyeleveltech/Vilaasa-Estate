@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useHeroHighlights } from "@/hooks/useHeroHighlights";
 
@@ -13,6 +13,7 @@ const heroVideos = [
 
 export const HeroSection = () => {
   const { highlights } = useHeroHighlights();
+  const reduceMotion = useReducedMotion();
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -28,6 +29,10 @@ export const HeroSection = () => {
 
   useEffect(() => {
     const video = videoRef.current;
+    if (reduceMotion) {
+      video?.pause();
+      return;
+    }
 
     if (!video) {
       return;
@@ -41,7 +46,7 @@ export const HeroSection = () => {
         setVideoFailed(true);
       });
     }
-  }, [currentVideoIndex]);
+  }, [currentVideoIndex, reduceMotion]);
 
   const gridColsClass =
     highlights.length === 1
@@ -58,7 +63,7 @@ export const HeroSection = () => {
         <video
           ref={videoRef}
           key={currentVideoIndex}
-          autoPlay
+          autoPlay={!reduceMotion}
           muted
           playsInline
           preload="auto"
@@ -97,16 +102,18 @@ export const HeroSection = () => {
       </div>
 
       {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.8 }}
-        className="absolute bottom-32 left-1/2 -translate-x-1/2 z-20 animate-bounce text-foreground/50"
-      >
-        <span className="material-symbols-outlined text-3xl">
-          keyboard_arrow_down
-        </span>
-      </motion.div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-32 z-20 flex justify-center">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5, duration: 0.8 }}
+          className="animate-bounce text-foreground/50"
+        >
+          <span className="material-symbols-outlined text-3xl">
+            keyboard_arrow_down
+          </span>
+        </motion.div>
+      </div>
 
       {/* Partner Highlights */}
       {highlights.length > 0 && (

@@ -288,7 +288,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
           <button
             type="button"
             onClick={() => switchLayout("flat")}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[34px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               layout === "flat"
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -299,7 +299,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
           <button
             type="button"
             onClick={() => switchLayout("grouped")}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[34px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               layout === "grouped"
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -323,7 +323,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={addGroupedDataColumn}
-                className="h-7 text-xs"
+                className="h-9 text-xs"
               >
                 <Plus className="h-3 w-3 mr-1" />
                 Add Data Column
@@ -408,7 +408,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
                         variant="outline"
                         size="sm"
                         onClick={() => addTierRow(gIdx)}
-                        className="h-7 text-xs"
+                        className="h-9 text-xs"
                       >
                         <Plus className="h-3 w-3 mr-1" />
                         Add Tier Row
@@ -516,7 +516,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="space-y-1">
                     <Label className="text-[11px]">Insert After Column</Label>
-                    <select
+                    <select aria-label="Merge after column"
                       value={merged.afterIndex}
                       onChange={(e) =>
                         onChange({
@@ -595,7 +595,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
                   <button
                     type="button"
                     onClick={() => setPreviewDevice("desktop")}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-semibold ${
                       previewDevice === "desktop"
                         ? "bg-[#12D363] text-black"
                         : "text-[#81988C] hover:text-white"
@@ -607,7 +607,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
                   <button
                     type="button"
                     onClick={() => setPreviewDevice("mobile")}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-semibold ${
                       previewDevice === "mobile"
                         ? "bg-[#12D363] text-black"
                         : "text-[#81988C] hover:text-white"
@@ -800,7 +800,7 @@ export const FranchiseTableBuilder: React.FC<FranchiseTableBuilderProps> = ({
             variant="outline"
             size="sm"
             onClick={addTermChip}
-            className="h-7 text-xs"
+            className="h-9 text-xs"
           >
             <Plus className="h-3 w-3 mr-1" />
             Add Term

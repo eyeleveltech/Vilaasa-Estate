@@ -452,7 +452,7 @@ export const InquiryFormDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md max-h-[90vh] overflow-y-auto bg-background border-border p-4 pb-20 sm:p-6 sm:pb-6 z-[9999]">
+      <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md max-h-[90dvh] overflow-y-auto bg-background border-border p-4 pb-20 sm:p-6 sm:pb-6 z-[9999]">
         <DialogHeader className="pr-8 sm:pr-10">
           <DialogTitle className="text-lg sm:text-xl font-light">
             {step === "form" &&
@@ -562,7 +562,7 @@ export const InquiryFormDialog = ({
                     }
                     required
                   >
-                    <SelectTrigger className="bg-secondary/50 h-9 sm:h-10 text-xs sm:text-sm">
+                    <SelectTrigger aria-label="Target investment" className="bg-secondary/50 h-9 sm:h-10 text-xs sm:text-sm">
                       <SelectValue placeholder="Select target allocation" />
                     </SelectTrigger>
                     <SelectContent>

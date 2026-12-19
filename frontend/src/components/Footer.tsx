@@ -75,20 +75,20 @@ export const Footer = () => {
                   href="https://mail.google.com/mail/?view=cm&fs=1&to=info@vilaasaestates.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-2 min-h-[38px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground text-sm transition-colors hover:text-foreground break-all"
                   aria-label="Email Vilaasa Estate"
                 >
-                  <span className="material-symbols-outlined text-primary text-base">
+                  <span className="material-symbols-outlined text-primary text-base shrink-0">
                     mail
                   </span>
                   <span>info@vilaasaestates.com</span>
                 </a>
                 <a
                   href="tel:+914443570713"
-                  className="inline-flex items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-2 min-h-[38px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground text-sm transition-colors hover:text-foreground"
                   aria-label="Call Vilaasa Estate at 044 4357 0713"
                 >
-                  <span className="material-symbols-outlined text-primary text-base">
+                  <span className="material-symbols-outlined text-primary text-base shrink-0">
                     call
                   </span>
                   <span>044 4357 0713</span>
@@ -97,92 +97,92 @@ export const Footer = () => {
             </div>
 
             {/* Explore */}
-            <div className="flex flex-col gap-4">
-              <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">
+            <div className="flex flex-col gap-1.5 lg:gap-4">
+              <h2 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">
                 Explore
-              </h4>
+              </h2>
               <Link
                 to="/domestic/real-estate"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 India Real Estate
               </Link>
               <Link
                 to="/domestic/franchise"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Franchise Opportunities
               </Link>
               <Link
                 to="/international"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 International Properties
               </Link>
               <Link
                 to="/asset-management"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Asset Management
               </Link>
               <Link
                 to="/property-management"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Property Management
               </Link>
               <Link
                 to="/hotel-management"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Hotel Management
               </Link>
               <Link
                 to="/about"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 About Us
               </Link>
               <Link
                 to="/calendar"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Book a Site Visit
               </Link>
             </div>
 
             {/* Legal */}
-            <div className="flex flex-col gap-4">
-              <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">
+            <div className="flex flex-col gap-1.5 lg:gap-4">
+              <h2 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">
                 Legal
-              </h4>
+              </h2>
               <Link
                 to="/privacy"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Privacy Policy
               </Link>
               <Link
                 to="/terms"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Terms of Service
               </Link>
               <Link
                 to="/disclaimer"
-                className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-foreground text-sm transition-colors"
               >
                 Disclaimer
               </Link>
               <Link
                 to="/partner/login"
-                className="text-muted-foreground hover:text-primary text-sm transition-colors text-left font-medium"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-primary text-sm transition-colors text-left font-medium"
               >
                 Partner Portal
               </Link>
               <Link
                 to="/partner/register"
-                className="text-muted-foreground hover:text-primary text-sm transition-colors text-left font-medium"
+                className="inline-flex items-center min-h-[36px] py-1.5 lg:min-h-0 lg:py-0 text-muted-foreground hover:text-primary text-sm transition-colors text-left font-medium"
               >
                 Become a Partner
               </Link>
@@ -191,30 +191,30 @@ export const Footer = () => {
 
           {/* Bottom */}
           <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex flex-col items-center md:items-start gap-1">
+            <div className="flex flex-col items-center md:items-start gap-1 text-center md:text-left">
               <p className="text-muted-foreground text-xs">
                 © {new Date().getFullYear()} Vilaasa Estate. All rights reserved.
               </p>
-              <p className="text-muted-foreground/60 text-xs">
+              <p className="text-muted-foreground text-xs">
                 Website designed by{" "}
                 <a
                   href="https://www.theeyelevelstudio.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary/70 hover:text-primary transition-colors"
+                  className="inline-flex items-center min-h-[34px] py-1.5 lg:min-h-0 lg:py-0 text-primary/70 hover:text-primary transition-colors"
                 >
                   EyeLevel Growth Studio
                 </a>
               </p>
             </div>
-            <div className="flex items-center gap-4 mr-10">
+            <div className="flex items-center gap-3 md:gap-4 md:mr-10">
               {socialLinks.map((social) => (
                 <a
                   key={social.name}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="inline-flex items-center justify-center min-h-[38px] min-w-[38px] lg:min-h-0 lg:min-w-0 text-muted-foreground hover:text-primary transition-colors"
                   aria-label={social.name}
                 >
                   {social.icon}

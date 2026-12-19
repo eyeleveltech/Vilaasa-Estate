@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
@@ -203,7 +204,7 @@ export const AdminSiteVisits: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-3 text-primary/80 mb-1">
+          <div className="flex items-center gap-3 text-primary mb-1">
             <span className="h-px w-6 bg-current" />
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold">
               Concierge Itinerary
@@ -217,7 +218,7 @@ export const AdminSiteVisits: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             variant="outline"
@@ -262,7 +263,7 @@ export const AdminSiteVisits: React.FC = () => {
 
           {/* Status Filter */}
           <div className="relative">
-            <select
+            <select aria-label="Filter by inspection status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full rounded-md border border-input bg-secondary/40 px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
@@ -315,7 +316,7 @@ export const AdminSiteVisits: React.FC = () => {
       </div>
 
       {/* Site Visits Table (desktop) */}
-      <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="hidden lg:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-foreground">
             <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
@@ -409,7 +410,7 @@ export const AdminSiteVisits: React.FC = () => {
                     {/* Visit Type */}
                     <td className="py-3.5 px-4">
                       <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground capitalize">
-                        {visit.visitType.replace(/-/g, " ")}
+                        {(visit.visitType || "private-tour").replace(/-/g, " ")}
                       </span>
                     </td>
 
@@ -454,7 +455,7 @@ export const AdminSiteVisits: React.FC = () => {
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground/60 italic">
+                        <span className="text-[11px] text-muted-foreground italic">
                           Archived
                         </span>
                       )}
@@ -500,8 +501,8 @@ export const AdminSiteVisits: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Card View (site visits) */}
-      <div className="md:hidden space-y-3">
+      {/* Mobile & Tablet Card View (site visits) */}
+      <div className="lg:hidden space-y-3">
         {loading && visits.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 space-y-2 text-muted-foreground">
             <RefreshCw className="mx-auto h-6 w-6 animate-spin text-primary" />
@@ -545,15 +546,15 @@ export const AdminSiteVisits: React.FC = () => {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground capitalize">
-                    {visit.visitType.replace(/-/g, " ")}
+                    {(visit.visitType || "private-tour").replace(/-/g, " ")}
                   </span>
                   {visit.status === "CONFIRMED" ? (
-                    <div className="flex gap-1.5 mt-1">
-                      <button onClick={() => setActionDialog({ visit, newStatus: "COMPLETED" })} className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400 hover:bg-emerald-500 hover:text-black transition-all">Complete</button>
-                      <button onClick={() => setActionDialog({ visit, newStatus: "CANCELLED" })} className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-medium text-red-400 hover:bg-red-500 hover:text-white transition-all">Cancel</button>
+                    <div className="flex gap-2 mt-1">
+                      <button onClick={() => setActionDialog({ visit, newStatus: "COMPLETED" })} className="min-h-[38px] rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 hover:bg-emerald-500 hover:text-black transition-all">Complete</button>
+                      <button onClick={() => setActionDialog({ visit, newStatus: "CANCELLED" })} className="min-h-[38px] rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500 hover:text-white transition-all">Cancel</button>
                     </div>
                   ) : (
-                    <span className="text-[10px] text-muted-foreground/60 italic mt-1">Archived</span>
+                    <span className="text-[10px] text-muted-foreground italic mt-1">Archived</span>
                   )}
                 </div>
               </div>
@@ -568,15 +569,15 @@ export const AdminSiteVisits: React.FC = () => {
             <span className="font-mono">Page {page} of {totalPages}</span>
           </div>
           <div className="flex space-x-2">
-            <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(p - 1, 1))} disabled={page <= 1} className="px-2"><ChevronLeft className="h-3.5 w-3.5" /></Button>
-            <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(p + 1, totalPages))} disabled={page >= totalPages} className="px-2"><ChevronRight className="h-3.5 w-3.5" /></Button>
+            <Button aria-label="Previous page" variant="outline" size="sm" onClick={() => setPage(p => Math.max(p - 1, 1))} disabled={page <= 1} className="px-2"><ChevronLeft className="h-3.5 w-3.5" /></Button>
+            <Button aria-label="Next page" variant="outline" size="sm" onClick={() => setPage(p => Math.min(p + 1, totalPages))} disabled={page >= totalPages} className="px-2"><ChevronRight className="h-3.5 w-3.5" /></Button>
           </div>
         </div>
       </div>
 
       {/* Confirmation Dialog */}
       {actionDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <PanelDialog title="Inspection status" onDismiss={() => setActionDialog(null)}>
           <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200">
             <h3 className="text-base font-semibold text-foreground">
               Confirm Status Change
@@ -621,12 +622,12 @@ export const AdminSiteVisits: React.FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </PanelDialog>
       )}
 
       {/* Side Panel: Available Slots Checker Drawer */}
       {showSlotsDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+        <PanelDialog drawer title="Slot availability" onDismiss={() => setShowSlotsDrawer(false)}>
           <div className="relative h-full w-full max-w-md border-l border-border bg-card p-6 shadow-2xl space-y-6 flex flex-col justify-between animate-in slide-in-from-right duration-200">
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
@@ -636,7 +637,7 @@ export const AdminSiteVisits: React.FC = () => {
                     Slot Availability Checker
                   </h3>
                 </div>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowSlotsDrawer(false)}
                   className="rounded p-1 text-muted-foreground hover:text-foreground"
                 >
@@ -650,7 +651,7 @@ export const AdminSiteVisits: React.FC = () => {
                   <Label className="text-xs">
                     Select Property (Optional)
                   </Label>
-                  <select
+                  <select aria-label="Property for availability"
                     value={checkerPropertyId}
                     onChange={(e) => setCheckerPropertyId(e.target.value)}
                     className="w-full rounded-md border border-input bg-secondary/50 px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
@@ -703,7 +704,7 @@ export const AdminSiteVisits: React.FC = () => {
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {slotsData.availableSlots.length === 0 ? (
-                        <p className="text-xs text-muted-foreground/60 italic">
+                        <p className="text-xs text-muted-foreground italic">
                           No available slots for this date.
                         </p>
                       ) : (
@@ -729,7 +730,7 @@ export const AdminSiteVisits: React.FC = () => {
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {slotsData.bookedSlots.length === 0 ? (
-                        <p className="text-xs text-muted-foreground/60 italic">
+                        <p className="text-xs text-muted-foreground italic">
                           No booked slots on this date.
                         </p>
                       ) : (
@@ -756,7 +757,7 @@ export const AdminSiteVisits: React.FC = () => {
               Close Panel
             </Button>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

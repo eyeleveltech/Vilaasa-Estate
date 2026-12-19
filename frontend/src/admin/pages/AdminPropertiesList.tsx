@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -95,7 +96,7 @@ export const AdminPropertiesList: React.FC = () => {
       {/* Header Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-3 text-primary/80 mb-1">
+          <div className="flex items-center gap-3 text-primary mb-1">
             <span className="h-px w-6 bg-current" />
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold">
               Inventory Assets
@@ -149,7 +150,7 @@ export const AdminPropertiesList: React.FC = () => {
           </div>
 
           {/* Status Filter */}
-          <select
+          <select aria-label="Filter by status"
             value={filters.status || ""}
             onChange={(e) =>
               setFilters((prev) => ({
@@ -170,7 +171,7 @@ export const AdminPropertiesList: React.FC = () => {
           </select>
 
           {/* Type Filter */}
-          <select
+          <select aria-label="Filter by property type"
             value={filters.type || ""}
             onChange={(e) =>
               setFilters((prev) => ({
@@ -191,7 +192,7 @@ export const AdminPropertiesList: React.FC = () => {
           </select>
 
           {/* Market Scope Filter */}
-          <select
+          <select aria-label="Filter by market"
             value={
               filters.country?.trim().toLowerCase() === "india"
                 ? "DOMESTIC"
@@ -218,7 +219,7 @@ export const AdminPropertiesList: React.FC = () => {
           </select>
 
           {/* Sort By */}
-          <select
+          <select aria-label="Sort properties"
             value={filters.sortBy || "newest"}
             onChange={(e) =>
               setFilters((prev) => ({
@@ -242,7 +243,7 @@ export const AdminPropertiesList: React.FC = () => {
       </div>
 
       {/* Properties Table (desktop) */}
-      <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="hidden lg:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
@@ -433,8 +434,8 @@ export const AdminPropertiesList: React.FC = () => {
         )}
       </div>
 
-      {/* Properties Card Grid (mobile) */}
-      <div className="md:hidden space-y-3">
+      {/* Properties Card Grid (mobile & tablet) */}
+      <div className="lg:hidden space-y-3">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12 space-y-2 text-muted-foreground">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -451,7 +452,7 @@ export const AdminPropertiesList: React.FC = () => {
                 <div className="min-w-0">
                   <Link
                     to={`/admin/properties/${prop.id}`}
-                    className="font-semibold text-sm text-foreground hover:text-primary transition-colors line-clamp-1"
+                    className="inline-flex min-h-[36px] items-center py-1.5 font-semibold text-sm text-foreground hover:text-primary transition-colors line-clamp-1"
                   >
                     {prop.name}
                   </Link>
@@ -489,25 +490,25 @@ export const AdminPropertiesList: React.FC = () => {
               </div>
 
               {/* Card Actions */}
-              <div className="flex items-center justify-end gap-1 pt-1 border-t border-border/60">
+              <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-border/60">
                 <Link
                   to={`/admin/properties/${prop.id}`}
                   title="View Details"
-                  className="rounded p-2 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded p-2 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                 >
                   <Eye className="h-4 w-4" />
                 </Link>
                 <Link
                   to={`/admin/properties/${prop.id}/edit`}
                   title="Edit Property"
-                  className="rounded p-2 text-muted-foreground hover:bg-secondary hover:text-primary transition-colors"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded p-2 text-muted-foreground hover:bg-secondary hover:text-primary transition-colors"
                 >
                   <Edit2 className="h-4 w-4" />
                 </Link>
                 <button
                   onClick={() => { setSelectedPropertyId(prop.id); setDeleteModalOpen(true); }}
                   title="Delete Property"
-                  className="rounded p-2 text-muted-foreground hover:bg-secondary hover:text-destructive transition-colors"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded p-2 text-muted-foreground hover:bg-secondary hover:text-destructive transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -532,13 +533,13 @@ export const AdminPropertiesList: React.FC = () => {
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-muted-foreground">Page {meta.page} of {meta.totalPages}</span>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" disabled={!meta.hasPrevPage}
+              <Button aria-label="Previous page" variant="outline" size="sm" disabled={!meta.hasPrevPage}
                 onClick={() => setFilters((prev) => ({ ...prev, page: Math.max(1, (prev.page || 1) - 1) }))}
                 className="gap-1 text-xs h-8"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
-              <Button variant="outline" size="sm" disabled={!meta.hasNextPage}
+              <Button aria-label="Next page" variant="outline" size="sm" disabled={!meta.hasNextPage}
                 onClick={() => setFilters((prev) => ({ ...prev, page: (prev.page || 1) + 1 }))}
                 className="gap-1 text-xs h-8"
               >
@@ -551,7 +552,7 @@ export const AdminPropertiesList: React.FC = () => {
 
       {/* Soft Delete Confirmation Modal */}
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+        <PanelDialog title="Delete property" onDismiss={() => { if (!isDeleting) { setDeleteModalOpen(false); setSelectedPropertyId(null); } }}>
           <div className="w-full max-w-md space-y-5 rounded-xl border border-border bg-card p-6 shadow-2xl">
             <div className="flex items-center space-x-3 text-destructive">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 border border-destructive/20">
@@ -587,7 +588,7 @@ export const AdminPropertiesList: React.FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

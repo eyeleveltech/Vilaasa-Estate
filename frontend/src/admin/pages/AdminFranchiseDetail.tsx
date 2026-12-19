@@ -213,7 +213,7 @@ export const AdminFranchiseDetail: React.FC = () => {
         <div className="space-y-1">
           <Link
             to="/admin/franchises"
-            className="inline-flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors mb-1"
+            className="inline-flex min-h-[36px] items-center space-x-2 py-1.5 lg:min-h-0 lg:py-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Franchises</span>
@@ -269,7 +269,7 @@ export const AdminFranchiseDetail: React.FC = () => {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center space-x-2 border-b border-border">
+      <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto border-b border-border pb-px">
         {[
           { id: "overview", label: "Executive Overview", icon: Store },
           {
@@ -290,7 +290,7 @@ export const AdminFranchiseDetail: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as DetailTab)}
-              className={`flex items-center space-x-2 border-b-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              className={`flex shrink-0 items-center space-x-2 border-b-2 whitespace-nowrap min-h-[40px] px-3 sm:px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
                 isActive
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -685,8 +685,54 @@ export const AdminFranchiseDetail: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xl">
-              <table className="w-full text-left text-xs">
+            <>
+              {/* Mobile / Tablet Stacked Cards */}
+              <div className="space-y-3 lg:hidden">
+                {inquiries.map((inq) => (
+                  <div key={inq.id} className="rounded-xl border border-border bg-card p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-foreground truncate">{inq.name}</p>
+                        {inq.notes && (
+                          <p className="text-[11px] text-primary mt-0.5 line-clamp-2">{inq.notes}</p>
+                        )}
+                      </div>
+                      <span className="shrink-0 inline-flex rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-[10px] font-semibold text-primary uppercase">
+                        {inq.status}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div className="space-y-1 text-muted-foreground min-w-0">
+                        <div className="flex items-center gap-1.5 truncate">
+                          <Mail className="h-3 w-3 text-primary shrink-0" />
+                          <span className="truncate">{inq.email}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Phone className="h-3 w-3 text-primary shrink-0" />
+                          <span>{inq.phone}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">Investment Range</span>
+                        <span className="font-mono text-foreground">{inq.investmentRange}</span>
+                        <span className="block text-[10px] text-muted-foreground mt-0.5">
+                          {new Date(inq.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-border/60 flex justify-end">
+                      <Button asChild variant="outline" size="sm" className="min-h-[38px] text-xs">
+                        <Link to="/admin/inquiries">Review Inquiry</Link>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
                 <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Investor Name</th>
@@ -703,7 +749,7 @@ export const AdminFranchiseDetail: React.FC = () => {
                       <td className="px-5 py-3.5 font-medium text-foreground">
                         <div>{inq.name}</div>
                         {inq.notes && (
-                          <div className="text-[10px] text-primary/80 font-normal mt-0.5 max-w-[200px] truncate" title={inq.notes}>
+                          <div className="text-[10px] text-primary font-normal mt-0.5 max-w-[200px] truncate" title={inq.notes}>
                             💬 {inq.notes}
                           </div>
                         )}
@@ -738,7 +784,9 @@ export const AdminFranchiseDetail: React.FC = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+                </div>
+              </div>
+            </>
           )}
         </motion.div>
       )}

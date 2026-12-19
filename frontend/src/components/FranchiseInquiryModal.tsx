@@ -45,7 +45,7 @@ export const FranchiseInquiryModal: React.FC<FranchiseInquiryModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto border-0 bg-transparent p-0 shadow-none sm:rounded-2xl">
+      <DialogContent className="block max-w-lg overflow-hidden border-gold/25 bg-[#0a140f] p-0 sm:p-0">
         <DialogTitle className="sr-only">{heading}</DialogTitle>
         <DialogDescription className="sr-only">
           Share your name, email and mobile number and our franchise team will
@@ -53,6 +53,7 @@ export const FranchiseInquiryModal: React.FC<FranchiseInquiryModalProps> = ({
         </DialogDescription>
         <FranchiseInquiryCard
           cardId="franchise-modal-card"
+          inDialog
           heading={heading}
           franchiseName={franchiseName}
           propertyId={propertyId}

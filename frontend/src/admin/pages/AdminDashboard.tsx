@@ -160,7 +160,7 @@ export const AdminDashboard: React.FC = () => {
       {/* Header with Luxury Brand Title & Action */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-2.5 text-primary/80 mb-1">
+          <div className="flex items-center gap-2.5 text-primary mb-1">
             <span className="h-px w-5 bg-current" />
             <span className="uppercase tracking-[0.2em] text-[10px] font-bold">
               {isSuperAdmin ? "Executive Command" : "Partner Concierge"}
@@ -278,14 +278,14 @@ export const AdminDashboard: React.FC = () => {
             </div>
             <Link
               to="/admin/site-visits"
-              className="text-xs font-semibold text-primary hover:underline flex items-center space-x-1 uppercase tracking-wider"
+              className="inline-flex min-h-[36px] items-center space-x-1 px-1 text-xs font-semibold text-primary hover:underline uppercase tracking-wider"
             >
               <span>View All</span>
               <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>
 
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden xl:block overflow-x-auto">
             <table className="w-full text-left text-xs text-foreground">
               <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
                 <tr>
@@ -346,8 +346,8 @@ export const AdminDashboard: React.FC = () => {
             </table>
           </div>
 
-          {/* Mobile View: Recent Site Inspections */}
-          <div className="md:hidden space-y-3 mt-2">
+          {/* Mobile & Tablet View: Recent Site Inspections */}
+          <div className="xl:hidden space-y-3 mt-2">
             {recentSiteVisits.length === 0 ? (
               <div className="py-8 text-center text-xs text-muted-foreground">No site visits booked yet.</div>
             ) : (
@@ -360,7 +360,7 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-semibold ${getStatusBadge(v.status)}`}>{v.status}</span>
                   </div>
-                  <div className="text-[10px] text-muted-foreground font-mono flex items-center justify-between border-t border-border/40 pt-2">
+                  <div className="text-[10px] text-muted-foreground font-mono whitespace-normal [overflow-wrap:anywhere] flex items-center justify-between border-t border-border/40 pt-2">
                     <span>{new Date(v.scheduledDate).toLocaleDateString()} at {v.scheduledTime}</span>
                   </div>
                 </div>
@@ -384,14 +384,14 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <Link
                 to="/admin/channel-partners"
-                className="text-xs font-semibold text-primary hover:underline flex items-center space-x-1 uppercase tracking-wider"
+                className="inline-flex min-h-[36px] items-center space-x-1 px-1 text-xs font-semibold text-primary hover:underline uppercase tracking-wider"
               >
                 <span>View All</span>
                 <ArrowUpRight className="h-3 w-3" />
               </Link>
             </div>
 
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-left text-xs text-foreground">
                 <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
                   <tr>
@@ -463,8 +463,8 @@ export const AdminDashboard: React.FC = () => {
               </table>
             </div>
 
-            {/* Mobile View: Pending Partners */}
-            <div className="md:hidden space-y-3 mt-2">
+            {/* Mobile & Tablet View: Pending Partners */}
+            <div className="xl:hidden space-y-3 mt-2">
               {pendingPartners.length === 0 ? (
                 <div className="py-8 text-center text-xs text-muted-foreground">No pending channel partner applications.</div>
               ) : (
@@ -478,8 +478,8 @@ export const AdminDashboard: React.FC = () => {
                       <div className="text-[9px] text-muted-foreground font-mono">{new Date(p.createdAt).toLocaleDateString()}</div>
                     </div>
                     <div className="flex items-center gap-2 pt-2 border-t border-border/40 mt-auto">
-                      <button onClick={() => handlePartnerAction(p.id, "APPROVED")} className="flex-1 rounded border border-emerald-500/30 bg-emerald-500/10 py-1.5 text-[10px] font-bold text-emerald-400 hover:bg-emerald-500 hover:text-black">Approve</button>
-                      <button onClick={() => handlePartnerAction(p.id, "REJECTED")} className="flex-1 rounded border border-red-500/30 bg-red-500/10 py-1.5 text-[10px] font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
+                      <button onClick={() => handlePartnerAction(p.id, "APPROVED")} className="flex-1 min-h-[38px] rounded border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-bold text-emerald-400 hover:bg-emerald-500 hover:text-black">Approve</button>
+                      <button onClick={() => handlePartnerAction(p.id, "REJECTED")} className="flex-1 min-h-[38px] rounded border border-red-500/30 bg-red-500/10 py-2 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
                     </div>
                   </div>
                 ))
@@ -500,7 +500,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <Link
                 to="/admin/inquiries"
-                className="text-xs font-semibold text-primary hover:underline flex items-center space-x-1 uppercase tracking-wider"
+                className="inline-flex min-h-[36px] items-center space-x-1 px-1 text-xs font-semibold text-primary hover:underline uppercase tracking-wider"
               >
                 <span>Pipeline</span>
                 <ArrowUpRight className="h-3 w-3" />
@@ -522,7 +522,7 @@ export const AdminDashboard: React.FC = () => {
                       <p className="text-xs font-semibold text-foreground">
                         {inquiry.name}
                       </p>
-                      <p className="text-[10px] text-muted-foreground font-mono">
+                      <p className="text-[10px] text-muted-foreground font-mono whitespace-normal [overflow-wrap:anywhere]">
                         {inquiry.currency || "AED"} {inquiry.investmentRange || "Portfolio"} •{" "}
                         {(inquiry.source || "WEBSITE").replace(/_/g, " ")}
                       </p>
@@ -559,7 +559,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <Link
                 to="/admin/properties"
-                className="text-xs font-semibold text-primary hover:underline flex items-center space-x-1 uppercase tracking-wider"
+                className="inline-flex min-h-[36px] items-center space-x-1 px-1 text-xs font-semibold text-primary hover:underline uppercase tracking-wider"
               >
                 <span>View All</span>
                 <ArrowUpRight className="h-3 w-3" />
@@ -602,7 +602,7 @@ export const AdminDashboard: React.FC = () => {
                         <p className="truncate text-xs font-semibold text-foreground">
                           {property.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-mono">
+                        <p className="text-[10px] text-muted-foreground font-mono whitespace-normal [overflow-wrap:anywhere]">
                           {property.location?.city || "Prime Location"}
                           {property.location?.country ? `, ${property.location.country}` : ""} •{" "}
                           {property.currency}{" "}
@@ -612,7 +612,7 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                     <Link
                       to={`/admin/properties/${property.slug || property.id}`}
-                      className="shrink-0 text-xs font-semibold text-primary hover:underline uppercase tracking-wider ml-2"
+                      className="inline-flex min-h-[36px] items-center shrink-0 text-xs font-semibold text-primary hover:underline uppercase tracking-wider ml-2 px-1"
                     >
                       View
                     </Link>
@@ -636,7 +636,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <Link
                 to="/admin/inquiries"
-                className="text-xs font-semibold text-primary hover:underline flex items-center space-x-1 uppercase tracking-wider"
+                className="inline-flex min-h-[36px] items-center space-x-1 px-1 text-xs font-semibold text-primary hover:underline uppercase tracking-wider"
               >
                 <span>Pipeline</span>
                 <ArrowUpRight className="h-3 w-3" />
@@ -658,7 +658,7 @@ export const AdminDashboard: React.FC = () => {
                       <p className="text-xs font-semibold text-foreground">
                         {inquiry.name}
                       </p>
-                      <p className="text-[10px] text-muted-foreground font-mono">
+                      <p className="text-[10px] text-muted-foreground font-mono whitespace-normal [overflow-wrap:anywhere]">
                         {inquiry.currency || "AED"} {inquiry.investmentRange || "Portfolio"} •{" "}
                         {(inquiry.source || "WEBSITE").replace(/_/g, " ")}
                       </p>

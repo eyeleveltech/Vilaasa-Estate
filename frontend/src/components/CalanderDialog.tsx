@@ -24,7 +24,7 @@ interface CalanderDialogProps {
     email: string;
     phone: string;
     notes?: string;
-  }) => void;
+  }) => void | Promise<boolean>;
   propertyName: string;
   propertyId?: string;
 }
@@ -53,6 +53,9 @@ export const CalanderDialog = ({
   const [availableSlots, setAvailableSlots] = useState<string[]>(standardSlots);
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
+
+  const [slotError, setSlotError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Client Details
   const [name, setName] = useState("");
@@ -89,7 +92,8 @@ export const CalanderDialog = ({
 
   // Fetch real-time available slots for the selected date
   const fetchSlots = useCallback(
-    async (date: Date) => {
+    async (date: Date, signal: AbortSignal) => {
+      setSlotError(false);
       setLoadingSlots(true);
       try {
         const year = date.getFullYear();
@@ -100,27 +104,30 @@ export const CalanderDialog = ({
         const params: Record<string, string> = { date: dateStr };
         if (propertyId) params.propertyId = propertyId;
 
-        const res = await api.get("/site-visits/slots", { params });
-        if (res.data.success && res.data.data) {
-          setAvailableSlots(res.data.data.availableSlots || standardSlots);
-          setBookedSlots(res.data.data.bookedSlots || []);
-        }
+        const res = await api.get("/site-visits/slots", { params, signal });
+        if (signal.aborted) return;
+        if (!res.data.success || !res.data.data) throw new Error("Missing availability");
+        setAvailableSlots(res.data.data.availableSlots || standardSlots);
+        setBookedSlots(res.data.data.bookedSlots || []);
       } catch {
-        setAvailableSlots(standardSlots);
+        if (signal.aborted) return;
+        setSlotError(true);
+        setAvailableSlots([]);
         setBookedSlots([]);
       } finally {
-        setLoadingSlots(false);
+        if (!signal.aborted) setLoadingSlots(false);
       }
     },
     [propertyId],
   );
 
   useEffect(() => {
-    if (selectedDate) {
-      void fetchSlots(selectedDate);
-      setSelectedTime("");
-    }
-  }, [selectedDate, fetchSlots]);
+    setSelectedTime("");
+    if (!selectedDate || !open) return;
+    const controller = new AbortController();
+    void fetchSlots(selectedDate, controller.signal);
+    return () => controller.abort();
+  }, [selectedDate, fetchSlots, open]);
 
   const disabledDays = (date: Date) => {
     const today = new Date();
@@ -128,8 +135,9 @@ export const CalanderDialog = ({
     return date < today || date.getDay() === 0;
   };
 
-  const handleConfirm = () => {
-    if (!selectedDate || !selectedTime || !name.trim() || !email.trim() || !phone.trim()) {
+  const handleConfirm = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (submitting || loadingSlots || slotError || !selectedDate || !selectedTime || !name.trim() || !email.trim() || !phone.trim()) {
       return;
     }
 
@@ -150,36 +158,43 @@ export const CalanderDialog = ({
       }
     }
 
-    onConfirm({
-      date: selectedDate,
-      time: selectedTime,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      notes: notes.trim() || undefined,
-    });
-    onOpenChange(false);
+    setSubmitting(true);
+    try {
+      const confirmed = await onConfirm({
+        date: selectedDate,
+        time: selectedTime,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        notes: notes.trim() || undefined,
+      });
+      if (confirmed !== false) onOpenChange(false);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-1.5rem)] max-w-lg max-h-[90vh] overflow-y-auto bg-background border-border p-4 sm:p-6">
-        <DialogHeader>
+    <Dialog open={open} onOpenChange={next => { if (!submitting) onOpenChange(next); }}>
+      <DialogContent className="w-[calc(100vw-1.5rem)] max-w-lg flex flex-col gap-0 max-h-[90dvh] overflow-hidden bg-background border-border p-0 sm:p-0">
+        <DialogHeader className="text-left p-4 sm:p-6 pr-12 sm:pr-14 pb-2 sm:pb-3">
           <DialogTitle className="text-lg sm:text-xl font-light leading-tight">
-            Schedule Private Inspection — {propertyName}
+            Schedule Private Inspection
+            <span className="block text-sm font-medium text-primary mt-1 break-words">{propertyName}</span>
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground">
+          <DialogDescription className="text-sm text-muted-foreground [@media(max-height:480px)]:sr-only">
             Select an available date and time for an exclusive private walkthrough accompanied by our Senior Partner.
           </DialogDescription>
         </DialogHeader>
 
         <AnimatePresence mode="wait">
-          <motion.div
+          <motion.form
+            onSubmit={handleConfirm}
             key="calendar-step"
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
-            className="space-y-5 mt-3"
+            className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6 sm:pb-6 pt-2 space-y-5"
           >
             {/* 1. Date Picker */}
             <div>
@@ -190,15 +205,23 @@ export const CalanderDialog = ({
                 mode="single"
                 selected={selectedDate}
                 onSelect={setSelectedDate}
-                disabled={disabledDays}
+                disabled={submitting || disabledDays}
                 className="mx-auto w-full rounded-md border p-2 sm:p-3"
+                classNames={{
+                  month: "min-w-0 w-full space-y-3",
+                  head_row: "grid grid-cols-7",
+                  head_cell: "text-center text-xs font-medium text-muted-foreground",
+                  row: "grid grid-cols-7 mt-1",
+                  cell: "min-w-0 p-0 text-center",
+                  day: "h-9 sm:h-10 w-full rounded-md text-sm [&:not([aria-selected=true]):not(:disabled)]:hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none",
+                }}
               />
             </div>
 
             {/* 2. Slot Picker */}
             {selectedDate && (
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     2. Choose Available Time Slot
                   </Label>
@@ -209,16 +232,22 @@ export const CalanderDialog = ({
                   )}
                 </div>
 
+                {slotError && (
+                  <p role="alert" className="mb-2 text-sm text-foreground">
+                    Could not check availability. Select a date again to retry.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {standardSlots.map((time) => {
-                    const isBooked = bookedSlots.includes(time);
+                    const isBooked = bookedSlots.includes(time) || !availableSlots.includes(time);
                     const isSelected = selectedTime === time;
 
                     return (
                       <button
                         key={time}
                         type="button"
-                        disabled={isBooked}
+                        aria-pressed={isSelected}
+                        disabled={isBooked || loadingSlots || submitting}
                         onClick={() => setSelectedTime(time)}
                         className={`h-10 text-xs sm:text-sm rounded-md border transition relative flex items-center justify-center font-medium ${
                           isBooked
@@ -255,10 +284,11 @@ export const CalanderDialog = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Label htmlFor="inspection-name" className="text-xs text-muted-foreground flex items-center gap-1">
                       <User className="w-3 h-3" /> Full Name *
                     </Label>
                     <Input
+                      id="inspection-name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Rahul Sharma"
@@ -268,10 +298,11 @@ export const CalanderDialog = ({
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Label htmlFor="inspection-phone" className="text-xs text-muted-foreground flex items-center gap-1">
                       <Phone className="w-3 h-3" /> Mobile Number *
                     </Label>
                     <Input
+                      id="inspection-phone" type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
@@ -282,10 +313,11 @@ export const CalanderDialog = ({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Label htmlFor="inspection-email" className="text-xs text-muted-foreground flex items-center gap-1">
                     <Mail className="w-3 h-3" /> Email Address (Itinerary Destination) *
                   </Label>
                   <Input
+                    id="inspection-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -296,10 +328,11 @@ export const CalanderDialog = ({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">
+                  <Label htmlFor="inspection-notes" className="text-xs text-muted-foreground">
                     Special Requests / Dietary / Chauffeur Notes (Optional)
                   </Label>
                   <Input
+                    id="inspection-notes"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="e.g. Visiting with legal counsel"
@@ -310,31 +343,32 @@ export const CalanderDialog = ({
             )}
 
             {/* Actions */}
-            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3 border-t border-border">
+            <div className="flex flex-col-reverse sm:grid sm:grid-cols-[1fr_2fr] gap-3 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
-                className="w-full sm:flex-1"
+                disabled={submitting}
+                className="min-w-0 w-full h-auto min-h-10 whitespace-normal px-2 sm:w-auto"
                 onClick={() => onOpenChange(false)}
               >
                 Cancel
               </Button>
               <Button
-                type="button"
-                className="w-full sm:flex-1"
+                type="submit"
+                className="min-w-0 w-full h-auto min-h-10 whitespace-normal px-2 sm:w-auto"
                 disabled={
+                  submitting || loadingSlots || slotError ||
                   !selectedDate ||
                   !selectedTime ||
                   !name.trim() ||
                   !email.trim() ||
                   !phone.trim()
                 }
-                onClick={handleConfirm}
               >
-                Confirm Private Inspection
+                {submitting ? "Scheduling..." : "Confirm Private Inspection"}
               </Button>
             </div>
-          </motion.div>
+          </motion.form>
         </AnimatePresence>
       </DialogContent>
     </Dialog>

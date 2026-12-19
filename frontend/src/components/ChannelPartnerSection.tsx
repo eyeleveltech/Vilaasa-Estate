@@ -102,15 +102,15 @@ export const ChannelPartnerSection = () => {
 
   return (
     <section
-      className="bg-primary/5 px-4 py-12 sm:py-14 md:px-10 md:py-20"
+      className="overflow-hidden bg-primary/5 px-4 py-12 sm:py-14 md:px-10 md:py-20"
       id="channel-partner"
     >
       <div className="max-w-[1280px] mx-auto">
         <div className="grid grid-cols-1 items-start gap-10 sm:gap-12 lg:grid-cols-2 lg:gap-20">
           {/* Left Content */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
             className="flex flex-col gap-5 sm:gap-6"
@@ -134,9 +134,9 @@ export const ChannelPartnerSection = () => {
                   payments
                 </span>
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h3 className="font-bold text-foreground">
                     High Commissions
-                  </h4>
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     Industry-leading payouts
                   </p>
@@ -147,9 +147,9 @@ export const ChannelPartnerSection = () => {
                   support_agent
                 </span>
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h3 className="font-bold text-foreground">
                     Dedicated Support
-                  </h4>
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     Personal relationship manager
                   </p>
@@ -160,9 +160,9 @@ export const ChannelPartnerSection = () => {
                   workspace_premium
                 </span>
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h3 className="font-bold text-foreground">
                     Exclusive Access
-                  </h4>
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     Pre-launch inventory rights
                   </p>
@@ -173,9 +173,9 @@ export const ChannelPartnerSection = () => {
                   school
                 </span>
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h3 className="font-bold text-foreground">
                     Training Programs
-                  </h4>
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     Continuous skill development
                   </p>
@@ -186,8 +186,8 @@ export const ChannelPartnerSection = () => {
 
           {/* Right Form */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             viewport={{ once: true }}
             className="rounded-lg border border-border bg-background p-4 shadow-lg sm:p-6 md:p-8"

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -28,16 +28,17 @@ const CardSlideshow = ({
   isComingSoon: boolean;
   verticalLabel?: string;
 }) => {
+  const reduceMotion = useReducedMotion();
   const validImages = images.filter(Boolean);
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
-    if (validImages.length <= 1) return;
+    if (reduceMotion || validImages.length <= 1) return;
     const timer = setInterval(() => {
       setIdx((prev) => (prev + 1) % validImages.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, [validImages.length]);
+  }, [validImages.length, reduceMotion]);
 
   return (
     <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0a140f]">
@@ -96,7 +97,7 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
     : "";
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-[#08120d] shadow-xl shadow-black/30 transition-all duration-300 hover:border-gold/50">
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-border/80 bg-[#08120d] shadow-xl shadow-black/30 transition-all duration-300 hover:border-gold/50">
       <CardSlideshow
         images={item.slideshowImages}
         alt={item.name}
@@ -107,9 +108,9 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
       <div className="flex flex-1 flex-col p-5 space-y-4">
         {/* Title & Location */}
         <div className="space-y-1">
-          <h3 className="font-luxia text-xl font-light uppercase tracking-tight text-foreground group-hover:text-gold transition-colors">
+          <h2 className="font-luxia text-xl font-light uppercase tracking-tight text-foreground group-hover:text-gold transition-colors">
             {item.name}
-          </h3>
+          </h2>
           {item.location && (
             <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
               <MapPin className="h-3.5 w-3.5 text-gold shrink-0 mt-0.5" />
@@ -215,7 +216,7 @@ const FranchiseHubCard = ({ item }: { item: FranchiseListItem }) => {
               {/* Direct View Details CTA — ZERO OTP */}
               <Link
                 to={`/franchise/${item.id}`}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-all hover:bg-gold/90"
+                className="flex w-full items-center justify-center gap-2 rounded-md min-h-10 bg-gold px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-gold-foreground transition-all hover:bg-gold/90"
               >
                 <span>View Details</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -392,7 +393,7 @@ const DomesticFranchise = () => {
       {/* Main Franchise Groups & Vertical Cards */}
       <main className="mx-auto max-w-[1320px] px-4 md:px-8 py-14 md:py-20 space-y-16">
         {groupedSections.length === 0 ? (
-          <div className="rounded-2xl border border-border/70 bg-card/50 py-16 px-6 text-center space-y-3">
+          <div className="rounded-lg border border-border/70 bg-card/50 py-16 px-6 text-center space-y-3">
             <p className="text-lg font-light text-foreground">
               No franchise opportunities published yet.
             </p>

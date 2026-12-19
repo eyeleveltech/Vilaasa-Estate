@@ -69,7 +69,7 @@ export const PartnerRegister: React.FC = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative w-full max-w-lg space-y-6 sm:space-y-8 rounded-xl border border-border bg-card/95 p-4 sm:p-6 md:p-8 shadow-2xl backdrop-blur-xl"
+        className="relative w-full max-w-lg space-y-6 sm:space-y-8 rounded-lg border border-border bg-card/95 p-4 sm:p-6 md:p-8 shadow-2xl backdrop-blur-xl"
       >
         {/* Brand Header */}
         <div className="text-center space-y-3">
@@ -86,9 +86,9 @@ export const PartnerRegister: React.FC = () => {
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold text-primary">
               Institutional Onboarding
             </span>
-            <h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl mt-1">
+            <h1 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl mt-1">
               Become a <span className="font-serif italic text-primary">Channel Partner</span>
-            </h2>
+            </h1>
             <p className="text-xs text-muted-foreground mt-1">
               Join the premier luxury broker network across Dubai &amp; India prime assets
             </p>
@@ -221,7 +221,7 @@ export const PartnerRegister: React.FC = () => {
               </Label>
               <div className="relative">
                 <Award className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none" />
-                <select
+                <select aria-label="Experience"
                   id="experience"
                   value={formData.experience}
                   onChange={(e) => setFormData({ ...formData, experience: e.target.value })}

@@ -187,7 +187,7 @@ const AssetManagement = () => {
           {/* High-End Architectural Background */}
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div
-              className="w-full h-full bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
+              className="pointer-events-none w-full h-full bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
               style={{ backgroundImage: `url(${CDN_ASSETS.hero.villa})` }}
             />
             {/* Multi-Layer Luxury Gradient Overlays */}
@@ -223,21 +223,21 @@ const AssetManagement = () => {
                 your real estate wealth.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
                 <Button
                   size="lg"
                   onClick={() => setAuditOpen(true)}
-                  className="gap-2.5 px-7 py-6 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/10"
+                  className="gap-2.5 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-5 sm:px-7 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/10"
                 >
-                  <span className="material-symbols-outlined text-lg">assessment</span>
+                  <span className="material-symbols-outlined text-lg shrink-0">assessment</span>
                   <span>Request Confidential Asset Audit</span>
                 </Button>
 
-                <a href="#capabilities">
+                <a href="#capabilities" className="w-full sm:w-auto">
                   <Button
                     variant="outline"
                     size="lg"
-                    className="px-7 py-6 text-xs uppercase tracking-widest font-semibold border-border/80 hover:border-primary/50 bg-background/50 backdrop-blur-sm"
+                    className="h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-5 sm:px-7 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold border-border/80 hover:border-primary/50 bg-background/50 backdrop-blur-sm"
                   >
                     <span>Explore 9 Capabilities</span>
                   </Button>
@@ -283,7 +283,7 @@ const AssetManagement = () => {
               transition={{ duration: 0.7, delay: 0.2 }}
               className="lg:col-span-5"
             >
-              <div className="rounded-2xl bg-card/85 backdrop-blur-xl border border-border/80 p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+              <div className="rounded-lg bg-card/85 backdrop-blur-xl border border-border/80 p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
 
                 <div className="flex items-center justify-between pb-4 border-b border-border/60">
@@ -296,36 +296,36 @@ const AssetManagement = () => {
                 </div>
 
                 <div className="space-y-3.5">
-                  <div className="p-3.5 rounded-xl bg-background/60 border border-border/60 flex items-start gap-3">
+                  <div className="p-3.5 rounded-lg bg-background/60 border border-border/60 flex items-start gap-3">
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-base">analytics</span>
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-foreground">Asset Diagnostic &amp; Space Audit</h4>
+                      <h2 className="text-xs font-bold text-foreground">Asset Diagnostic &amp; Space Audit</h2>
                       <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
                         Identifying under-monetised square footage and deferred maintenance across private holdings.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-background/60 border border-border/60 flex items-start gap-3">
+                  <div className="p-3.5 rounded-lg bg-background/60 border border-border/60 flex items-start gap-3">
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-base">real_estate_agent</span>
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-foreground">Turnkey Lease &amp; Tenant Governance</h4>
+                      <h2 className="text-xs font-bold text-foreground">Turnkey Lease &amp; Tenant Governance</h2>
                       <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
                         High-net-worth tenant vetting, institutional lease drafting, and hands-free rent remittance.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-background/60 border border-border/60 flex items-start gap-3">
+                  <div className="p-3.5 rounded-lg bg-background/60 border border-border/60 flex items-start gap-3">
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
                       <span className="material-symbols-outlined text-base">currency_exchange</span>
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-foreground">Cyclical Divestment &amp; Reinvestment</h4>
+                      <h2 className="text-xs font-bold text-foreground">Cyclical Divestment &amp; Reinvestment</h2>
                       <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
                         Strategic peak-market exit advisory with seamless capital roll-overs into fresh assets.
                       </p>
@@ -365,7 +365,7 @@ const AssetManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.1 }}
-                  className="p-7 rounded-xl bg-card/70 backdrop-blur-md border border-border/70 hover:border-primary/50 transition-all hover:shadow-2xl hover:-translate-y-1 group flex flex-col justify-between"
+                  className="p-7 rounded-lg bg-card/70 backdrop-blur-md border border-border/70 hover:border-primary/50 transition-all hover:shadow-2xl hover:-translate-y-1 group flex flex-col justify-between"
                 >
                   <div>
                     <div className="h-12 w-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-5 group-hover:scale-110 group-hover:bg-primary group-hover:text-black transition-all">
@@ -411,14 +411,14 @@ const AssetManagement = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: (idx % 3) * 0.1 }}
-                  className="p-7 rounded-xl bg-card/70 backdrop-blur-md border border-border/80 hover:border-primary/50 transition-all hover:shadow-2xl flex flex-col justify-between group"
+                  className="p-7 rounded-lg bg-card/70 backdrop-blur-md border border-border/80 hover:border-primary/50 transition-all hover:shadow-2xl flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-black transition-colors">
                         <span className="material-symbols-outlined text-xl">{cap.icon}</span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-muted-foreground/60 tracking-wider">
+                      <span className="text-xs font-mono font-bold text-muted-foreground tracking-wider">
                         {cap.id}
                       </span>
                     </div>
@@ -472,10 +472,10 @@ const AssetManagement = () => {
               {lifecycleSteps.map((item, idx) => (
                 <div
                   key={item.step}
-                  className="relative p-6 rounded-xl bg-card/80 border border-border/70 flex flex-col justify-between hover:border-primary/40 transition-colors"
+                  className="relative p-6 rounded-lg bg-card/80 border border-border/70 flex flex-col justify-between hover:border-primary/40 transition-colors"
                 >
                   <div>
-                    <span className="text-3xl font-serif italic text-primary/40 block mb-4">
+                    <span className="text-3xl font-serif italic text-primary block mb-4">
                       {item.step}
                     </span>
                     <span className="text-[10px] uppercase tracking-widest text-primary font-bold block mb-1">
@@ -519,9 +519,9 @@ const AssetManagement = () => {
               <Button
                 size="lg"
                 onClick={() => setAuditOpen(true)}
-                className="gap-2 px-8 py-6 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/10"
+                className="gap-2 h-auto min-h-[44px] w-full sm:w-auto whitespace-normal text-center px-5 sm:px-8 py-3.5 sm:py-4 text-xs uppercase tracking-widest font-semibold shadow-lg shadow-primary/10"
               >
-                <span className="material-symbols-outlined text-base">real_estate_agent</span>
+                <span className="material-symbols-outlined text-base shrink-0">real_estate_agent</span>
                 <span>Request Asset Portfolio Assessment</span>
               </Button>
             </div>

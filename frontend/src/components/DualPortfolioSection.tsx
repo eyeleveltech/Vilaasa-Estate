@@ -4,12 +4,12 @@ import dualPortfolioImage from "@/assets/dual-portfolio.jpg";
 
 export const DualPortfolioSection = () => {
   return (
-    <section className="py-16 md:py-24 px-4 md:px-10 bg-card" id="opportunities">
-      <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+    <section className="overflow-hidden py-16 md:py-24 px-4 md:px-10 bg-card" id="opportunities">
+      <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 lg:gap-24 items-center">
         {/* Text Content */}
         <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
           className="flex flex-col gap-8 order-2 lg:order-1"
@@ -38,9 +38,9 @@ export const DualPortfolioSection = () => {
               <span className="material-symbols-outlined text-3xl text-primary mb-4 group-hover:scale-110 transition-transform">
                 villa
               </span>
-              <h4 className="text-lg font-bold text-foreground mb-2">
+              <h3 className="text-lg font-bold text-foreground mb-2">
                 The Estate
-              </h4>
+              </h3>
               <p className="text-sm text-muted-foreground">
                 Ultra-luxury residences in prime global capitals.
               </p>
@@ -55,9 +55,9 @@ export const DualPortfolioSection = () => {
               <span className="material-symbols-outlined text-3xl text-primary mb-4 group-hover:scale-110 transition-transform">
                 trending_up
               </span>
-              <h4 className="text-lg font-bold text-foreground mb-2">
+              <h3 className="text-lg font-bold text-foreground mb-2">
                 The Franchise
-              </h4>
+              </h3>
               <p className="text-sm text-muted-foreground">
                 High-performance franchise assets delivering structured monthly payouts.
               </p>
@@ -72,8 +72,8 @@ export const DualPortfolioSection = () => {
 
         {/* Image */}
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           viewport={{ once: true }}
           className="relative order-1 lg:order-2 group cursor-pointer overflow-hidden rounded-lg aspect-[4/5] lg:aspect-square shadow-2xl"

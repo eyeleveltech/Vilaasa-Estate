@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
+import { usePanelNavigation } from "@/hooks/usePanelNavigation";
 import { Link, useLocation, Outlet } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -18,7 +19,7 @@ import vilaasaLogo from "@/assets/vilaasa-logo.svg";
 export const PartnerLayout: React.FC = () => {
   const location = useLocation();
   const { user, logout } = useAdminAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { mobileOpen, setMobileOpen, sidebar } = usePanelNavigation();
 
   const navItems = [
     {
@@ -63,8 +64,13 @@ export const PartnerLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col justify-between border-r border-border bg-card transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        ref={sidebar}
+        id="panel-navigation"
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen || undefined}
+        aria-label="Portal navigation"
+        className={`fixed inset-y-0 left-0 z-50 flex overflow-y-auto overscroll-contain lg:visible w-[260px] flex-col justify-between border-r border-border bg-card transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "invisible -translate-x-full"
         }`}
       >
         <div>
@@ -90,7 +96,8 @@ export const PartnerLayout: React.FC = () => {
             </Link>
             <button
               onClick={() => setMobileOpen(false)}
-              className="text-muted-foreground hover:text-foreground lg:hidden p-1"
+              aria-label="Close navigation"
+              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center text-muted-foreground hover:text-foreground lg:hidden p-2 rounded-md border border-border"
             >
               <X className="h-4 w-4" />
             </button>
@@ -109,6 +116,7 @@ export const PartnerLayout: React.FC = () => {
                 <Link
                   key={item.path}
                   to={item.path}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={`group flex items-center space-x-3 rounded-md px-3.5 py-2.5 text-xs uppercase tracking-[0.1em] font-medium transition-all duration-200 ${
                     isActive
@@ -161,7 +169,8 @@ export const PartnerLayout: React.FC = () => {
             <button
               onClick={logout}
               title="Logout"
-              className="text-muted-foreground hover:text-destructive transition-colors p-1 rounded hover:bg-secondary"
+              aria-label="Logout"
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center text-muted-foreground hover:text-destructive transition-colors p-2 rounded hover:bg-secondary"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -170,25 +179,28 @@ export const PartnerLayout: React.FC = () => {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col lg:pl-[260px]">
+      <div className="flex flex-1 flex-col min-w-0 w-full lg:pl-[260px]">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 px-6 backdrop-blur-md">
-          <div className="flex items-center space-x-4">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 px-3 sm:px-6 backdrop-blur-md">
+          <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1 pr-2">
             <button
               onClick={() => setMobileOpen(true)}
-              className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground lg:hidden"
+              aria-label="Open navigation"
+              aria-expanded={mobileOpen}
+              aria-controls="panel-navigation"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-border p-2 text-muted-foreground hover:bg-secondary hover:text-foreground lg:hidden shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-3">
-              <span className="hidden sm:inline-block h-px w-6 bg-primary/60" />
-              <h1 className="text-base font-light tracking-tight text-foreground sm:text-lg">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+              <span className="hidden sm:inline-block h-px w-6 bg-primary/60 shrink-0" />
+              <h1 className="text-sm sm:text-lg font-light tracking-tight text-foreground leading-tight break-words min-w-0">
                 {getPageTitle()}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-3 shrink-0">
             <div className="hidden sm:flex items-center space-x-2 rounded-full border border-border bg-secondary/40 px-3.5 py-1 text-[11px] text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Broker Network Live</span>
@@ -197,7 +209,7 @@ export const PartnerLayout: React.FC = () => {
         </header>
 
         {/* Page Content View */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1600px] mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 w-full max-w-[1600px] mx-auto min-w-0">
           <Outlet />
         </main>
       </div>

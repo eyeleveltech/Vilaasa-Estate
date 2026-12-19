@@ -47,9 +47,9 @@ export const AdminLogin: React.FC = () => {
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold text-primary">
               Private Executive Portal
             </span>
-            <h2 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl mt-1">
+            <h1 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl mt-1">
               Admin <span className="font-serif italic text-primary">Authentication</span>
-            </h2>
+            </h1>
           </div>
         </div>
 
@@ -94,6 +94,7 @@ export const AdminLogin: React.FC = () => {
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition-colors"
               >

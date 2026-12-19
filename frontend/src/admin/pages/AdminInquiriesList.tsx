@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -420,7 +421,7 @@ export const AdminInquiriesList: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-3 text-primary/80 mb-1">
+          <div className="flex items-center gap-3 text-primary mb-1">
             <span className="h-px w-6 bg-current" />
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold">
               Concierge Communications
@@ -478,7 +479,7 @@ export const AdminInquiriesList: React.FC = () => {
 
           {/* Status Filter */}
           <div className="relative">
-            <select
+            <select aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value as InquiryStatus | "");
@@ -496,7 +497,7 @@ export const AdminInquiriesList: React.FC = () => {
 
           {/* Investment Type Filter */}
           <div className="relative">
-            <select
+            <select aria-label="Filter by investment type"
               value={investmentTypeFilter}
               onChange={(e) => {
                 setInvestmentTypeFilter(e.target.value);
@@ -515,7 +516,7 @@ export const AdminInquiriesList: React.FC = () => {
 
           {/* Franchise Model Filter */}
           <div className="relative">
-            <select
+            <select aria-label="Filter by franchise model"
               value={franchiseModelFilter}
               onChange={(e) => {
                 setFranchiseModelFilter(e.target.value);
@@ -535,7 +536,7 @@ export const AdminInquiriesList: React.FC = () => {
 
           {/* CTA Source Filter */}
           <div className="relative">
-            <select
+            <select aria-label="Filter by source"
               value={ctaSourceFilter}
               onChange={(e) => {
                 setCtaSourceFilter(e.target.value);
@@ -600,7 +601,7 @@ export const AdminInquiriesList: React.FC = () => {
       </div>
 
       {/* Inquiries Table (desktop) */}
-      <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="hidden xl:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-foreground">
             <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
@@ -647,7 +648,9 @@ export const AdminInquiriesList: React.FC = () => {
                         <td className="py-3.5 px-4 text-center">
                           <button
                             type="button"
-                            className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                            aria-expanded={isExpanded}
+                            aria-label={isExpanded ? "Collapse inquiry timeline" : "Expand inquiry timeline"}
+                            className="rounded p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
                           >
                             {isExpanded ? (
                               <ChevronUp className="h-4 w-4 text-primary" />
@@ -667,7 +670,7 @@ export const AdminInquiriesList: React.FC = () => {
                             <span>{(inquiry.source || "WEBSITE").replace(/_/g, " ")}</span>
                           </div>
                           {inquiry.notes && (
-                            <div className="text-[10px] text-primary/80 mt-1 max-w-[220px] truncate font-mono" title={inquiry.notes}>
+                            <div className="text-[10px] text-primary mt-1 max-w-[220px] truncate font-mono" title={inquiry.notes}>
                               💬 {inquiry.notes.split(" | ")[0]}
                             </div>
                           )}
@@ -938,7 +941,7 @@ export const AdminInquiriesList: React.FC = () => {
               Page {page} of {totalPages}
             </span>
             <div className="flex space-x-2">
-              <Button
+              <Button aria-label="Previous page"
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
@@ -947,7 +950,7 @@ export const AdminInquiriesList: React.FC = () => {
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
-              <Button
+              <Button aria-label="Next page"
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
@@ -961,8 +964,8 @@ export const AdminInquiriesList: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Card View (inquiries) */}
-      <div className="md:hidden space-y-3">
+      {/* Mobile & Tablet Card View (inquiries) */}
+      <div className="xl:hidden space-y-3">
         {loading && inquiries.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 space-y-2 text-muted-foreground">
             <RefreshCw className="mx-auto h-6 w-6 animate-spin text-primary" />
@@ -1018,27 +1021,27 @@ export const AdminInquiriesList: React.FC = () => {
                 )}
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 pt-1 border-t border-border/60">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
                   <a
                     href={`https://wa.me/${(inquiry.phone || "").replace(/[^0-9+]/g, "").replace("+", "")}?text=${encodeURIComponent(`Hello ${inquiry.name}, thank you for contacting Vilaasa Estates.`)}`}
                     target="_blank" rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-1.5 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 text-xs font-medium"
+                    className="flex-1 min-w-[96px] flex items-center justify-center gap-1.5 min-h-[38px] rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 px-2.5 py-2 text-xs font-medium"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                    <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp
                   </a>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={(e) => { setSiteVisitInquiry(inquiry); setVisitPropertyId(inquiry.propertyId || (properties[0]?.id || "")); setVisitDate(""); setVisitTime("11:00 AM"); setVisitNotes(""); e.stopPropagation(); }}
-                    className="flex-1 h-8 text-[10px] border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
+                    className="flex-1 min-w-[96px] min-h-[38px] h-auto py-2 text-[11px] border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
                   >
-                    <CalendarCheck className="h-3 w-3 mr-1" /> Book Visit
+                    <CalendarCheck className="h-3.5 w-3.5 mr-1 shrink-0" /> Book Visit
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={(e) => openStatusModal(inquiry, e)}
-                    className="flex-1 h-8 text-[10px] uppercase tracking-wider"
+                    className="flex-1 min-w-[80px] min-h-[38px] h-auto py-2 text-[11px] uppercase tracking-wider"
                   >
                     Status
                   </Button>
@@ -1055,7 +1058,7 @@ export const AdminInquiriesList: React.FC = () => {
             <span className="font-mono">Page {page} of {totalPages}</span>
           </div>
           <div className="flex space-x-2">
-            <Button
+            <Button aria-label="Previous page"
               variant="outline"
               size="sm"
               onClick={() => setPage((p) => Math.max(p - 1, 1))}
@@ -1064,7 +1067,7 @@ export const AdminInquiriesList: React.FC = () => {
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <Button
+            <Button aria-label="Next page"
               variant="outline"
               size="sm"
               onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
@@ -1079,7 +1082,7 @@ export const AdminInquiriesList: React.FC = () => {
 
       {/* Status Update Modal */}
       {selectedInquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <PanelDialog title="Inquiry status" onDismiss={() => setSelectedInquiry(null)}>
           <form
             onSubmit={handleStatusSubmit}
             className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200"
@@ -1094,7 +1097,7 @@ export const AdminInquiriesList: React.FC = () => {
                   {selectedInquiry.email}
                 </p>
               </div>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setSelectedInquiry(null)}
                 className="text-muted-foreground hover:text-foreground"
@@ -1107,7 +1110,7 @@ export const AdminInquiriesList: React.FC = () => {
               {/* Status Selector */}
               <div className="space-y-1">
                 <Label className="text-xs">Select Inquiry Status *</Label>
-                <select
+                <select aria-label="Inquiry status"
                   value={modalStatus}
                   onChange={(e) =>
                     setModalStatus(e.target.value as InquiryStatus)
@@ -1175,12 +1178,12 @@ export const AdminInquiriesList: React.FC = () => {
               </Button>
             </div>
           </form>
-        </div>
+        </PanelDialog>
       )}
 
       {/* Book Site Visit Modal */}
       {siteVisitInquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm font-sans">
+        <PanelDialog title="Book site inspection" onDismiss={() => setSiteVisitInquiry(null)}>
           <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-purple-500/5">
               <div className="flex items-center gap-2">
@@ -1189,7 +1192,7 @@ export const AdminInquiriesList: React.FC = () => {
                   Book In-Person Site Inspection
                 </h3>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() => setSiteVisitInquiry(null)}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -1210,7 +1213,7 @@ export const AdminInquiriesList: React.FC = () => {
               {/* Target Property */}
               <div className="space-y-1">
                 <Label className="text-xs">Select Target Estate *</Label>
-                <select
+                <select aria-label="Visit property"
                   value={visitPropertyId}
                   onChange={(e) => setVisitPropertyId(e.target.value)}
                   className="w-full h-9 px-3 rounded-md bg-secondary/50 border border-input text-xs text-foreground focus:border-primary focus:outline-none"
@@ -1239,7 +1242,7 @@ export const AdminInquiriesList: React.FC = () => {
               {/* Time Slot */}
               <div className="space-y-1">
                 <Label className="text-xs">Inspection Time Slot *</Label>
-                <select
+                <select aria-label="Visit time"
                   value={visitTime}
                   onChange={(e) => setVisitTime(e.target.value)}
                   className="w-full h-9 px-3 rounded-md bg-secondary/50 border border-input text-xs text-foreground focus:border-primary focus:outline-none"
@@ -1284,7 +1287,7 @@ export const AdminInquiriesList: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

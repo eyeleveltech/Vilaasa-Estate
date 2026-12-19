@@ -32,15 +32,34 @@ interface Props {
 
 export function CountryCodeSelect({ value, onChange, className }: Props) {
   const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    // A responsive column change can move the active field outside the window.
+    const keepAnchorVisible = () => {
+      const field = trigger.current;
+      if (!field) return;
+      const { top, bottom } = field.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) {
+        field.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    };
+    window.addEventListener("resize", keepAnchorVisible);
+    return () => window.removeEventListener("resize", keepAnchorVisible);
+  }, [open]);
 
   return (
     <Popover open={open} onOpenChange={setOpen} modal={true}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
+          ref={trigger}
           role="combobox"
+          aria-expanded={open}
+          aria-label={"Country calling code " + value}
           className={cn(
-            "w-[84px] shrink-0 sm:w-[96px] justify-between h-9 sm:h-10 px-2 sm:px-3 text-xs sm:text-sm font-normal normal-case tracking-normal bg-secondary/50 hover:bg-secondary/70 border-input text-foreground",
+            "w-[84px] shrink-0 sm:w-[96px] justify-between h-9 sm:h-10 px-2 sm:px-3 text-xs sm:text-sm font-normal normal-case tracking-normal bg-secondary/50 hover:bg-secondary/70 hover:text-foreground border-input text-foreground",
             className,
           )}
         >
@@ -55,7 +74,7 @@ export function CountryCodeSelect({ value, onChange, className }: Props) {
       <PopoverContent
         align="start"
         collisionPadding={12}
-        className="w-[300px] max-w-[calc(100vw-2rem)] p-0"
+        className="w-[300px] max-w-[calc(100vw-2rem)] p-0 overflow-hidden"
         onWheel={(e) => e.stopPropagation()}
       >
         <Command
@@ -68,7 +87,7 @@ export function CountryCodeSelect({ value, onChange, className }: Props) {
           }}
         >
           <CommandInput placeholder="Search country..." />
-          <CommandList className="h-[260px] max-h-[260px] overflow-y-auto overscroll-contain">
+          <CommandList className="h-[260px] max-h-[min(260px,calc(var(--radix-popover-content-available-height)-3rem))] overflow-y-auto overscroll-contain">
             <CommandEmpty>No country found.</CommandEmpty>
             <CommandGroup>
               {CountryCodes.map((country) => (
@@ -85,9 +104,9 @@ export function CountryCodeSelect({ value, onChange, className }: Props) {
                     setOpen(false);
                   }}
                 >
-                  <span className="mr-2">{country.name}</span>
+                  <span className="mr-2 min-w-0 break-words">{country.name}</span>
                   <span className="flex-1">{country.code}</span>
-                  <span className="text-muted-foreground">
+                  <span className="shrink-0 pl-2">
                     {country.dial_code}
                   </span>
                 </CommandItem>

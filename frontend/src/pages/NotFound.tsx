@@ -84,7 +84,7 @@ const NotFound: React.FC = () => {
       </main>
 
       {/* Footer Meta */}
-      <footer className="w-full max-w-6xl mx-auto text-center text-xs text-muted-foreground/50 z-10">
+      <footer className="w-full max-w-6xl mx-auto text-center text-xs text-muted-foreground z-10">
         © {new Date().getFullYear()} Vilaasa Estate • The Luxury of Certainty
       </footer>
     </div>

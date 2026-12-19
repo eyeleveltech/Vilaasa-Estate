@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
@@ -279,7 +280,7 @@ export const AdminHeroHighlights: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-3 text-primary/80 mb-1">
+          <div className="flex items-center gap-3 text-primary mb-1">
             <span className="h-px w-6 bg-current" />
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold">
               Homepage Showcase Desk
@@ -296,11 +297,6 @@ export const AdminHeroHighlights: React.FC = () => {
         <div className="flex items-center space-x-2.5">
           <Button
             onClick={() => {
-              if (activeHighlights.length >= 3) {
-                toast.error(
-                  "You currently have 3 active highlights (maximum capacity). You can create inactive highlights or edit existing ones.",
-                );
-              }
               setModal({
                 open: true,
                 isEditing: false,
@@ -353,13 +349,13 @@ export const AdminHeroHighlights: React.FC = () => {
 
         {/* Mock Live Hero Bottom Bar */}
         <div className="p-6 bg-[#0a0a0c] border-b border-border flex flex-col items-center">
-          <p className="text-[11px] text-muted-foreground/60 mb-3 tracking-widest uppercase font-mono">
+          <p className="text-[11px] text-neutral-300 mb-3 tracking-widest uppercase font-mono">
             ── Viewers on Homepage see ──
           </p>
 
-          <div className="w-full max-w-4xl rounded-lg border border-foreground/10 bg-background/80 backdrop-blur-md overflow-hidden shadow-2xl">
+          <div className="w-full max-w-4xl rounded-lg border border-white/10 bg-[#070D0A]/80 backdrop-blur-md overflow-hidden shadow-2xl">
             {activeHighlights.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground">
+              <div className="py-8 text-center text-xs text-neutral-300">
                 No active highlights. Activate or add a highlight below to display on the hero video.
               </div>
             ) : (
@@ -378,14 +374,14 @@ export const AdminHeroHighlights: React.FC = () => {
                     className="flex items-center justify-between px-6 py-4 group hover:bg-foreground/5 transition-colors"
                   >
                     <div className="flex flex-col gap-0.5 pr-2 overflow-hidden text-left">
-                      <span className="text-primary font-medium text-sm sm:text-base truncate">
+                      <span className="text-[#12D363] font-medium text-sm sm:text-base truncate">
                         {item.name}
                       </span>
-                      <span className="text-foreground/60 text-[11px] truncate">
+                      <span className="text-neutral-300 text-[11px] truncate">
                         {item.tagline}
                       </span>
                     </div>
-                    <span className="material-symbols-outlined text-2xl text-foreground/40 shrink-0">
+                    <span className="material-symbols-outlined text-2xl text-white/70 shrink-0">
                       {item.icon}
                     </span>
                   </div>
@@ -548,7 +544,7 @@ export const AdminHeroHighlights: React.FC = () => {
                       <span>Edit</span>
                     </Button>
 
-                    <Button
+                    <Button aria-label="Delete highlight"
                       variant="destructive"
                       size="sm"
                       onClick={() => setDeleteConfirm(item)}
@@ -566,7 +562,7 @@ export const AdminHeroHighlights: React.FC = () => {
 
       {/* Add / Edit Modal */}
       {modal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <PanelDialog title={modal.isEditing ? "Edit spotlight" : "Add spotlight"} onDismiss={() => { if (!modal.submitting) setModal(prev => ({ ...prev, open: false })); }}>
           <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center space-x-2">
@@ -577,7 +573,7 @@ export const AdminHeroHighlights: React.FC = () => {
                   {modal.isEditing ? "Edit Hero Spotlight" : "Add Hero Spotlight"}
                 </h3>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() => setModal((prev) => ({ ...prev, open: false }))}
                 className="text-muted-foreground hover:text-foreground p-1 rounded"
               >
@@ -586,13 +582,18 @@ export const AdminHeroHighlights: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {!modal.isEditing && activeHighlights.length >= 3 && (
+                <p role="status" className="rounded-md bg-secondary p-3 text-xs text-foreground">
+                  All three homepage slots are in use. Save this spotlight as inactive or edit an existing spotlight.
+                </p>
+              )}
               {/* Primary Property / Franchise Selector */}
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span>Choose Property or Franchise from Catalog <span className="text-primary">*</span></span>
                   <span className="text-[10px] text-muted-foreground font-normal">Live Backend Inventory</span>
                 </Label>
-                <select
+                <select aria-label="Featured estate"
                   required
                   value={
                     propertiesList.find((p) => `/property/${p.slug}` === modal.linkUrl || `/franchise/${p.slug}` === modal.linkUrl || p.name === modal.name)?.id || ""
@@ -639,7 +640,7 @@ export const AdminHeroHighlights: React.FC = () => {
                         <p className="text-[11px] text-muted-foreground truncate">
                           {modal.tagline}
                         </p>
-                        <p className="text-[10px] font-mono text-primary/80 truncate mt-0.5">
+                        <p className="text-[10px] font-mono text-primary truncate mt-0.5">
                           {modal.linkUrl}
                         </p>
                       </div>
@@ -682,12 +683,12 @@ export const AdminHeroHighlights: React.FC = () => {
               )}
 
               {/* Order & State */}
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
                   <Label htmlFor="hlOrder" className="text-xs font-semibold">
                     Display Slot (1 - 3)
                   </Label>
-                  <select
+                  <select aria-label="Highlight position"
                     id="hlOrder"
                     value={modal.order}
                     onChange={(e) =>
@@ -749,12 +750,12 @@ export const AdminHeroHighlights: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </PanelDialog>
       )}
 
       {/* Delete Confirmation Dialog */}
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <PanelDialog title="Delete spotlight" onDismiss={() => { if (!isDeleting) setDeleteConfirm(null) }}>
           <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-semibold text-foreground">
               Delete Hero Spotlight?
@@ -781,7 +782,7 @@ export const AdminHeroHighlights: React.FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

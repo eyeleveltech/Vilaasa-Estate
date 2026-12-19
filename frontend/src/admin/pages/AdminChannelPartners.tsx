@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
@@ -49,7 +50,7 @@ export const AdminChannelPartners: React.FC = () => {
   });
 
   // Onboard Partner Modal State
-  const [onboardModal, setOnboardModal] = useState({
+  const initialOnboard = {
     open: false,
     name: "",
     email: "",
@@ -61,7 +62,8 @@ export const AdminChannelPartners: React.FC = () => {
     experience: "5+ Years",
     password: "",
     submitting: false,
-  });
+  };
+  const [onboardModal, setOnboardModal] = useState(initialOnboard);
   const [showPassword, setShowPassword] = useState(false);
 
   // Confirm Action Dialog
@@ -146,7 +148,7 @@ export const AdminChannelPartners: React.FC = () => {
     }
     setOnboardModal((prev) => ({ ...prev, password: pwd }));
     setShowPassword(true);
-    toast.success("Generated secure temporary partner key");
+    if (onboardModal.open) toast.success("Generated secure temporary partner key");
   };
 
   // Direct Channel Partner Onboarding Submit
@@ -173,19 +175,7 @@ export const AdminChannelPartners: React.FC = () => {
 
       if (res.data.success) {
         toast.success("Channel Partner onboarded & login credentials emailed successfully!");
-        setOnboardModal({
-          open: false,
-          name: "",
-          email: "",
-          phone: "",
-          phoneCode: "+91",
-          company: "",
-          city: "",
-          licenseNumber: "",
-          experience: "5+ Years",
-          password: "",
-          submitting: false,
-        });
+        setOnboardModal(initialOnboard);
         setActiveTab("APPROVED");
         fetchPartners();
         fetchStats();
@@ -242,7 +232,7 @@ export const AdminChannelPartners: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-3 text-primary/80 mb-1">
+          <div className="flex items-center gap-3 text-primary mb-1">
             <span className="h-px w-6 bg-current" />
             <span className="uppercase tracking-[0.2em] text-[11px] font-bold">
               Broker Relations
@@ -328,13 +318,13 @@ export const AdminChannelPartners: React.FC = () => {
       {/* Tabs & Search Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         {/* Tabs */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => {
               setActiveTab("PENDING");
               setPage(1);
             }}
-            className={`rounded-md px-3.5 py-2 text-xs uppercase tracking-[0.1em] font-medium transition-all ${
+            className={`min-h-[38px] rounded-md px-3.5 py-2 text-xs uppercase tracking-[0.1em] font-medium transition-all ${
               activeTab === "PENDING"
                 ? "border border-primary/40 bg-primary/10 text-primary shadow-sm font-semibold"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -347,7 +337,7 @@ export const AdminChannelPartners: React.FC = () => {
               setActiveTab("APPROVED");
               setPage(1);
             }}
-            className={`rounded-md px-3.5 py-2 text-xs uppercase tracking-[0.1em] font-medium transition-all ${
+            className={`min-h-[38px] rounded-md px-3.5 py-2 text-xs uppercase tracking-[0.1em] font-medium transition-all ${
               activeTab === "APPROVED"
                 ? "border border-primary/40 bg-primary/10 text-primary shadow-sm font-semibold"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -360,7 +350,7 @@ export const AdminChannelPartners: React.FC = () => {
               setActiveTab("REJECTED");
               setPage(1);
             }}
-            className={`rounded-md px-3.5 py-2 text-xs uppercase tracking-[0.1em] font-medium transition-all ${
+            className={`min-h-[38px] rounded-md px-3.5 py-2 text-xs uppercase tracking-[0.1em] font-medium transition-all ${
               activeTab === "REJECTED"
                 ? "border border-primary/40 bg-primary/10 text-primary shadow-sm font-semibold"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -384,7 +374,7 @@ export const AdminChannelPartners: React.FC = () => {
       </div>
 
       {/* Partners Table (desktop) */}
-      <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="hidden lg:block overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-foreground">
             <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
@@ -549,8 +539,8 @@ export const AdminChannelPartners: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Card View (partners) */}
-      <div className="md:hidden space-y-3">
+      {/* Mobile & Tablet Card View (partners) */}
+      <div className="lg:hidden space-y-3">
         {loading && partners.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 space-y-2 text-muted-foreground">
             <RefreshCw className="mx-auto h-6 w-6 animate-spin text-primary" />
@@ -601,9 +591,9 @@ export const AdminChannelPartners: React.FC = () => {
                   Applied: {new Date(partner.createdAt).toLocaleDateString()}
                 </div>
                 {activeTab === "PENDING" && (
-                  <div className="flex gap-1.5">
-                    <button onClick={() => setActionDialog({ partner, newStatus: "APPROVED" })} className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-400 hover:bg-emerald-500 hover:text-black">Approve</button>
-                    <button onClick={() => setActionDialog({ partner, newStatus: "REJECTED" })} className="rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
+                  <div className="flex gap-2">
+                    <button onClick={() => setActionDialog({ partner, newStatus: "APPROVED" })} className="min-h-[38px] rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-400 hover:bg-emerald-500 hover:text-black">Approve</button>
+                    <button onClick={() => setActionDialog({ partner, newStatus: "REJECTED" })} className="min-h-[38px] rounded-md border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
                   </div>
                 )}
               </div>
@@ -618,15 +608,15 @@ export const AdminChannelPartners: React.FC = () => {
             <span className="font-mono">Page {page} of {totalPages}</span>
           </div>
           <div className="flex space-x-2">
-            <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(p - 1, 1))} disabled={page <= 1} className="px-2"><ChevronLeft className="h-3.5 w-3.5" /></Button>
-            <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(p + 1, totalPages))} disabled={page >= totalPages} className="px-2"><ChevronRight className="h-3.5 w-3.5" /></Button>
+            <Button aria-label="Previous page" variant="outline" size="sm" onClick={() => setPage(p => Math.max(p - 1, 1))} disabled={page <= 1} className="px-2"><ChevronLeft className="h-3.5 w-3.5" /></Button>
+            <Button aria-label="Next page" variant="outline" size="sm" onClick={() => setPage(p => Math.min(p + 1, totalPages))} disabled={page >= totalPages} className="px-2"><ChevronRight className="h-3.5 w-3.5" /></Button>
           </div>
         </div>
       </div>
 
       {/* Confirmation Dialog */}
       {actionDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <PanelDialog title="Partner status" onDismiss={() => { if (!isProcessing) setActionDialog(null) }}>
           <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200">
             <div className="flex items-center space-x-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
@@ -682,12 +672,12 @@ export const AdminChannelPartners: React.FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </PanelDialog>
       )}
 
       {/* Direct Onboard Channel Partner Modal */}
       {onboardModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <PanelDialog title="Onboard partner" onDismiss={() => { if (!onboardModal.submitting) setOnboardModal(initialOnboard) }}>
           <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -704,21 +694,9 @@ export const AdminChannelPartners: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() =>
-                  setOnboardModal({
-                    open: false,
-                    name: "",
-                    email: "",
-                    phone: "",
-                    phoneCode: "+91",
-                    company: "",
-                    city: "",
-                    licenseNumber: "",
-                    experience: "5+ Years",
-                    password: "",
-                    submitting: false,
-                  })
+                  setOnboardModal(initialOnboard)
                 }
                 className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-secondary transition-colors"
               >
@@ -930,19 +908,7 @@ export const AdminChannelPartners: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    setOnboardModal({
-                      open: false,
-                      name: "",
-                      email: "",
-                      phone: "",
-                      phoneCode: "+91",
-                      company: "",
-                      city: "",
-                      licenseNumber: "",
-                      experience: "5+ Years",
-                      password: "",
-                      submitting: false,
-                    })
+                    setOnboardModal(initialOnboard)
                   }
                 >
                   Cancel
@@ -968,7 +934,7 @@ export const AdminChannelPartners: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

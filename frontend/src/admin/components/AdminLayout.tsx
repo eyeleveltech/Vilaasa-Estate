@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePanelNavigation } from "@/hooks/usePanelNavigation";
 import { Link, useLocation, Outlet } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -32,7 +33,7 @@ const AdminLayoutContent: React.FC = () => {
   const location = useLocation();
   const { user, logout } = useAdminAuth();
   const { isFormDirty, setIsFormDirty } = useAdminDirtyForm();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { mobileOpen, setMobileOpen, sidebar } = usePanelNavigation();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [adminTheme, setAdminTheme] = useState<"light" | "dark">(() => {
     try {
@@ -134,7 +135,7 @@ const AdminLayoutContent: React.FC = () => {
 
   return (
     <div
-      className={`flex min-h-screen w-full max-w-full overflow-x-hidden antialiased font-display transition-colors duration-200 ${
+      className={`flex min-h-screen w-full max-w-full antialiased font-display transition-colors duration-200 ${
         isLight
           ? "admin-light bg-[#F4F7F5] text-[#0F2419]"
           : "admin-high-contrast bg-[#09110D] text-[#F2F7F4]"
@@ -150,11 +151,16 @@ const AdminLayoutContent: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col justify-between transition-all duration-300 ease-in-out lg:translate-x-0 ${
+        ref={sidebar}
+        id="panel-navigation"
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen || undefined}
+        aria-label="Portal navigation"
+        className={`fixed inset-y-0 left-0 z-50 flex overflow-y-auto overscroll-contain lg:visible w-[264px] flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isLight
             ? "border-r border-[#D4DFD9] bg-white shadow-lg shadow-black/5"
             : "border-r border-white/15 bg-[#101D16] shadow-2xl shadow-black/50"
-        } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        } ${mobileOpen ? "translate-x-0" : "invisible -translate-x-full"}`}
       >
         <div>
           {/* Logo Brand */}
@@ -203,7 +209,7 @@ const AdminLayoutContent: React.FC = () => {
             </Link>
             <button
               onClick={() => setMobileOpen(false)}
-              className={`rounded-md border p-1.5 lg:hidden ${
+              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md border p-2 lg:hidden ${
                 isLight
                   ? "border-[#C5D5CC] bg-[#F4F7F5] text-[#0F2419] hover:bg-[#E6EFEA]"
                   : "border-white/20 bg-white/5 text-white hover:bg-white/15"
@@ -234,6 +240,7 @@ const AdminLayoutContent: React.FC = () => {
                 <Link
                   key={item.path}
                   to={item.path}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={`group relative flex items-center space-x-3 rounded-lg px-3.5 py-2.5 text-[13px] tracking-[0.04em] transition-all duration-200 ${
                     isActive
@@ -356,11 +363,13 @@ const AdminLayoutContent: React.FC = () => {
               : "border-b border-white/15 bg-[#101D16]/95 shadow-md shadow-black/30"
           }`}
         >
-          <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0">
+          <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0 flex-1 pr-2">
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
-              className={`rounded-md border p-1.5 lg:hidden shrink-0 ${
+              aria-expanded={mobileOpen}
+              aria-controls="panel-navigation"
+              className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border p-2 lg:hidden shrink-0 ${
                 isLight
                   ? "border-[#C5D5CC] bg-[#F4F7F5] text-[#0F2419] hover:bg-[#E6EFEA]"
                   : "border-white/25 bg-white/5 text-white hover:bg-white/15"
@@ -368,14 +377,14 @@ const AdminLayoutContent: React.FC = () => {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
               <span
                 className={`hidden sm:inline-block h-px w-6 shrink-0 ${
                   isLight ? "bg-[#0B8A43]" : "bg-[#12D363]"
                 }`}
               />
               <h1
-                className={`text-sm sm:text-lg font-semibold tracking-tight truncate max-w-[180px] sm:max-w-xs md:max-w-none ${
+                className={`text-sm sm:text-lg font-semibold tracking-tight leading-tight break-words min-w-0 ${
                   isLight ? "text-[#0F2419]" : "text-white"
                 }`}
               >
@@ -389,7 +398,7 @@ const AdminLayoutContent: React.FC = () => {
               type="button"
               onClick={toggleAdminTheme}
               title={isLight ? "Switch to Dark Theme" : "Switch to Light Theme"}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 isLight
                   ? "border-[#C5D5CC] bg-[#F4F7F5] text-[#173124] hover:bg-[#E4EEE8]"
                   : "border-white/20 bg-white/10 text-[#F2F7F4] hover:bg-white/20"
@@ -426,7 +435,7 @@ const AdminLayoutContent: React.FC = () => {
         </header>
 
         {/* Page Content View */}
-        <main className="flex-1 p-3 sm:p-5 lg:p-8 w-full max-w-[1600px] mx-auto min-w-0 overflow-x-hidden">
+        <main className="flex-1 p-3 sm:p-5 lg:p-8 w-full max-w-[1600px] mx-auto min-w-0">
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>

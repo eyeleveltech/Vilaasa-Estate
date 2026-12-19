@@ -1,3 +1,4 @@
+import { PanelDialog } from "@/components/PanelDialog";
 import React, { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
@@ -141,8 +142,53 @@ export const PartnerSiteVisits: React.FC = () => {
         </div>
       </div>
 
-      {/* Inspections Table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      {/* Mobile & Tablet Stacked Cards */}
+      <div className="space-y-3 lg:hidden">
+        {loading ? (
+          <div className="rounded-xl border border-border bg-card py-12 text-center text-xs text-muted-foreground">
+            <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin text-primary" />
+            <p>Loading scheduled inspections...</p>
+          </div>
+        ) : siteVisits.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card p-8 text-center text-xs text-muted-foreground">
+            No site visits scheduled yet. Click "Book VIP Inspection" to schedule.
+          </div>
+        ) : (
+          siteVisits.map((visit) => (
+            <div key={visit.id} className="rounded-xl border border-border bg-card p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground truncate">{visit.name}</p>
+                  {visit.notes && (
+                    <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{visit.notes}</p>
+                  )}
+                </div>
+                <span className={`shrink-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${getStatusBadge(visit.status)}`}>
+                  {visit.status}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-border/50">
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Property Asset</span>
+                  <span className="font-medium text-foreground">{visit.property?.name || "General Property"}</span>
+                  <span className="block text-[10px] text-muted-foreground">{visit.property?.location?.city || "Prime Location"}</span>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Date &amp; Time</span>
+                  <span className="font-mono text-foreground">{new Date(visit.scheduledDate).toLocaleDateString()}</span>
+                  <span className="block text-[10px] font-mono text-muted-foreground">{visit.scheduledTime}</span>
+                </div>
+                <div className="sm:col-span-2 text-muted-foreground">
+                  {visit.phone || "—"} · {visit.email}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Inspections Table */}
+      <div className="hidden lg:block overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-foreground">
             <thead className="border-b border-border bg-secondary/40 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
@@ -210,18 +256,18 @@ export const PartnerSiteVisits: React.FC = () => {
 
       {/* Booking Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <PanelDialog title="Book inspection" onDismiss={() => { if (!submitting) setModalOpen(false) }}>
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-2xl space-y-5"
+            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-5"
           >
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <CalendarCheck className="h-4 w-4 text-emerald-400" />
                 <span>Book VIP Client Site Inspection</span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setModalOpen(false)}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -235,7 +281,7 @@ export const PartnerSiteVisits: React.FC = () => {
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Target Property *
                 </Label>
-                <select
+                <select aria-label="Estate"
                   required
                   value={formData.propertyId}
                   onChange={(e) => setFormData({ ...formData, propertyId: e.target.value })}
@@ -310,7 +356,7 @@ export const PartnerSiteVisits: React.FC = () => {
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Time Slot
                   </Label>
-                  <select
+                  <select aria-label="Scheduled time"
                     value={formData.scheduledTime}
                     onChange={(e) => setFormData({ ...formData, scheduledTime: e.target.value })}
                     className="w-full rounded-md border border-input bg-secondary/40 px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none h-9"
@@ -358,7 +404,7 @@ export const PartnerSiteVisits: React.FC = () => {
               </div>
             </form>
           </motion.div>
-        </div>
+        </PanelDialog>
       )}
     </motion.div>
   );

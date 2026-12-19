@@ -110,7 +110,7 @@ export const BrochureUploader: React.FC<BrochureUploaderProps> = ({
         <button
           type="button"
           onClick={() => setShowManualUrl(!showManualUrl)}
-          className="text-[11px] text-muted-foreground hover:text-primary transition-colors flex items-center space-x-1 uppercase tracking-wider"
+          className="min-h-[34px] px-2 py-1 text-[11px] text-muted-foreground hover:text-primary transition-colors flex items-center space-x-1 uppercase tracking-wider"
         >
           <LinkIcon className="h-3 w-3" />
           <span>{showManualUrl ? "Upload File" : "Paste URL"}</span>

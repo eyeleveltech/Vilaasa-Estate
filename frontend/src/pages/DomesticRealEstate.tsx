@@ -122,9 +122,9 @@ const DomesticRealEstate = () => {
             {/* Property Types Section */}
 
             <div>
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground md:mb-4 md:tracking-[0.2em]">
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground md:mb-4 md:tracking-[0.2em]">
                 Property Type
-              </h3>
+              </h2>
               <div className="flex flex-wrap gap-2 md:gap-3">
                 {propertyTypes.map((type) => (
                   <button
@@ -132,7 +132,7 @@ const DomesticRealEstate = () => {
                     onClick={() =>
                       setActiveType(activeType === type ? null : type)
                     }
-                    className={`rounded-sm px-3 py-2 text-[11px] font-bold uppercase tracking-[0.13em] transition-all sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-wider ${
+                    className={`rounded-md px-3 py-2 text-[11px] font-bold uppercase tracking-[0.13em] transition-all sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-wider ${
                       activeType === type
                         ? "bg-primary text-primary-foreground"
                         : "border border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
@@ -145,9 +145,9 @@ const DomesticRealEstate = () => {
             </div>
             {/* Locations */}
             <div>
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground md:mb-4 md:tracking-[0.2em]">
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground md:mb-4 md:tracking-[0.2em]">
                 Location
-              </h3>
+              </h2>
               <div className="flex flex-wrap gap-2 md:gap-3">
                 {propertyLocations.map((loc) => (
                   <button
@@ -155,7 +155,7 @@ const DomesticRealEstate = () => {
                     onClick={() =>
                       setActiveLocation(activeLocation === loc ? null : loc)
                     }
-                    className={`rounded-sm px-3 py-2 text-[11px] font-bold uppercase tracking-[0.13em] transition-all sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-wider ${
+                    className={`rounded-md px-3 py-2 text-[11px] font-bold uppercase tracking-[0.13em] transition-all sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-wider ${
                       activeLocation === loc
                         ? "bg-primary text-primary-foreground"
                         : "border border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
@@ -236,7 +236,7 @@ const DomesticRealEstate = () => {
                         openInquiry({ id: property.id, name: property.name });
                       }
                     }}
-                    className="group block w-full cursor-pointer overflow-hidden rounded-sm border border-border bg-card text-left transition-all hover:border-primary/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="group block w-full cursor-pointer overflow-hidden rounded-lg border border-border bg-card text-left transition-all hover:border-primary/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden">
                       <div
@@ -253,9 +253,9 @@ const DomesticRealEstate = () => {
                       )}
                     </div>
                     <div className="p-4 sm:p-5 md:p-6">
-                      <h3 className="text-lg font-light text-foreground transition-colors group-hover:text-primary sm:text-xl">
+                      <h2 className="text-lg font-light text-foreground transition-colors group-hover:text-primary sm:text-xl">
                         {property.name}
-                      </h3>
+                      </h2>
                       <p className="mt-1 text-sm capitalize text-muted-foreground">
                         {property.location.replace("-", " ")}
                       </p>
@@ -302,16 +302,11 @@ const DomesticRealEstate = () => {
                       </div>
 
                       <div className="mt-4 w-full">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openInquiry({ id: property.id, name: property.name });
-                          }}
-                          className="inline-flex w-full justify-center bg-primary py-2 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-colors hover:bg-primary/90"
+                        <span
+                          className="inline-flex w-full min-h-10 items-center justify-center rounded-md bg-primary py-2 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-colors hover:bg-primary/90"
                         >
                           View Details
-                        </button>
+                        </span>
                       </div>
                     </div>
                   </div>

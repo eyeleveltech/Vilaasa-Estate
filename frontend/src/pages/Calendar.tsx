@@ -286,10 +286,10 @@ const Calendar_Page = () => {
           <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-12">
             {/* Calendar Section */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="rounded-xl border border-border bg-card p-4 sm:p-6 md:p-8 shadow-xl"
+              className="rounded-lg border border-border bg-card p-4 sm:p-6 md:p-8 shadow-xl"
             >
               <h2 className="mb-4 text-lg font-bold text-foreground sm:mb-6 sm:text-xl">
                 1. Select Estate & Inspection Date
@@ -305,7 +305,7 @@ const Calendar_Page = () => {
                     value={selectedPropertyId}
                     onValueChange={setSelectedPropertyId}
                   >
-                    <SelectTrigger
+                    <SelectTrigger aria-label="Estate"
                       id="propSelect"
                       className="bg-background border-border"
                     >
@@ -386,10 +386,10 @@ const Calendar_Page = () => {
 
             {/* Form Section */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="rounded-xl border border-border bg-card p-4 sm:p-6 md:p-8 shadow-xl"
+              className="rounded-lg border border-border bg-card p-4 sm:p-6 md:p-8 shadow-xl"
             >
               <h2 className="mb-4 text-lg font-bold text-foreground sm:mb-6 sm:text-xl">
                 2. Guest Itinerary Details
@@ -399,7 +399,7 @@ const Calendar_Page = () => {
                 <div className="space-y-2">
                   <Label htmlFor="visitType">Advisory Category *</Label>
                   <Select value={visitType} onValueChange={setVisitType}>
-                    <SelectTrigger className="bg-background border-border">
+                    <SelectTrigger aria-label="Visit type" className="bg-background border-border">
                       <SelectValue placeholder="Select visit type" />
                     </SelectTrigger>
                     <SelectContent className="bg-background border-border">
