@@ -40,32 +40,32 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
       "http://127.0.0.1:5173",
       "http://127.0.0.1:8080",
       "https://vilaasaestates.com",
+      "https://www.vilaasaestates.com",
     ];
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, Postman)
-      if (!origin) return callback(null, true);
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (e.g. mobile apps, curl, Postman)
+    if (!origin) return callback(null, true);
 
-      // Allow any localhost / 127.0.0.1 port or explicit allowed origins
-      if (
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
-        allowedOrigins.includes(origin) ||
-        allowedOrigins.includes("*")
-      ) {
-        return callback(null, true);
-      }
+    // Allow any localhost / 127.0.0.1 port or explicit allowed origins
+    if (
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+      allowedOrigins.includes(origin) ||
+      allowedOrigins.includes("*")
+    ) {
+      return callback(null, true);
+    }
 
-      return callback(null, false);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-  }),
-);
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+};
 
-app.options("*", cors());
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 // Logging
 if (env.NODE_ENV !== "test") {
@@ -129,6 +129,10 @@ const inquiryLimiter = rateLimit({
   message: rateLimitMessage("15 minutes"),
 });
 
+if (env.IS_PRODUCTION) {
+  app.set("trust proxy", 1);
+}
+
 app.use("/api/", apiLimiter);
 app.use("/api/v1/auth/login", authLimiter);
 app.use("/api/v1/auth/register", authLimiter);
@@ -152,10 +156,6 @@ app.get("/api/v1/health", (_req: Request, res: Response) => {
     ),
   );
 });
-
-if (env.IS_PRODUCTION) {
-  app.set("trust proxy", 1);
-}
 
 // ----------------------------------------------------
 // Mount Versioned API Routes (/api/v1)
